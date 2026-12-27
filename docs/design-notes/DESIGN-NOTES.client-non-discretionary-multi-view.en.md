@@ -171,3 +171,31 @@ Costs:
 - Should reader clients be allowed to inspect other valid profiles, or only the network default?
 - Should `VIEW_ANNOUNCE` remain optional, or become effectively mandatory for governed multi-view networks?
 - Should the implementation checklist split reader-client and curator-client requirements explicitly?
+
+### 11.1 Governance continuity after maintainer inactivity
+
+**Open question.** If all of a community's view-maintainers die, how long
+should the last revision they endorsed together remain the default reading?
+
+Under [v0.1 selection rules](../../PROTOCOL.en.md#1013-maintainer-signals),
+only Views from the current selector epoch contribute direct support. If all
+eligible heads score zero, the newer revision wins, followed by the
+lexicographically smaller revision ID if timestamps also tie. Crossing an
+epoch boundary can therefore change the default reading without a new edit
+or endorsement. The earlier endorsements remain part of the history.
+
+A reader can check whether its verified data contains a qualifying View for
+this document in the current epoch. Silence alone cannot distinguish delayed
+synchronization, a temporary absence or the permanent loss of all maintainers.
+What verifiable evidence, if any, should trigger a change in governance?
+
+Options to evaluate include keeping the current tie-break, carrying the last
+endorsed reading forward indefinitely or for a fixed number of epochs, and
+allowing an explicit succession decision. Should each fixed profile specify
+which rule applies?
+
+Any proposal should explain what happens if the previously endorsed revision
+is no longer an eligible head, how late Views affect the result, and how a new
+reader can reproduce it without relying on a previous local selection.
+
+This question leaves the v0.1 rules unchanged.
