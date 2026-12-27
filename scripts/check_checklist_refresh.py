@@ -20,6 +20,7 @@ from item_id_checklist import (
     render_checklist_document,
     resolve_path,
     split_heading_blocks,
+    split_checklist_prefix_for,
 )
 
 
@@ -95,19 +96,14 @@ def render_expected_document(
     if item_count == 0:
         raise ChecklistRefreshCheckError(f"source file has no item-id markers: {relative_to_root(source_path)}")
 
-    if source_path.name == "AGENTS.md":
+    root_lines, source_blocks = split_heading_blocks(normalized_lines)
+    source_block_map = dict(source_blocks)
+    if split_checklist_prefix_for(source_path) and {
+        AGENTS_BOOTSTRAP_TITLE, AGENTS_WORKCYCLE_TITLE
+    }.issubset(source_block_map):
         section = classify_agents_section(checklist_path)
-        root_lines, source_blocks = split_heading_blocks(normalized_lines)
-        source_block_map = {title: lines for title, lines in source_blocks}
-        if section == "bootstrap":
-            block = source_block_map.get(AGENTS_BOOTSTRAP_TITLE)
-            if block is None:
-                raise ChecklistRefreshCheckError("AGENTS.md source is missing the New chat bootstrap section")
-        else:
-            block = source_block_map.get(AGENTS_WORKCYCLE_TITLE)
-            if block is None:
-                raise ChecklistRefreshCheckError("AGENTS.md source is missing the Work Cycle Workflow section")
-        body_lines = build_agents_section_body(root_lines, block)
+        title = AGENTS_BOOTSTRAP_TITLE if section == "bootstrap" else AGENTS_WORKCYCLE_TITLE
+        body_lines = build_agents_section_body(root_lines, source_block_map[title])
     else:
         body_lines = normalized_lines
 

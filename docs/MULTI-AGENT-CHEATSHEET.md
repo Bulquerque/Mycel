@@ -4,7 +4,9 @@ Status: draft
 
 Use this as the short maintainer view of [MULTI-AGENT-COORDINATION.md](./MULTI-AGENT-COORDINATION.md).
 
-Shared agent-process source of truth: [AGENTS.md](../AGENTS.md)
+Start with [Choose the workflow](../AGENTS.md#choose-the-workflow).
+Discussion and standalone read-only reviews skip the tracked cycle.
+For changes and coordinated tasks, follow the steps below.
 
 Tracked registry spec: [AGENT-REGISTRY.md](./AGENT-REGISTRY.md)
 
@@ -59,7 +61,7 @@ Doc cadence reminder:
 
 ## Agent Roles
 
-- `coding`: owns issue resolution, feature work, local verification, commit/push flow, and CI checks after each push
+- `coding`: owns issue resolution, feature work, local verification, commit/push flow, and checking completed CI before the next implementation task
 - `delivery`: owns CI triage, workflow/process tooling, flaky-test follow-up, and merge or release readiness coordination
 - `doc`: owns `sync doc` / `sync plan` work, design notes, roadmap/checklist refresh, and planning-surface wording; this role does not check CI
 
@@ -105,10 +107,6 @@ Registry and lifecycle tools:
 - `scripts/agent_work_cycle.py` for starting and ending a tracked user-command work cycle
 - `scripts/agent_timestamp.py` for canonical timestamp lines when no registry transition is needed
 
-Startup self-label:
-
-- `<display-id> | <scope-label>`
-
 Fresh-chat fast path:
 
 Follow the canonical bootstrap flow in [AGENTS.md](../AGENTS.md).
@@ -130,13 +128,13 @@ Startup order:
 1. use the bootstrap wrapper or registry tool to confirm or claim the agent identity
 2. if a supposedly active peer may actually be stale after host or Codespaces disconnects, run `python3 scripts/agent_registry_reconcile.py scan --stale-after-minutes 15`
 3. defer roadmap, mailbox, and broad markdown reads until task work starts unless the canonical bootstrap flow says otherwise
-4. use the work-cycle tool before working the current command
+4. reuse the cycle opened by bootstrap or run `begin` for a later tracked task
 5. if the new implementation scope overlaps prior coding work, run `npm run handoffs:inactive-coding` before continuing
-6. first chat line: `<display-id> | <scope-label>`
+6. report the relevant scope and repo state
 
 Do not run `claim`, `start`, and `status` in parallel.
 
-Per-command activity:
+Tracked work:
 
 Follow the shared work-cycle rules in [AGENTS.md](../AGENTS.md) for begin/end,
 timestamp handling, mailbox handoff, and final-output requirements.
@@ -150,35 +148,20 @@ Registry-specific reminders:
 5. a same-role handoff owned by a still-`active` peer is awareness-only during fresh bootstrap; report it as skipped instead of treating it as continuation context
 6. if host evidence shows an `active` peer is actually stale, reconcile that registry entry before using its handoff to drive bootstrap decisions
 
-## Bootstrap Transcript
+## Tracked work
 
-Use this copyable pattern for a fresh chat when the user explicitly assigns a role:
+Fresh bootstrap opens the first batch. For later tasks, run `begin` once.
+Check the shared and role lists for the same batch. For a two-commit batch,
+inspect both changes and run the following after committing.
 
-```text
-Please read AGENTS.md and treat this chat as the coding role.
-
-Repo status: `## main...origin/main`
-
-Short plan:
-1. Follow the canonical bootstrap flow in `AGENTS.md`.
-2. Claim the `coding` role for this chat and start the registry entry.
-3. Begin the current work cycle with the canonical timestamp line, then report the claimed role and repo status.
-
-Background terminal finished with the registry tool for role claim and startup confirmation.
-Background terminal finished with the work-cycle tool for the current command.
-
-<paste the exact before-work line emitted by `scripts/agent_work_cycle.py` here>
-
-... do the startup/read work for this command cycle ...
-
-Background terminal finished with the work-cycle tool to close the current command.
-
-<paste the exact after-work line emitted by `scripts/agent_work_cycle.py` here>
-
-Please read AGENTS.md and treat this chat as the coding role.
-
-我已讀過 AGENTS.md、AGENTS-LOCAL.md（若本機存在）、docs/AGENT-REGISTRY.md 與 `.agent-local/agents.json`，並依流程認領 `coding` 角色為 `coding-1`（`agt_example1234`）。目前 repo 狀態是 `## main...origin/main`；若有既有未提交變更，我會避開它們。
+```sh
+python3 scripts/agent_push.py "$tip" --agent-id "$uid" --include "$first" --dry-run
+python3 scripts/agent_push.py "$tip" --agent-id "$uid" --include "$first"
 ```
+
+For one commit, omit `--include "$first"`. If `end` reports pending checks,
+resolve them and repeat `end` on the same batch. Keep the generated timestamps
+and next-work suggestions for diagnostics.
 
 Interrupted chat recovery:
 
@@ -188,32 +171,10 @@ Interrupted chat recovery:
 4. if a different chat is taking over, use the registry tool to take over the stale scope under a fresh identity
 5. read the stale mailbox before resuming tracked work
 
-## Takeover Transcript
+## Takeover
 
-Use this copyable pattern when a fresh `coding` chat is explicitly taking over an inactive coding handoff:
-
-```text
-Please take over the existing handoff.
-
-Repo status: `## main...origin/main`
-
-Short plan:
-1. Follow the canonical takeover/startup expectations in `AGENTS.md` and `AGENT-REGISTRY.md`.
-2. Scan leftover inactive-coding continuation handoffs and choose the takeover target.
-3. Run `takeover`, read the source mailbox, and begin the work cycle for the resumed scope.
-
-Background terminal finished with the registry tool to inspect current state.
-Background terminal finished with gh run list --branch main --limit 1 --json databaseId,status,conclusion,workflowName,displayTitle,headSha,updatedAt
-Background terminal finished with npm run handoffs:inactive-coding
-Background terminal finished with the registry tool to take over the stale scope and confirm the replacement agent.
-Background terminal finished with the work-cycle tool for the resumed command.
-
-<paste the exact before-work line emitted by `scripts/agent_work_cycle.py` here>
-
-Please take over the existing handoff.
-
-我已檢查 `main` 的最新 completed CI，並用 `npm run handoffs:inactive-coding` 掃描遺留 handoff。這個 chat 已透過 `takeover` 接手 `coding-4`（`agt_example5678`）留下的 `m4-snapshot-offer-sync` scope，新的 agent 是 `coding-3`（`agt_newagent1234`）。接下來我會先讀來源 mailbox 的最新 open `Work Continuation Handoff`，再從那個切片繼續實作。
-```
+Check completed CI where applicable, inspect the relevant inactive handoff
+and use `takeover` before continuing work under the new identity.
 
 Reopened chat startup:
 
@@ -222,7 +183,7 @@ Reopened chat startup:
 3. use the registry tool to determine whether recovery is needed
 4. if recovery is required, use the registry tool to restore the stale identity before continuing
 5. read `.agent-local/mailboxes/<agent_uid>.md`
-6. first chat line: `<display-id> | <scope-label>`
+6. report the relevant scope and repo state
 
 Role note:
 

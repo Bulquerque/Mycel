@@ -41,7 +41,10 @@ class AgentPushHelpersTest(unittest.TestCase):
                 "dry_run": False,
             },
         )()
-        self.assertEqual(["git", "push", "origin", "abc1234:main"], build_push_command(args))
+        self.assertEqual(
+            ["git", "push", "--no-follow-tags", "--", "origin", "abc1234:refs/heads/main"],
+            build_push_command(args, "abc1234"),
+        )
 
 
 class AgentPushCliTest(unittest.TestCase):
@@ -92,14 +95,77 @@ class AgentPushCliTest(unittest.TestCase):
         self.assertEqual(1, proc.returncode)
         self.assertIn("GH_TOKEN is required", proc.stderr)
 
-    def test_cli_supports_dry_run_with_explicit_refspec(self) -> None:
-        proc = self.run_cli(
-            "HEAD",
-            "--dry-run",
-            env={"GH_TOKEN": "agent-token", "GITHUB_TOKEN": "user-token"},
-        )
-        self.assertNotEqual(0, proc.returncode)
-        self.assertIn("origin", proc.stderr)
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", *args], cwd=self.root, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def seed_remote(self) -> str:
+        self.git("init", "--bare", "remote.git")
+        self.git("remote", "add", "origin", str(self.root / "remote.git"))
+        self.git("commit", "--allow-empty", "-m", "base")
+        self.git("push", "origin", "HEAD:main")
+        return self.git("rev-parse", "HEAD")
+
+    def append_commit(self, agent: str) -> str:
+        self.git("commit", "--allow-empty", "-m", "work", "-m", f"Agent-Id: {agent}")
+        return self.git("rev-parse", "HEAD")
+
+    def push(self, *args: str) -> subprocess.CompletedProcess[str]:
+        return self.run_cli(*args, env={"GH_TOKEN": "local-fixture"})
+
+    def remote_head(self) -> str:
+        return self.git("--git-dir=remote.git", "rev-parse", "main")
+
+    def test_dry_run_checks_range_and_only_real_push_updates_remote(self) -> None:
+        base = self.seed_remote()
+        tip = self.append_commit("agt_a")
+        dry = self.push("HEAD", "--dry-run")
+        self.assertEqual(0, dry.returncode, dry.stderr)
+        self.assertEqual(base, self.remote_head())
+        self.append_commit("agt_b")
+        real = self.push(tip, "--agent-id", "agt_a")
+        self.assertEqual(0, real.returncode, real.stderr)
+        self.assertEqual(tip, self.remote_head())
+
+    def test_excludes_foreign_ancestors_even_when_listed(self) -> None:
+        base = self.seed_remote()
+        foreign = self.append_commit("agt_b")
+        tip = self.append_commit("agt_a")
+        for extra, reason in [((), "Unexpected"), (("--include", foreign), "different agent")]:
+            proc = self.push(tip, *extra)
+            self.assertNotEqual(0, proc.returncode)
+            self.assertIn(reason, proc.stderr)
+            self.assertEqual(base, self.remote_head())
+
+    def test_batch_must_match_exact_outgoing_set(self) -> None:
+        base = self.seed_remote()
+        first = self.append_commit("agt_a")
+        tip = self.append_commit("agt_a")
+        for args in [(), ("--include", base), ("--include", first, "--agent-id", "agt_b")]:
+            self.assertNotEqual(0, self.push(tip, *args).returncode)
+            self.assertEqual(base, self.remote_head())
+        proc = self.push(tip, "--include", first)
+        self.assertEqual(0, proc.returncode, proc.stderr)
+        self.assertEqual(tip, self.remote_head())
+
+    def test_rejects_missing_and_ambiguous_trailers(self) -> None:
+        base = self.seed_remote()
+        for msg in ["work", "work\n\nAgent-Id: agt_a\nAgent-Id: agt_b"]:
+            self.git("commit", "--allow-empty", "-m", msg)
+            result = self.push("HEAD")
+            self.assertNotEqual(0, result.returncode)
+            self.assertIn("exactly one Agent-Id", result.stderr)
+            self.assertEqual(base, self.remote_head())
+
+    def test_diverged_remote_requires_rebase(self) -> None:
+        base = self.seed_remote()
+        self.git("commit", "--allow-empty", "-m", "other work")
+        remote = self.git("rev-parse", "HEAD")
+        self.git("push", "origin", "HEAD:main")
+        self.git("checkout", "--detach", base)
+        self.append_commit("agt_a")
+        self.assertIn("rebase", self.push("HEAD").stderr)
+        self.assertEqual(remote, self.remote_head())
 
     def test_cli_rejects_push_when_commit_agent_is_blocked(self) -> None:
         tracked = self.root / "tracked.txt"

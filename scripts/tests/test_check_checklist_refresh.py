@@ -162,18 +162,31 @@ class CheckChecklistRefreshCliTest(unittest.TestCase):
 """,
         )
 
-        checklist.write_text(
-            checklist.read_text(encoding="utf-8").replace(
-                "# Doc Role Checklist\n\n## Work Cycle Workflow\n\n- [ ] Workflow old wording <!-- item-id: doc.workflow.one -->\n",
-                "# Doc Role Checklist\n\n## New chat bootstrap\n\n- [ ] Bootstrap <!-- item-id: doc.bootstrap.one -->\n\n## Work Cycle Workflow\n\n- [ ] Workflow old wording <!-- item-id: doc.workflow.one -->\n",
-            ),
-            encoding="utf-8",
-        )
-
         payload = json.loads(self.run_cli(str(checklist), "--json").stdout)
 
         self.assertEqual("refresh-needed", payload["status"])
         self.assertIn("source checklist wording or structure changed", payload["reasons"])
+
+        current = checklist.read_text().replace("Workflow old wording", "Workflow updated wording")
+        checklist.write_text(current)
+        payload = json.loads(self.run_cli(str(checklist), "--json").stdout)
+        self.assertEqual("up-to-date", payload["status"])
+        self.assertEqual([], payload["missing_item_ids"])
+
+    def test_role_bootstrap_ignores_unrelated_workcycle_items(self) -> None:
+        self.write_file(
+            "docs/ROLE-CHECKLISTS/doc.md",
+            "# Doc\n\n## New chat bootstrap\n- Start <!-- item-id: doc.start -->\n"
+            "\n## Work Cycle Workflow\n- Work <!-- item-id: doc.work -->\n",
+        )
+        checklist = self.write_file(
+            ".agent-local/agents/agt_doc/checklists/ROLE-doc-bootstrap-checklist.md",
+            "# Agent Item-ID Checklist Copy\n\n- Agent UID: `agt_doc`\n- Display ID: `doc-1`\n"
+            "- Source: `docs/ROLE-CHECKLISTS/doc.md`\n- Generated at: `test`\n"
+            "\n# Doc\n\n## New chat bootstrap\n\n- [X] Start <!-- item-id: doc.start -->\n",
+        )
+        payload = json.loads(self.run_cli(str(checklist), "--json").stdout)
+        self.assertEqual("up-to-date", payload["status"])
 
     def test_ignores_problem_subitems_when_checking_refresh(self) -> None:
         self.write_file(

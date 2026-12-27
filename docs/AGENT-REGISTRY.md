@@ -342,7 +342,7 @@ canonical source.
 
 Registry-specific workflow additions:
 
-1. before starting work, read `.agent-local/agents.json`
+1. before starting tracked work, read `.agent-local/agents.json`
 2. confirm the current scopes and active peers
 3. use the mailbox declared in the registry for coordination
 4. if you need only the timestamp line without the registry change, use `scripts/agent_timestamp.py` and paste the emitted line directly; do not hand-write, reformat, or replace it with dual-timezone text
@@ -364,7 +364,11 @@ If two `coding` agents would touch the same primary file or issue, one must narr
 
 ## Activity Lease
 
-The registry uses a per-command activity lease.
+The registry tracks implementation and coordination work. For discussion and
+standalone read-only review, follow [Choose the workflow](../AGENTS.md#choose-the-workflow).
+A pending `end` leaves the batch active. Fix the failed check and retry the
+same command. Only successful validation triggers `finish` and the closing
+timestamp. Keep routine timestamps in the work log.
 
 Rules:
 
@@ -455,8 +459,6 @@ Background terminal finished with gh run list --branch main --limit 1 --json dat
 Background terminal finished with npm run handoffs:inactive-coding
 Background terminal finished with the registry tool to take over the stale scope and confirm the replacement agent.
 Background terminal finished with the work-cycle tool for the resumed command.
-
-<paste the exact before-work line emitted by `scripts/agent_work_cycle.py` here>
 
 Please take over the existing handoff.
 

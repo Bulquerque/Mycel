@@ -1,3 +1,4 @@
+import json
 import subprocess
 import tempfile
 import unittest
@@ -198,6 +199,75 @@ raise SystemExit(1)
 
         self.assertEqual(1, proc.returncode)
         self.assertIn("extra staged paths: other.md", proc.stderr)
+        self.assertEqual("other.md", self.git("diff", "--cached", "--name-only"))
+
+    def git(self, *args: str) -> str:
+        return subprocess.run(["git", *args], cwd=self.root, check=True,
+                              capture_output=True, text=True).stdout.strip()
+
+    def commit_doc(self, *opts: str) -> subprocess.CompletedProcess[str]:
+        return self.run_cli("--name", "Agent", "--email", "agent@example.invalid",
+                            "--agent-id", "agt_test1234", "-m", "record doc",
+                            *opts, "--", "docs.md", check=False)
+
+    def test_unavailable_session_falls_back_to_known_model_only(self) -> None:
+        (self.root / "scripts/codex_thread_metadata.py").write_text("raise SystemExit(1)\n")
+        (self.root / "docs.md").write_text("doc\n")
+        self.assertNotEqual(0, self.commit_doc().returncode)
+        self.assertEqual("", self.git("diff", "--cached", "--name-only"))
+        proc = self.commit_doc("--model-id", "test-model")
+        self.assertEqual(0, proc.returncode, proc.stderr)
+        self.assertIn("fallback model", proc.stderr)
+        body = self.git("log", "-1", "--format=%B")
+        self.assertIn("Model: test-model", body)
+        self.assertNotIn("Reasoning-Effort:", body)
+        self.assertEqual("", self.git("diff", "--cached", "--name-only"))
+
+    def test_explicit_database_failure_leaves_index_alone(self) -> None:
+        (self.root / "docs.md").write_text("doc\n")
+        proc = self.commit_doc("--state-db", "missing.sqlite", "--model-id", "unused")
+        self.assertNotEqual(0, proc.returncode)
+        self.assertFalse((self.root / "missing.sqlite").exists())
+        self.assertEqual("", self.git("diff", "--cached", "--name-only"))
+
+    def test_unavailable_session_uses_registered_model(self) -> None:
+        (self.root / "scripts/codex_thread_metadata.py").write_text("raise SystemExit(1)\n")
+        registry = self.root / ".agent-local/agents.json"
+        registry.parent.mkdir()
+        registry.write_text(json.dumps({
+            "version": 2, "agent_count": 1,
+            "agents": [{"agent_uid": "agt_test1234", "model_id": "registered-model"}],
+        }))
+        (self.root / "docs.md").write_text("text\n")
+        proc = self.commit_doc()
+        self.assertEqual(0, proc.returncode, proc.stderr)
+        body = self.git("log", "-1", "--format=%B")
+        self.assertIn("Model: registered-model", body)
+        self.assertNotIn("Reasoning-Effort:", body)
+
+    def test_failed_hook_preserves_partial_staging(self) -> None:
+        doc = self.root / "docs.md"
+        doc.write_text("first\n")
+        self.git("add", "docs.md")
+        doc.write_text("second\n")
+        hook = self.root / ".git/hooks/pre-commit"
+        hook.write_text("#!/bin/sh\nexit 1\n")
+        hook.chmod(0o755)
+        self.assertNotEqual(0, self.commit_doc().returncode)
+        self.assertEqual("first", self.git("show", ":docs.md"))
+        self.assertEqual("second\n", doc.read_text())
+        self.assertFalse((self.root / ".git/index.lock").exists())
+        hook.unlink()
+        self.assertEqual(0, self.commit_doc().returncode)
+        self.assertEqual("second", self.git("show", "HEAD:docs.md"))
+
+    def test_existing_index_lock_is_never_removed(self) -> None:
+        (self.root / "docs.md").write_text("doc\n")
+        lock = self.root / ".git/index.lock"
+        lock.write_text("other writer")
+        proc = self.commit_doc()
+        self.assertIn("locked", proc.stderr)
+        self.assertEqual("other writer", lock.read_text())
 
     def test_rejects_missing_paths(self) -> None:
         proc = self.run_cli(

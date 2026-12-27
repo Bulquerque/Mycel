@@ -446,6 +446,7 @@ def materialize_split_checklists(
     item_count: int,
     section: str,
     refresh_path: Path | None = None,
+    workcycle_batch: int | None = None,
 ) -> dict[str, Any]:
     prefix = split_checklist_prefix_for(source_path)
     if prefix is None:
@@ -496,8 +497,10 @@ def materialize_split_checklists(
                 raise ItemIdChecklistError("refresh path for split workcycle checklists must target *-workcycle-checklist-<n>.md")
             batch_num = int(batch_match.group("batch"))
         else:
-            batch_num = next_split_workcycle_batch_num(agent_uid, prefix)
+            batch_num = workcycle_batch or next_split_workcycle_batch_num(agent_uid, prefix)
             workcycle_path = split_workcycle_checklist_path(agent_uid, prefix, batch_num)
+            if workcycle_path.exists():
+                raise ItemIdChecklistError(f"checklist already exists: {workcycle_path}")
         write_agents_section_checklist(
             agent_uid=agent_uid,
             display_id=display_id,
@@ -525,6 +528,7 @@ def materialize_checklist(
     output_path: Path,
     section: str = "all",
     refresh_path: Path | None = None,
+    workcycle_batch: int | None = None,
 ) -> dict[str, Any]:
     if not source_path.exists():
         raise ItemIdChecklistError(f"source file not found: {relative_to_root(source_path)}")
@@ -553,6 +557,7 @@ def materialize_checklist(
             item_count=item_count,
             section=section,
             refresh_path=refresh_path,
+            workcycle_batch=workcycle_batch,
         )
 
     output_path.parent.mkdir(parents=True, exist_ok=True)

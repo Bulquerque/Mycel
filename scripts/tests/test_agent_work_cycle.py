@@ -704,6 +704,51 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertEqual(2, proc.returncode)
         self.assertIn("bootstrap_batch: true", proc.stdout)
         self.assertIn("unchecked_items: 12", proc.stdout)
+        self.assert_pending(agent_uid, proc)
+
+    def assert_pending(self, uid: str, result: subprocess.CompletedProcess[str]) -> None:
+        self.assertNotIn("After work |", result.stdout)
+        self.assertNotIn("current_status: inactive", result.stdout)
+        agent = self.run_registry("status", uid)["agents"][0]
+        self.assertEqual("active", agent["status"])
+        self.assertIsNone(agent["inactive_at"])
+        directory = self.root / ".agent-local/agents" / uid / "checklists"
+        path = max(directory.glob("AGENTS-workcycle-checklist-*.md"))
+        self.assertIn("- [ ] Finish the work cycle", path.read_text())
+
+    def test_role_items_block_finish_and_retry_uses_same_batch(self) -> None:
+        self.write_agents_md()
+        self.write_role_checklist("doc")
+        uid = self.run_registry("claim", "doc", "--scope", "role checks")["agent_uid"]
+        start = self.run_registry("start", uid)
+        self.mark_bootstrap_defaults(start["bootstrap_output"])
+        self.run_cli("begin", uid)
+        folder = f".agent-local/agents/{uid}/checklists"
+        self.mark_workcycle_defaults(f"{folder}/AGENTS-workcycle-checklist-1.md", mailbox_state=None)
+        failed = self.run_cli("end", uid, check=False)
+        self.assertEqual(2, failed.returncode)
+        self.assert_pending(uid, failed)
+        self.assertIn("checklists_checked: 4", failed.stdout)
+        self.assertIn("unchecked_items: 2", failed.stdout)
+        self.set_checklist_state(start["role_bootstrap_output"], "doc.bootstrap.one", "X", "Role bootstrap")
+        cycle = f"{folder}/ROLE-doc-workcycle-checklist-1.md"
+        self.set_checklist_state(cycle, "doc.workflow.one", "X", "Role workflow")
+        result = self.run_cli("end", uid)
+        self.assertIn("current_status: inactive", result.stdout)
+        self.assertEqual(1, result.stdout.count("After work |"))
+        self.assertFalse((self.root / folder / "AGENTS-workcycle-checklist-2.md").exists())
+
+    def test_role_checklist_added_after_bootstrap_matches_current_batch(self) -> None:
+        uid = self.prepare_completed_bootstrap_batch()
+        self.write_role_checklist("doc")
+        self.run_cli("begin", uid)
+        path = self.root / f".agent-local/agents/{uid}/checklists/ROLE-doc-workcycle-checklist-2.md"
+        self.assertTrue(path.exists())
+        path.unlink()
+        failure = self.run_cli("end", uid, check=False)
+        self.assertNotEqual(0, failure.returncode)
+        self.assertIn(path.name, failure.stderr)
+        self.assert_pending(uid, failure)
 
     def test_end_refuses_normal_closeout_when_agent_is_blocked(self) -> None:
         self.write_agents_md()
@@ -879,7 +924,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             f"next_work_items_render_command: python3 scripts/render_next_work_items.py .agent-local/agents/{agent_uid}/workcycles/next-work-items-1.json",
             proc.stdout,
         )
-        self.assertIn("next_work_items_paste_rule: paste the rendered Markdown verbatim after the After work line;", proc.stdout)
+        self.assertNotIn("next_work_items_paste_rule", proc.stdout)
         self.assertEqual(
             {"compaction_detected": False, "role": "doc"},
             self.load_next_work_items_spec(agent_uid, 1),
@@ -1846,6 +1891,9 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertIn("unchecked_items: 0", proc.stdout)
         self.assertIn("same_role_open_handoffs: 0", proc.stdout)
         self.assertIn("other_role_open_handoffs: 1", proc.stdout)
+        self.assert_pending(agent_uid, proc)
+        self.write_mailbox(agent_uid, "## Work Continuation Handoff\n\n- Status: open\n")
+        self.assertIn("current_status: inactive", self.run_cli("end", agent_uid).stdout)
 
     def test_end_allows_one_open_same_role_handoff_and_one_open_other_role_handoff(self) -> None:
         agent_uid = self.prepare_second_batch(role="coding")
@@ -2082,6 +2130,9 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertIn("source_push_ok: false", proc.stdout)
         self.assertIn("missing record-paths entries", proc.stdout)
         self.assertIn("scripts/agent_timestamp.py", proc.stdout)
+        self.assert_pending(agent_uid, proc)
+        self.run_cli("record-paths", agent_uid, "scripts/agent_timestamp.py")
+        self.assertIn("source_push_ok: true", self.run_cli("end", agent_uid).stdout)
 
     def test_end_allows_files_changed_summary_not_needed_for_docs_only_cycle(self) -> None:
         self.write_agents_md()
@@ -2147,6 +2198,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertIn("source_push_required: true", proc.stdout)
         self.assertIn("source_push_ok: false", proc.stdout)
         self.assertIn("HEAD is not yet reachable from origin/main", proc.stdout)
+        self.assert_pending(agent_uid, proc)
 
     def test_end_allows_source_change_cycle_after_push_to_origin_main(self) -> None:
         self.write_agents_md()
@@ -2372,7 +2424,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             encoding="utf-8",
         )
         self.run_git("add", "scripts/agent_registry.py")
-        self.run_git("commit", "-m", "foreign local source change")
+        self.run_git("commit", "-m", f"foreign note mentioning Agent-Id: {agent_uid}")
         self.set_checklist_state(
             f".agent-local/agents/{agent_uid}/checklists/AGENTS-workcycle-checklist-2.md",
             "workflow.files-changed-summary",

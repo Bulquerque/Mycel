@@ -4,15 +4,20 @@ from __future__ import annotations
 
 import argparse
 import json
+import os
 import re
+import shutil
 import subprocess
 import sys
+import tempfile
+from contextlib import contextmanager
 from pathlib import Path
 
 from codex_token_usage_summary import load_latest_usage_snapshot
 from agent_guard import EXIT_BLOCKED as GUARD_EXIT_BLOCKED
 from agent_guard import EXIT_STATE_ERROR as GUARD_EXIT_STATE_ERROR
 from agent_guard import AgentGuardError, check_agent, format_block_message
+from agent_registry import RegistryError, load_registry, resolve_agent_entry
 
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
@@ -39,7 +44,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--agent-id", required=True, help="Agent-Id trailer value for the commit")
     parser.add_argument(
         "--model-id",
-        help="deprecated compatibility flag; commit trailers now read Model from codex_thread_metadata.py",
+        help="fallback model when automatic session lookup is unavailable (defaults to registry model)",
     )
     parser.add_argument(
         "--state-db",
@@ -59,10 +64,11 @@ def parse_args() -> argparse.Namespace:
     return parser.parse_args()
 
 
-def run_git(*args: str, check: bool = True) -> subprocess.CompletedProcess[str]:
+def run_git(*args: str, check: bool = True, index: Path | None = None) -> subprocess.CompletedProcess[str]:
     proc = subprocess.run(
         ["git", *args],
         cwd=ROOT_DIR,
+        env=None if index is None else {**os.environ, "GIT_INDEX_FILE": str(index)},
         text=True,
         capture_output=True,
         check=False,
@@ -107,27 +113,32 @@ def verify_paths_exist(paths: list[str]) -> None:
         )
 
 
-def path_tracked_in_head(path: str) -> bool:
-    return run_git("cat-file", "-e", f"HEAD:{path}", check=False).returncode == 0
+@contextmanager
+def private_index():
+    """Keep Git's normal index untouched until the commit succeeds."""
+    index = Path(run_git("rev-parse", "--path-format=absolute", "--git-path", "index").stdout.rstrip("\n"))
+    lock = index.with_name(index.name + ".lock")
+    try:
+        lock.touch(exist_ok=False)
+    except FileExistsError as exc:
+        raise AgentSafeCommitError("git index is locked by another operation") from exc
+    try:
+        with tempfile.TemporaryDirectory(dir=index.parent) as directory:
+            scratch = Path(directory) / "index"
+            if index.exists():
+                shutil.copy2(index, scratch)
+            yield scratch
+            scratch.replace(index)
+    finally:
+        lock.unlink(missing_ok=True)
 
 
-def stage_paths(paths: list[str]) -> None:
-    for path in paths:
-        if (ROOT_DIR / path).exists():
-            run_git("add", "-A", "--", path)
-            continue
-        if path_tracked_in_head(path):
-            run_git("rm", "-f", "--ignore-unmatch", "--", path)
-            continue
-        raise AgentSafeCommitError(f"cannot stage missing paths: {path}")
+def staged_paths(index: Path) -> set[str]:
+    proc = run_git("diff", "--cached", "--no-renames", "--name-only", "-z", index=index)
+    return set(filter(None, proc.stdout.split("\0")))
 
 
-def staged_paths() -> list[str]:
-    proc = run_git("diff", "--cached", "--name-only", "--diff-filter=ACMRD")
-    return [line.strip() for line in proc.stdout.splitlines() if line.strip()]
-
-
-def load_codex_metadata(args: argparse.Namespace) -> tuple[str, str]:
+def load_codex_metadata(args: argparse.Namespace) -> tuple[str, str | None]:
     cmd = [
         sys.executable,
         str(ROOT_DIR / "scripts" / "codex_thread_metadata.py"),
@@ -136,6 +147,8 @@ def load_codex_metadata(args: argparse.Namespace) -> tuple[str, str]:
         "--shell",
     ]
     if args.state_db:
+        if not Path(args.state_db).is_file():
+            raise AgentSafeCommitError("explicit state database does not exist")
         cmd.extend(["--state-db", args.state_db])
     proc = subprocess.run(
         cmd,
@@ -145,9 +158,18 @@ def load_codex_metadata(args: argparse.Namespace) -> tuple[str, str]:
         check=False,
     )
     if proc.returncode != 0:
+        if not args.state_db:
+            model = args.model_id
+            if not model and (ROOT_DIR / ".agent-local" / "agents.json").is_file():
+                model = resolve_agent_entry(load_registry(), args.agent_id).get("model_id")
+            if isinstance(model, str) and len(model.split()) == 1:
+                print("warning: session metadata unavailable, using fallback model and omitting effort",
+                      file=sys.stderr)
+                return model.strip(), None
         message = proc.stderr.strip() or proc.stdout.strip() or "codex_thread_metadata.py failed"
         raise AgentSafeCommitError(
             "could not load commit metadata from codex_thread_metadata.py: " + message
+            + ("" if args.state_db else ". Supply --model-id if the model is known.")
         )
 
     values: dict[str, str] = {}
@@ -244,8 +266,8 @@ def format_token_spent(value: int) -> str:
     return f"{round(value / 1000):,}K"
 
 
-def create_commit(args: argparse.Namespace, allowed_paths: list[str]) -> str:
-    model, effort = load_codex_metadata(args)
+def create_commit(args: argparse.Namespace, index: Path, model: str, effort: str | None) -> str:
+    effort_trailer = f"Reasoning-Effort: {effort}\n" if effort else ""
     token_spent = estimate_token_spent(args.agent_id)
     token_spent_trailer = (
         f"Token-Spent: {format_token_spent(token_spent)}\n" if token_spent is not None else ""
@@ -255,7 +277,7 @@ def create_commit(args: argparse.Namespace, allowed_paths: list[str]) -> str:
         + (
             f"\n\nAgent-Id: {args.agent_id}\n"
             f"Model: {model}\n"
-            f"Reasoning-Effort: {effort}\n"
+            f"{effort_trailer}"
             f"{token_spent_trailer}"
         )
     )
@@ -270,7 +292,7 @@ def create_commit(args: argparse.Namespace, allowed_paths: list[str]) -> str:
     if args.allow_empty:
         commit_args.append("--allow-empty")
     commit_args.extend(["-m", commit_message])
-    proc = run_git(*commit_args)
+    proc = run_git(*commit_args, index=index)
     return proc.stdout.strip()
 
 
@@ -282,39 +304,27 @@ def main() -> int:
         if guard_result["blocked"]:
             print(format_block_message(guard_result), file=sys.stderr)
             return GUARD_EXIT_BLOCKED
+        args.agent_id = guard_result["agent_uid"]
         allowed_paths = normalize_paths(args.paths)
         verify_paths_exist(allowed_paths)
 
-        stage_paths(allowed_paths)
-
-        actual_staged = staged_paths()
-        expected = set(allowed_paths)
-        actual = set(actual_staged)
-
-        extra = sorted(actual - expected)
-        missing = sorted(expected - actual)
-        if extra or missing:
-            parts: list[str] = [
-                "refusing to commit because the staged index does not match the explicit allowlist."
-            ]
+        model, effort = load_codex_metadata(args)
+        with private_index() as index:
+            expected = set(allowed_paths)
+            extra = staged_paths(index) - expected
             if extra:
-                parts.append("extra staged paths: " + ", ".join(extra))
-            if missing:
-                parts.append("allowed paths missing from staged diff: " + ", ".join(missing))
-            parts.append(
-                "review `git diff --cached --name-only` and unstage unrelated files before retrying."
-            )
-            raise AgentSafeCommitError(" ".join(parts))
-
-        if not actual_staged and not args.allow_empty:
-            raise AgentSafeCommitError(
-                "no staged changes remain after filtering to the explicit allowlist; "
-                "nothing to commit"
-            )
-
-        print(create_commit(args, allowed_paths))
+                raise AgentSafeCommitError("extra staged paths: " + ", ".join(sorted(extra)))
+            run_git("--literal-pathspecs", "add", "-A", "--", *allowed_paths, index=index)
+            actual = staged_paths(index)
+            if actual != expected and not (args.allow_empty and not actual):
+                raise AgentSafeCommitError(
+                    f"staged diff differs from allowlist. Extra: {sorted(actual - expected)}. "
+                    f"Missing: {sorted(expected - actual)}"
+                )
+            result = create_commit(args, index, model, effort)
+        print(result)
         return 0
-    except AgentGuardError as exc:
+    except (AgentGuardError, RegistryError) as exc:
         print(f"error: {exc}", file=sys.stderr)
         return GUARD_EXIT_STATE_ERROR
     except AgentSafeCommitError as exc:

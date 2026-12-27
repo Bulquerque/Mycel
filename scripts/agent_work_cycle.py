@@ -26,6 +26,7 @@ from item_id_checklist import (
     materialize_checklist,
     role_checklist_source_path,
     split_checklist_prefix_for,
+    split_bootstrap_checklist_path,
     split_workcycle_checklist_path,
 )
 from item_id_checklist_mark import ItemIdChecklistMarkError, update_checklist_items
@@ -60,7 +61,7 @@ ROLE_OPEN_HANDOFF_HEADINGS = {
 #   the tool itself, so it is excluded from scrutiny on batch 1.
 SCRUTINIZED_NOT_NEEDED_ITEMS: dict[str, str] = {
     "workflow.files-changed-summary": (
-        "required when source files changed; paste render_files_changed_table.py output verbatim"
+        "required when source files changed; summarize your changes and verification"
     ),
     "workflow.reply-with-plan-and-status": (
         "required at the start of every non-bootstrap work cycle batch"
@@ -220,12 +221,15 @@ def emit_registry_summary(payload: dict[str, str]) -> None:
         print(f"inactive_at: {payload['inactive_at']}")
 
 
-def resolve_agent_mailbox_path(agent_ref: str) -> Path:
-    status_payload = run_registry("status", agent_ref)
-    agents = status_payload.get("agents")
+def registry_entry(agent_ref: str) -> dict:
+    agents = run_registry("status", agent_ref).get("agents")
     if not isinstance(agents, list) or len(agents) != 1:
-        raise WorkCycleError(f"unable to resolve mailbox for {agent_ref}")
-    mailbox_rel = agents[0].get("mailbox")
+        raise WorkCycleError(f"unable to resolve agent state for {agent_ref}")
+    return agents[0]
+
+
+def resolve_agent_mailbox_path(agent_ref: str, entry: dict | None = None) -> Path:
+    mailbox_rel = (entry or registry_entry(agent_ref)).get("mailbox")
     if not isinstance(mailbox_rel, str) or not mailbox_rel.strip():
         raise WorkCycleError(f"agent {agent_ref} is missing mailbox information")
     mailbox_path = (ROOT_DIR / mailbox_rel).resolve()
@@ -236,26 +240,6 @@ def resolve_agent_mailbox_path(agent_ref: str) -> Path:
             f"agent {agent_ref} has mailbox outside .agent-local/mailboxes/: {mailbox_rel}"
         ) from exc
     return mailbox_path
-
-
-def resolve_agent_role(agent_ref: str) -> str:
-    status_payload = run_registry("status", agent_ref)
-    agents = status_payload.get("agents")
-    if not isinstance(agents, list) or len(agents) != 1:
-        raise WorkCycleError(f"unable to resolve role for {agent_ref}")
-    role = agents[0].get("role")
-    if not isinstance(role, str) or not role.strip():
-        raise WorkCycleError(f"agent {agent_ref} is missing role information")
-    return role
-
-
-def resolve_agent_model_id(agent_ref: str) -> str | None:
-    status_payload = run_registry("status", agent_ref)
-    agents = status_payload.get("agents")
-    if not isinstance(agents, list) or len(agents) != 1:
-        return None
-    model_id = agents[0].get("model_id")
-    return model_id if isinstance(model_id, str) and model_id.strip() else None
 
 
 def resolve_current_codex_metadata() -> tuple[str | None, str | None]:
@@ -320,10 +304,13 @@ def set_checklist_item_states(checklist_path: Path, updates: list[tuple[str, str
         raise WorkCycleError(str(exc)) from exc
 
 
-def scan_unchecked_items(checklist_path: Path) -> list[str]:
+def scan_unchecked_items(checklist_path: Path, *, skip_finish: bool = False) -> list[str]:
     unchecked: list[str] = []
     for line in checklist_path.read_text(encoding="utf-8").splitlines():
         if not line.lstrip().startswith("- [ ] "):
+            continue
+        # The finish marker belongs to the tool and is written only after validation.
+        if skip_finish and "<!-- item-id: workflow.finish-work-cycle -->" in line:
             continue
         unchecked.append(line.strip())
     return unchecked
@@ -1220,20 +1207,20 @@ def cycle_owned_commit_refs(agent_uid: str, batch_num: int) -> list[str] | None:
     if not (isinstance(base_head, str) and base_head and isinstance(current_head, str) and current_head):
         return []
 
-    rev_list_proc = run_git(["rev-list", "--reverse", f"{base_head}..{current_head}"])
-    if rev_list_proc.returncode != 0:
+    # Read only trailers, in one pass. A subject or quoted example can mention any UID.
+    history = run_git([
+        "log", "--reverse", "--format=%H%x09%(trailers:key=Agent-Id,valueonly,separator=%x2C)",
+        f"{base_head}..{current_head}",
+    ])
+    if history.returncode != 0:
         return None
-
     owned: list[str] = []
-    for commit_ref in rev_list_proc.stdout.splitlines():
-        commit_ref = commit_ref.strip()
-        if not commit_ref:
-            continue
-        body_proc = run_git(["show", "-s", "--format=%B", commit_ref])
-        if body_proc.returncode != 0:
-            return None
-        if f"Agent-Id: {agent_uid}" in body_proc.stdout:
+    for line in history.stdout.splitlines():
+        commit_ref, _, owner = line.partition("\t")
+        if owner == agent_uid:
             owned.append(commit_ref)
+        elif agent_uid in owner.split(","):
+            return None
     return owned
 
 
@@ -1513,16 +1500,6 @@ def extract_open_handoff_scope(mailbox_path: Path, *, agent_role: str) -> str | 
     return last_open_scope
 
 
-def resolve_agent_scope(agent_ref: str) -> str | None:
-    """Return the scope field from the registry for the given agent, or None."""
-    status_payload = run_registry("status", agent_ref)
-    agents = status_payload.get("agents")
-    if not isinstance(agents, list) or len(agents) != 1:
-        return None
-    scope = agents[0].get("scope")
-    return scope if isinstance(scope, str) else None
-
-
 def scan_open_handoffs(mailbox_path: Path, *, agent_role: str) -> dict[str, list[int]]:
     if not mailbox_path.exists():
         raise WorkCycleError(f"missing mailbox file: {mailbox_path.relative_to(ROOT_DIR)}")
@@ -1689,17 +1666,259 @@ def emit_checklist_gc_summary(result: dict[str, object] | None, *, error: str | 
                 )
 
 
+def closeout_checklists(agent_uid: str, agent_role: str, batch: int) -> list[Path]:
+    paths = [agents_workcycle_checklist_path(agent_uid, batch)]
+    if batch == 1:
+        paths.append(agents_bootstrap_checklist_path(agent_uid))
+    source = role_checklist_source_path(agent_role)
+    prefix = split_checklist_prefix_for(source)
+    if prefix:
+        role_path = split_workcycle_checklist_path(agent_uid, prefix, batch)
+        if source.exists() or role_path.exists():
+            paths.append(role_path)
+            if batch == 1:
+                paths.append(split_bootstrap_checklist_path(agent_uid, prefix))
+    for path in paths:
+        if not path.is_file():
+            raise WorkCycleError(f"missing checklist file: {path.relative_to(ROOT_DIR)}")
+    return paths
+
+
+def validate_closeout(agent: dict, latest_batch: int, mailbox_path: Path, guard_result: dict,
+                      blocked: bool, phase_timings: dict[str, float] | None) -> bool:
+    agent_uid, agent_role = agent["agent_uid"], agent["role"]
+    bootstrap_batch = latest_batch == 1
+    checklist_paths = closeout_checklists(agent_uid, agent_role, latest_batch)
+    workcycle_path = checklist_paths[0]
+    unchecked_by_path: dict[Path, list[str]] = {}
+    started_at = perf_counter()
+    for path in checklist_paths:
+        unchecked_by_path[path] = scan_unchecked_items(path, skip_finish=path == workcycle_path)
+    if phase_timings is not None:
+        phase_timings["scan_checklists"] = round(perf_counter() - started_at, 6)
+
+    # Scrutinize not-needed markings on high-value required items.
+    not_needed_violations: list[tuple[str, str]] = []
+    started_at = perf_counter()
+    owned_source_paths = cycle_owned_tracked_paths(agent_uid, latest_batch)
+    source_changes_present = None if owned_source_paths is None else bool(owned_source_paths)
+    push_status = cycle_source_change_push_status(agent_uid, latest_batch)
+    for path in checklist_paths:
+        not_needed_violations.extend(
+            scan_scrutinized_not_needed_items(
+                path,
+                batch_num=latest_batch,
+                source_changes_present=source_changes_present,
+            )
+        )
+    if phase_timings is not None:
+        phase_timings["push_and_not_needed_checks"] = round(perf_counter() - started_at, 6)
+
+    started_at = perf_counter()
+    open_handoff_lines = scan_open_handoffs(mailbox_path, agent_role=agent_role)
+
+    # Scope consistency: registry scope vs open handoff scope.
+    registry_scope = agent.get("scope")
+    handoff_scope = extract_open_handoff_scope(mailbox_path, agent_role=agent_role)
+    if phase_timings is not None:
+        phase_timings["mailbox_and_scope_scan"] = round(perf_counter() - started_at, 6)
+
+    emit_checklist_summary(
+        checklist_paths=checklist_paths,
+        unchecked_by_path=unchecked_by_path,
+        bootstrap_batch=bootstrap_batch,
+    )
+    emit_not_needed_scrutiny_summary(not_needed_violations)
+    emit_push_status_summary(push_status)
+    emit_scope_consistency_summary(registry_scope=registry_scope, handoff_scope=handoff_scope)
+    emit_mailbox_summary(mailbox_path, open_handoff_lines)
+    emit_blocked_closeout_summary(guard_result if blocked else None)
+    shared_fallback_records = timed_call(
+        phase_timings, "shared_fallback_scan", scan_shared_fallback_mailboxes
+    )
+    emit_shared_fallback_summary(shared_fallback_records)
+    same_role_open_count = len(open_handoff_lines["same_role"])
+    other_role_open_count = len(open_handoff_lines["other_role"])
+    mailbox_pending = other_role_open_count > 1
+    if not bootstrap_batch:
+        mailbox_pending = mailbox_pending or same_role_open_count != 1
+    shared_fallback_pending = any(record["over_limit"] for record in shared_fallback_records)
+    not_needed_pending = len(not_needed_violations) > 0
+    push_pending = push_status.get("required") is True and push_status.get("ok") is not True
+    if mailbox_pending or shared_fallback_pending:
+        return False
+    return blocked or not (any(unchecked_by_path.values()) or not_needed_pending or push_pending)
+
+
+def cleanup_after_closeout(phase_timings: dict[str, float] | None) -> None:
+    mailbox_gc_result: dict[str, object] | None = None
+    mailbox_gc_error: str | None = None
+    try:
+        mailbox_gc_result = timed_call(
+            phase_timings,
+            "mailbox_gc",
+            delete_stale_mailboxes,
+            dry_run=False, min_age_days=DEFAULT_DELETE_AGE_DAYS
+        )
+    except MailboxGcError as exc:
+        mailbox_gc_error = str(exc)
+    emit_mailbox_gc_summary(mailbox_gc_result, error=mailbox_gc_error)
+    checklist_gc_result: dict[str, object] | None = None
+    checklist_gc_error: str | None = None
+    try:
+        checklist_gc_result = timed_call(
+            phase_timings,
+            "agent_checklist_gc",
+            prune_agent_checklists,
+            dry_run=False,
+            keep_workcycle_batches=DEFAULT_KEEP_WORKCYCLE_BATCHES,
+        )
+    except AgentChecklistGcError as exc:
+        checklist_gc_error = str(exc)
+    emit_checklist_gc_summary(checklist_gc_result, error=checklist_gc_error)
+
+
+def close_cycle(args: argparse.Namespace, agent: dict, guard_result: dict, label_model: str | None,
+                current_effort: str | None, phase_timings: dict[str, float] | None) -> int:
+    agent_uid, agent_role = agent["agent_uid"], agent["role"]
+    if guard_result.get("blocked") is True and not args.blocked_closeout:
+        raise WorkCycleError(
+            "agent execution is blocked; use "
+            f"`python3 scripts/agent_work_cycle.py end {agent_uid} --blocked-closeout` "
+            "to close out this thread explicitly without treating it as a normal completion."
+        )
+    if args.blocked_closeout and guard_result.get("blocked") is not True:
+        raise WorkCycleError(
+            "blocked closeout requested, but the agent is not currently blocked by agent_guard; "
+            "blocked closeout is only valid when `agent_guard.py check` reports `blocked: true`; "
+            f"use `python3 scripts/agent_work_cycle.py end {agent_uid}` instead."
+        )
+
+    latest_batch = latest_agents_workcycle_batch_num(agent_uid)
+    if latest_batch is None:
+        raise WorkCycleError(f"no workcycle checklist found for {agent_uid}")
+
+    mailbox_path = resolve_agent_mailbox_path(agent_uid, agent)
+    if not validate_closeout(agent, latest_batch, mailbox_path, guard_result, args.blocked_closeout, phase_timings):
+        print("closeout_status: pending")
+        emit_phase_timings(phase_timings)
+        return 2
+
+    bootstrap_batch = latest_batch == 1
+    workcycle_path = agents_workcycle_checklist_path(agent_uid, latest_batch)
+    stage = "after"
+    label = agent.get("display_id") or args.agent_ref
+    started_at = perf_counter()
+    start_token_snapshot = load_token_usage_snapshot(agent_uid, latest_batch)
+    end_token_snapshot = store_end_token_usage_snapshot_once(agent_uid, latest_batch)
+    thread_switch = thread_switch_diagnostic(
+        start_token_snapshot, end_token_snapshot
+    )
+    after_timestamp = (
+        str(start_token_snapshot.get("timestamp"))
+        if isinstance(start_token_snapshot, dict)
+        and isinstance(start_token_snapshot.get("timestamp"), str)
+        else None
+    )
+    start_rollout_path = (
+        Path(str(start_token_snapshot.get("rollout_path")))
+        if isinstance(start_token_snapshot, dict)
+        and isinstance(start_token_snapshot.get("rollout_path"), str)
+        and str(start_token_snapshot.get("rollout_path")).strip()
+        else None
+    )
+    context_compaction = detect_compaction_event(start_token_snapshot)
+    if start_rollout_path is not None:
+        end_compaction = detect_compaction_event_in_rollout_path(
+            start_rollout_path,
+            after_timestamp=after_timestamp,
+        )
+    else:
+        end_compaction = detect_compaction_event(
+            end_token_snapshot,
+            after_timestamp=after_timestamp,
+        )
+    cycle_compaction = end_compaction or context_compaction
+    if phase_timings is not None:
+        phase_timings["token_snapshot_diagnostics"] = round(perf_counter() - started_at, 6)
+    same_role_handoff = extract_latest_open_same_role_handoff(
+        mailbox_path,
+        agent_role=agent_role,
+    )
+    if same_role_handoff is None and bootstrap_batch:
+        same_role_handoff = load_bootstrap_reviewed_handoff(agent_uid)
+    sync_cadence = (
+        load_sync_cadence()
+        if bootstrap_batch and agent_role == "doc"
+        else None
+    )
+    next_work_items_spec, next_work_items_markdown = write_next_work_items_outputs(
+        agent_uid=agent_uid,
+        batch_num=latest_batch,
+        agent_role=agent_role,
+        compaction_detected=cycle_compaction is not None,
+        scope=args.scope or agent.get("scope"),
+        same_role_handoff=same_role_handoff,
+        sync_cadence=sync_cadence,
+        locale=resolve_preferred_response_locale(),
+    )
+    timed_call(
+        phase_timings,
+        "mark_finish_workcycle_item",
+        set_checklist_item_states,
+        workcycle_path,
+        [("workflow.finish-work-cycle", "checked")],
+    )
+    payload = timed_call(phase_timings, "registry_transition", run_registry, "finish", agent_uid)
+    emit_registry_summary(payload)
+    print(
+        build_message(
+            stage,
+            agent=label,
+            agent_uid=agent_uid,
+            model_id=label_model,
+            reasoning_effort=current_effort,
+            scope=args.scope,
+            token_usage=after_work_token_usage_field(
+                start_token_snapshot,
+                end_token_snapshot,
+                bootstrap_batch=bootstrap_batch,
+            ),
+            status_note="compaction detected" if cycle_compaction is not None else None,
+        )
+    )
+    if cycle_compaction is not None:
+        print("compact_context_detected_before_after_work: true")
+        print(f"compaction_timestamp: {cycle_compaction['timestamp']}")
+        print(f"compaction_rollout_path: {cycle_compaction['rollout_path']}")
+        print(
+            "warning: compact context detected before after-work closeout; continuing with normal next-work guidance."
+        )
+    if thread_switch is not None:
+        print("thread_switch_detected_before_after_work: true")
+        print(f"begin_thread_id: {thread_switch['begin_thread_id']}")
+        print(f"end_thread_id: {thread_switch['end_thread_id']}")
+        print(
+            "warning: begin/end Codex thread ids differ during after-work closeout; diagnostics may span a thread switch."
+        )
+    print(f"next_work_items_spec: {next_work_items_spec.relative_to(ROOT_DIR)}")
+    print(f"next_work_items_markdown: {next_work_items_markdown.relative_to(ROOT_DIR)}")
+    print(
+        "next_work_items_render_command: "
+        f"python3 scripts/render_next_work_items.py {next_work_items_spec.relative_to(ROOT_DIR)}"
+    )
+    cleanup_after_closeout(phase_timings)
+    emit_phase_timings(phase_timings)
+    return 0
+
+
 def main() -> int:
     args = parse_args()
     phase_timings: dict[str, float] | None = {} if args.phase_timings else None
     if args.stage == "record-paths":
-        status_payload = timed_call(phase_timings, "resolve_agent_status", run_registry, "status", args.agent_ref)
-        agents = status_payload.get("agents")
-        if not isinstance(agents, list) or len(agents) != 1:
-            raise WorkCycleError(f"unable to resolve agent state for {args.agent_ref}")
-        agent = agents[0]
+        agent = timed_call(phase_timings, "resolve_agent_status", registry_entry, args.agent_ref)
         agent_uid = agent.get("agent_uid") or args.agent_ref
-        display_id = agent.get("current_display_id")
+        display_id = agent.get("display_id")
         status = agent.get("status")
         if status != "active":
             raise WorkCycleError(
@@ -1724,24 +1943,20 @@ def main() -> int:
         emit_phase_timings(phase_timings)
         return 0
 
-    registry_command = "touch" if args.stage == "begin" else "finish"
-    registry_scope = args.scope if args.stage == "begin" else None
-    payload = timed_call(
-        phase_timings, "registry_transition", run_registry, registry_command, args.agent_ref, scope=registry_scope
-    )
-    agent_uid = payload.get("agent_uid") or args.agent_ref
-    display_id = payload.get("display_id")
-    agent_role = timed_call(phase_timings, "resolve_agent_role", resolve_agent_role, agent_uid)
-    model_id = timed_call(phase_timings, "resolve_agent_model_id", resolve_agent_model_id, agent_uid)
+    if args.stage == "begin":
+        payload = timed_call(
+            phase_timings, "registry_transition", run_registry, "touch", args.agent_ref, scope=args.scope
+        )
+    agent = timed_call(phase_timings, "resolve_agent_status", registry_entry, args.agent_ref)
+    agent_uid = agent["agent_uid"]
+    display_id = agent.get("display_id")
+    agent_role = agent["role"]
+    model_id = agent.get("model_id")
     current_model, current_effort = timed_call(
         phase_timings, "resolve_codex_metadata", resolve_current_codex_metadata
     )
     label_model = current_model or model_id
     guard_result = timed_call(phase_timings, "agent_guard_check", check_agent, agent_uid)
-
-    checklist_paths: list[Path] = []
-    unchecked_by_path: dict[Path, list[str]] = {}
-    bootstrap_batch = False
 
     if args.stage == "begin":
         checklist_result = timed_call(
@@ -1788,7 +2003,8 @@ def main() -> int:
                 agent_uid=agent_uid,
                 display_id=display_id,
                 source_path=role_source,
-                output_path=split_workcycle_checklist_path(agent_uid, role_prefix, 1),
+                output_path=split_workcycle_checklist_path(agent_uid, role_prefix, batch_num),
+                workcycle_batch=batch_num,
                 section="workcycle",
             )
             role_workcycle_output = role_checklist_result.get("output")
@@ -1808,237 +2024,11 @@ def main() -> int:
             closeout_command += " --phase-timings"
         print(f"closeout_command: {closeout_command}")
     else:
-        if guard_result.get("blocked") is True and not args.blocked_closeout:
-            raise WorkCycleError(
-                "agent execution is blocked; use "
-                f"`python3 scripts/agent_work_cycle.py end {agent_uid} --blocked-closeout` "
-                "to close out this thread explicitly without treating it as a normal completion."
-            )
-        if args.blocked_closeout and guard_result.get("blocked") is not True:
-            raise WorkCycleError(
-                "blocked closeout requested, but the agent is not currently blocked by agent_guard; "
-                "blocked closeout is only valid when `agent_guard.py check` reports `blocked: true`; "
-                f"use `python3 scripts/agent_work_cycle.py end {agent_uid}` instead."
-            )
-
-        latest_batch = latest_agents_workcycle_batch_num(agent_uid)
-        if latest_batch is None:
-            raise WorkCycleError(f"no workcycle checklist found for {agent_uid}")
-
-        workcycle_path = agents_workcycle_checklist_path(agent_uid, latest_batch)
-        timed_call(
-            phase_timings,
-            "mark_finish_workcycle_item",
-            set_checklist_item_states,
-            workcycle_path,
-            [("workflow.finish-work-cycle", "checked")],
-        )
-        checklist_paths.append(workcycle_path)
-
-        bootstrap_path = agents_bootstrap_checklist_path(agent_uid)
-        bootstrap_batch = latest_batch == 1
-        if bootstrap_batch:
-            if not bootstrap_path.exists():
-                raise WorkCycleError(
-                    f"missing bootstrap checklist file: {bootstrap_path.relative_to(ROOT_DIR)}"
-                )
-            checklist_paths.insert(0, bootstrap_path)
-
-        stage = "after"
-        label = display_id or args.agent_ref
-        emit_registry_summary(payload)
-        started_at = perf_counter()
-        start_token_snapshot = load_token_usage_snapshot(agent_uid, latest_batch)
-        end_token_snapshot = store_end_token_usage_snapshot_once(agent_uid, latest_batch)
-        thread_switch = thread_switch_diagnostic(
-            start_token_snapshot, end_token_snapshot
-        )
-        after_timestamp = (
-            str(start_token_snapshot.get("timestamp"))
-            if isinstance(start_token_snapshot, dict)
-            and isinstance(start_token_snapshot.get("timestamp"), str)
-            else None
-        )
-        start_rollout_path = (
-            Path(str(start_token_snapshot.get("rollout_path")))
-            if isinstance(start_token_snapshot, dict)
-            and isinstance(start_token_snapshot.get("rollout_path"), str)
-            and str(start_token_snapshot.get("rollout_path")).strip()
-            else None
-        )
-        context_compaction = detect_compaction_event(start_token_snapshot)
-        if start_rollout_path is not None:
-            end_compaction = detect_compaction_event_in_rollout_path(
-                start_rollout_path,
-                after_timestamp=after_timestamp,
-            )
-        else:
-            end_compaction = detect_compaction_event(
-                end_token_snapshot,
-                after_timestamp=after_timestamp,
-            )
-        cycle_compaction = end_compaction or context_compaction
-        if phase_timings is not None:
-            phase_timings["token_snapshot_diagnostics"] = round(perf_counter() - started_at, 6)
-        mailbox_path = resolve_agent_mailbox_path(agent_uid)
-        same_role_handoff = extract_latest_open_same_role_handoff(
-            mailbox_path,
-            agent_role=agent_role,
-        )
-        if same_role_handoff is None and bootstrap_batch:
-            same_role_handoff = load_bootstrap_reviewed_handoff(agent_uid)
-        sync_cadence = (
-            load_sync_cadence()
-            if bootstrap_batch and agent_role == "doc"
-            else None
-        )
-        next_work_items_spec, next_work_items_markdown = write_next_work_items_outputs(
-            agent_uid=agent_uid,
-            batch_num=latest_batch,
-            agent_role=agent_role,
-            compaction_detected=cycle_compaction is not None,
-            scope=args.scope or resolve_agent_scope(agent_uid),
-            same_role_handoff=same_role_handoff,
-            sync_cadence=sync_cadence,
-            locale=resolve_preferred_response_locale(),
-        )
-        print(
-            build_message(
-                stage,
-                agent=label,
-                agent_uid=agent_uid,
-                model_id=label_model,
-                reasoning_effort=current_effort,
-                scope=args.scope,
-                token_usage=after_work_token_usage_field(
-                    start_token_snapshot,
-                    end_token_snapshot,
-                    bootstrap_batch=bootstrap_batch,
-                ),
-                status_note="compaction detected" if cycle_compaction is not None else None,
-            )
-        )
-        if cycle_compaction is not None:
-            print("compact_context_detected_before_after_work: true")
-            print(f"compaction_timestamp: {cycle_compaction['timestamp']}")
-            print(f"compaction_rollout_path: {cycle_compaction['rollout_path']}")
-            print(
-                "warning: compact context detected before after-work closeout; continuing with normal next-work guidance."
-            )
-        if thread_switch is not None:
-            print("thread_switch_detected_before_after_work: true")
-            print(f"begin_thread_id: {thread_switch['begin_thread_id']}")
-            print(f"end_thread_id: {thread_switch['end_thread_id']}")
-            print(
-                "warning: begin/end Codex thread ids differ during after-work closeout; diagnostics may span a thread switch."
-            )
-        print(f"next_work_items_spec: {next_work_items_spec.relative_to(ROOT_DIR)}")
-        print(f"next_work_items_markdown: {next_work_items_markdown.relative_to(ROOT_DIR)}")
-        print(
-            "next_work_items_render_command: "
-            f"python3 scripts/render_next_work_items.py {next_work_items_spec.relative_to(ROOT_DIR)}"
-        )
-        print(
-            "next_work_items_paste_rule: paste the rendered Markdown verbatim after the After work line; "
-            "edit the JSON spec first if custom options are needed, then rerun the render command."
-        )
-
-        started_at = perf_counter()
-        for path in checklist_paths:
-            unchecked_by_path[path] = scan_unchecked_items(path)
-        if phase_timings is not None:
-            phase_timings["scan_checklists"] = round(perf_counter() - started_at, 6)
-
-        # Scrutinize not-needed markings on high-value required items.
-        not_needed_violations: list[tuple[str, str]] = []
-        started_at = perf_counter()
-        owned_source_paths = cycle_owned_tracked_paths(agent_uid, latest_batch)
-        source_changes_present = None if owned_source_paths is None else bool(owned_source_paths)
-        push_status = cycle_source_change_push_status(agent_uid, latest_batch)
-        for path in checklist_paths:
-            not_needed_violations.extend(
-                scan_scrutinized_not_needed_items(
-                    path,
-                    batch_num=latest_batch,
-                    source_changes_present=source_changes_present,
-                )
-            )
-        if phase_timings is not None:
-            phase_timings["push_and_not_needed_checks"] = round(perf_counter() - started_at, 6)
-
-        started_at = perf_counter()
-        open_handoff_lines = scan_open_handoffs(mailbox_path, agent_role=agent_role)
-
-        # Scope consistency: registry scope vs open handoff scope.
-        registry_scope = resolve_agent_scope(agent_uid)
-        handoff_scope = extract_open_handoff_scope(mailbox_path, agent_role=agent_role)
-        if phase_timings is not None:
-            phase_timings["mailbox_and_scope_scan"] = round(perf_counter() - started_at, 6)
-
-        emit_checklist_summary(
-            checklist_paths=checklist_paths,
-            unchecked_by_path=unchecked_by_path,
-            bootstrap_batch=bootstrap_batch,
-        )
-        emit_not_needed_scrutiny_summary(not_needed_violations)
-        emit_push_status_summary(push_status)
-        emit_scope_consistency_summary(registry_scope=registry_scope, handoff_scope=handoff_scope)
-        emit_mailbox_summary(mailbox_path, open_handoff_lines)
-        emit_blocked_closeout_summary(guard_result if args.blocked_closeout else None)
-        shared_fallback_records = timed_call(
-            phase_timings, "shared_fallback_scan", scan_shared_fallback_mailboxes
-        )
-        emit_shared_fallback_summary(shared_fallback_records)
-        mailbox_gc_result: dict[str, object] | None = None
-        mailbox_gc_error: str | None = None
-        try:
-            mailbox_gc_result = timed_call(
-                phase_timings,
-                "mailbox_gc",
-                delete_stale_mailboxes,
-                dry_run=False, min_age_days=DEFAULT_DELETE_AGE_DAYS
-            )
-        except MailboxGcError as exc:
-            mailbox_gc_error = str(exc)
-        emit_mailbox_gc_summary(mailbox_gc_result, error=mailbox_gc_error)
-        checklist_gc_result: dict[str, object] | None = None
-        checklist_gc_error: str | None = None
-        try:
-            checklist_gc_result = timed_call(
-                phase_timings,
-                "agent_checklist_gc",
-                prune_agent_checklists,
-                dry_run=False,
-                keep_workcycle_batches=DEFAULT_KEEP_WORKCYCLE_BATCHES,
-            )
-        except AgentChecklistGcError as exc:
-            checklist_gc_error = str(exc)
-        emit_checklist_gc_summary(checklist_gc_result, error=checklist_gc_error)
-        emit_phase_timings(phase_timings)
-
-        same_role_open_count = len(open_handoff_lines["same_role"])
-        other_role_open_count = len(open_handoff_lines["other_role"])
-        mailbox_pending = other_role_open_count > 1
-        if not bootstrap_batch:
-            mailbox_pending = mailbox_pending or same_role_open_count != 1
-        shared_fallback_pending = any(record["over_limit"] for record in shared_fallback_records)
-        not_needed_pending = len(not_needed_violations) > 0
-        push_pending = push_status.get("required") is True and push_status.get("ok") is not True
-        if args.blocked_closeout:
-            return 2 if mailbox_pending or shared_fallback_pending else 0
-        return (
-            2
-            if any(unchecked_by_path.values())
-            or mailbox_pending
-            or shared_fallback_pending
-            or not_needed_pending
-            or push_pending
-            else 0
-        )
+        return close_cycle(args, agent, guard_result, label_model, current_effort, phase_timings)
 
     emit_registry_summary(payload)
 
-    stage = "before" if args.stage == "begin" else "after"
+    stage = "before"
     label = display_id or args.agent_ref
     print(
         build_message(

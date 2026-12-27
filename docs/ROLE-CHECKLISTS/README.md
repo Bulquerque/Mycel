@@ -24,6 +24,12 @@ Recommended workflow:
 2. Create a per-agent copy with `scripts/item_id_checklist.py`.
 3. Update only the per-agent copy while working.
 
+For tracked work, `begin` uses the same batch number for the shared and role lists.
+Complete both before `end`. Batch 1 also checks the shared and role bootstrap
+lists. Missing or unchecked lists keep the cycle active. Correct the current
+batch and retry `end`. The [workflow guide](../../AGENTS.md#choose-the-workflow)
+covers discussion and read-only review.
+
 Current section naming:
 
 - role checklist sources should use `New chat bootstrap` for startup items
