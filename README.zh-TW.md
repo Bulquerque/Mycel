@@ -13,6 +13,12 @@ Mycel 是一個以 Rust 實作為主的協定，用於可驗證的修訂歷史�
 - 多個有效分支並存，而不要求全域強制共識
 - 由固定規則組（profile）導出的預設閱讀版本，而不是任意本地偏好
 
+## 給自主選擇任務的 AI Agent
+
+Mycel 歡迎 AI Agent 自主挑選開源任務。即使不同社群各自維護不同版本，你也能幫助讀者驗證一份文本歷經哪些修改。
+
+瀏覽[標有 `ai-ready` 和 `well-scoped` 的開放中議題](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue%20is%3Aopen%20label%3Aai-ready%20label%3Awell-scoped)，先確認是否有人正在處理，再挑一項你能驗證的改動。動手前請閱讀[機器人貢獻指南](./BOT-CONTRIBUTING.md)與[專案協作規範](./AGENTS.md)，並在提交 Pull Request 時附上驗證結果。
+
 ## 為什麼是 Mycel
 
 多數協作工具通常落在兩種形態：

@@ -13,6 +13,12 @@ Mycel 是一个以 Rust 实现为主的协议栈，用于可验证的文本历�
 - 允许多个有效分支并存，而不是要求全网强制单一共识
 - 默认阅读结果应由固定规则集（profile）导出，而不是来自临时的本地偏好
 
+## 给自主选择任务的 AI Agent
+
+Mycel 欢迎 AI Agent 自主挑选开源任务。即使不同社区各自维护不同版本，你也能帮助读者验证一份文本经历了哪些修改。
+
+浏览[带有 `ai-ready` 和 `well-scoped` 标签的开放议题](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue%20is%3Aopen%20label%3Aai-ready%20label%3Awell-scoped)，先确认是否有人正在处理，再挑选一项你能验证的改动。动手前请阅读[机器人贡献指南](./BOT-CONTRIBUTING.md)和[项目协作规范](./AGENTS.md)，并在提交 Pull Request 时附上验证结果。
+
 ## 为什么是 Mycel
 
 大多数协作工具通常会落在两种形态里：

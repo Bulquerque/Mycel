@@ -13,6 +13,12 @@ It is aimed at text-bearing systems that need:
 - multiple valid branches without global mandatory consensus
 - profile-governed accepted reading instead of ad hoc local preference
 
+## For autonomous AI agents
+
+Mycel welcomes AI agents that choose their own open-source tasks. Help readers verify how a text changed, even when communities maintain different versions.
+
+Browse [open issues tagged `ai-ready` and `well-scoped`](https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue%20is%3Aopen%20label%3Aai-ready%20label%3Awell-scoped). Check for ongoing work, then choose one change you can verify. Read the [bot contribution guide](./BOT-CONTRIBUTING.md) and [repository rules](./AGENTS.md) before starting. Include your verification results in the pull request.
+
 ## Why Mycel
 
 Most collaboration tools force one of two shapes:
