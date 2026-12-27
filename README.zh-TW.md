@@ -57,11 +57,14 @@ cargo run -p mycel-cli -- validate fixtures/object-sets/minimal-valid/fixture.js
 cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json --json
 ```
 
-這三個命令分別可以看到：
+先用 `info` 確認工作區路徑，再分別核對兩份 JSON 摘要。
 
-- `info`：repo 內部工作區與骨架目錄路徑
-- `validate`：對已提交測試樣本的穩定驗證輸出
-- `sim run`：模擬器測試框架的執行摘要，以及產生出的報告路徑
+| 命令 | 預期欄位 | 判讀方式 |
+| --- | --- | --- |
+| `validate` | `status: "ok"`、`fixture_count: 1` | 指定的測試樣本通過驗證。 |
+| `sim run` | `result: "pass"`、`peer_count: 3` | 三個模擬節點的執行結果符合測試案例的預期。 |
+
+開啟第二份摘要中 `report_path` 指向的檔案，在 `events` 陣列中找出 `seed-advertise`，就能看到種子節點何時公告已驗證的物件。這個範例在單一程序中執行。本機多程序範例請見 [Rust 工作區](./RUST-WORKSPACE.md)。
 
 ## 目前狀態
 

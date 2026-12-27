@@ -29,6 +29,19 @@ This repository is still in an early spec-first stage. Most changes are expected
 - Keep implementation aligned with current documented scope; do not assume backward compatibility unless it is explicitly required.
 - Prefer small, reviewable commits over large mixed changes.
 
+## Check a CLI quickstart change
+
+For changes to the README examples, run the commands from the repository root and compare their output with the focused CLI tests:
+
+```bash
+cargo test -p mycel-cli --test validate_smoke fixture_file_validate_json_scopes_related_artifacts
+cargo test -p mycel-cli --test sim_run_smoke three_peer_consistency_run_produces_pass_report
+```
+
+Check that each command runs one test. A stale filter can select zero tests and still exit successfully. The first test checks fixture scope. The second checks the run summary, reads the generated report, and validates it.
+
+Keep commands and expected fields aligned across the [English](./README.md), [Traditional Chinese](./README.zh-TW.md), and [Simplified Chinese](./README.zh-CN.md) quickstarts. If a check could not run, say which one and why in your change summary.
+
 ## Pull Request Guidance
 
 - Explain what changed.

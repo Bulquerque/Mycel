@@ -57,11 +57,14 @@ cargo run -p mycel-cli -- validate fixtures/object-sets/minimal-valid/fixture.js
 cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json --json
 ```
 
-What those commands show:
+Use `info` to confirm the workspace paths. Then check the two JSON summaries separately.
 
-- `info`: repo-local workspace and scaffold paths
-- `validate`: stable validation output over checked-in fixtures
-- `sim run`: deterministic simulator-harness output plus a generated report path
+| Command | Expected fields | What they tell you |
+| --- | --- | --- |
+| `validate` | `status: "ok"`, `fixture_count: 1` | The selected fixture passed validation. |
+| `sim run` | `result: "pass"`, `peer_count: 3` | The three simulated peers met the test case’s expectations. |
+
+Open the file named by `report_path` in the second summary. Look for `seed-advertise` in the `events` array to see when the seed announced its verified objects. This example runs in one process. See [Rust Workspace](./RUST-WORKSPACE.md) for the local multi-process example.
 
 ## Current Status
 
