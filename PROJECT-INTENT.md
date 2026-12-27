@@ -24,15 +24,16 @@ Illustrative conditions and corresponding possible Mycel uses:
 - If canonical-text tooling becomes sufficiently mature, Mycel may carry deeply layered reference corpora with parallel witnesses, commentary strata, and accepted reading profiles.
 - If anonymous deployment environments become sufficiently mature, Mycel may support stronger separation between reading, governance, signing, runtime execution, and cultural-support flows.
 
-## Protocol Constraints
+## Neutrality by document purpose
 
-- Mycel itself must remain completely neutral and fully technical.
-- History- or culture-related project intent or framing must appear only in this file and must not appear in protocol, wire, schema, or design documents.
-- All other repository documents must treat Mycel as a neutral technical system and must not restate, elaborate on, or imply the project purpose described here.
-- Protocol and design documents must use domain-neutral language, including examples, role names, and app descriptions.
-- Protocol and design decisions must not embed worldview-specific stance, endorsement, or domain terminology.
+### L1 — Technical specifications and implementation
 
-## Writing Guidance
+Protocol and wire specifications, schemas, design notes, and source code must remain domain-neutral. Use generic technical terms for roles, examples, and application descriptions. Technical decisions must not encode a particular worldview or privilege any content domain.
 
-- Prefer generic technical terminology over content-domain labels in app-layer examples.
-- Avoid content-domain nouns whenever a generic technical label is sufficient.
+### L2 — Public communication
+
+READMEs, value statements, grant proposals, and blog posts may describe specific use cases, such as cultural preservation or legal commentary. Present each as one possible use of Mycel. Do not claim exclusivity or turn an example into a protocol requirement. Technical specifications embedded in these materials still follow L1.
+
+### L3 — Project intent
+
+Only `PROJECT-INTENT.md` and its translations may define the project's founding purpose, values, and long-term vision. Other documents may link here. Project intent does not override L1 or bring a proposed future use into the current implementation scope.
