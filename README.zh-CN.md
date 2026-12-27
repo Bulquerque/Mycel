@@ -86,6 +86,9 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 如果你想用简体中文先建立整体理解，建议按这个顺序读：
 
 - 先理解 Mycel 想补上的空白：[docs/MYCEL-GAP.zh-CN.md](./docs/MYCEL-GAP.zh-CN.md)
+- [项目初衷与范围](./PROJECT-INTENT.zh-CN.md)
+- [Mycel 能解决的实际问题](./docs/MYCEL-VALUE.zh-CN.md)
+- [应用场景与预期成果（英文）](./docs/MYCEL-GRANT-CONCEPT-NOTE.md)
 - 再看本地化术语约定：[docs/TERMINOLOGY.zh-CN.md](./docs/TERMINOLOGY.zh-CN.md)
 - 从全新环境开始时看：[docs/DEV-SETUP.zh-CN.md](./docs/DEV-SETUP.zh-CN.md)
 

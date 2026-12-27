@@ -84,6 +84,9 @@ Open the file named by `report_path` in the second summary. Look for `seed-adver
 If you want the shortest useful path:
 
 - Start by understanding the gap Mycel is trying to fill: [docs/MYCEL-GAP.md](./docs/MYCEL-GAP.md)
+- [Project intent and scope](./PROJECT-INTENT.md)
+- [Practical problems Mycel addresses](./docs/MYCEL-VALUE.md)
+- [Use cases and expected outcomes](./docs/MYCEL-GRANT-CONCEPT-NOTE.md)
 - Start here for the protocol core: [PROTOCOL.en.md](./PROTOCOL.en.md)
 - Read transport rules next: [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md)
 - See implementation order: [ROADMAP.md](./ROADMAP.md)
