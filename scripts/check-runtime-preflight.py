@@ -20,6 +20,7 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="Emit machine-readable JSON instead of human-oriented log lines.",
     )
+    parser.add_argument("--only", action="store_true", help="check only the specified commands")
     parser.add_argument(
         "--require",
         action="append",
@@ -36,7 +37,10 @@ def emit_json(status: str, checks: list[dict[str, str]]) -> None:
 
 def main() -> int:
     args = parse_args()
-    ordered_commands = list(dict.fromkeys([*DEFAULT_COMMANDS, *args.require]))
+    defaults = () if args.only else DEFAULT_COMMANDS
+    ordered_commands = list(dict.fromkeys([*defaults, *args.require]))
+    if not ordered_commands:
+        raise SystemExit("--only requires at least one --require command")
     checks: list[dict[str, str]] = []
     missing_count = 0
 

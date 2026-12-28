@@ -8,30 +8,29 @@ Start with the lightest path that covers the request. Apply [local settings](./A
 | --- | --- |
 | Discussion, explanation or locating a file | Answer directly. Skip bootstrap, registry, checklists and handoff. |
 | Read-only review | Check `git status -sb` and identify the reviewed revision with `git rev-parse --short HEAD`. Note any relevant local changes. Report findings, evidence and limits. Leave the registry and mailbox unchanged. |
-| Implementation, publishing or coordinated work | Use the tracked cycle below. This includes writing a report into the repo, taking over a task and leaving a durable handoff. |
+| Implementation or publication by one agent | Use solo startup below. Work from the current checkout and GitHub state. No local registration, heartbeat, mailbox or checklist files are required. |
+| Multiple agents sharing a checkout, local takeover or explicit coordination | Use `--coordinated` on a shared POSIX filesystem. Inspect scopes first. Continue an existing tracked cycle through closeout. |
 
-When a review turns into a fix, start tracking before the first edit. A follow-up question within an active cycle stays in that cycle. Honor explicit task or bootstrap requests. These paths do not change GitHub identity, write permissions or agent blocks.
+Start the appropriate workflow before a review becomes an edit. A follow-up question stays in the same work item. Honor explicit task requests. The same GitHub identity, write permissions and agent blocks apply in every mode.
 
 ## Git workflow
 
-- Land only the requested commits for the current work item on `origin/main`. Use `python3 scripts/agent_push.py <tip-sha> --agent-id <agent-uid>` after the commit succeeds. Keep commit and push serial. <!-- item-id: git.push-after-own-change -->
+- Land only the requested commits for the current work item on `origin/main`. Keep commit and publication serial. Follow [the publication checks](docs/AGENT-ENVIRONMENT.md#choose-a-publication-path) for the available transport. <!-- item-id: git.push-after-own-change -->
+- For direct Git, use `python3 scripts/agent_push.py <tip-sha> --agent-id <agent-uid>`. For an authenticated connector, add `--connector REPORT` to prepare one commit, then verify the fetched candidate with `--verify-commit SHA` before the host updates the expected main SHA without force. Read back the published commit.
+- With no verified write path, use `--patch FILE --base BASE_SHA` for a private handoff. Report the base, tests and pending publication. A patch or a connector plan leaves the remote unchanged.
 - Inspect `git log --oneline origin/main..<tip-sha>`. A single commit is the default. For a batch, add one `--include <sha>` per earlier intended commit. Every outgoing commit must carry the same single `Agent-Id` trailer. Use `--dry-run` for a remote check without a branch update.
 - If another chat's unpushed work is in the range, isolate your own commits on the current remote base. Never add a foreign SHA to the allowlist to pass the check.
 - If `origin/main` moved, fetch and rebase your own work, review the updated range and use the new SHAs. Never force-push or push a local branch name.
 - During rebase conflicts, preserve user changes first, then already-pushed `origin/main` changes from other chats, and then re-apply this chat's work on top; if the conflict cannot be resolved confidently, stop and ask the user instead of guessing.
-- Keep documentation in sync with the change. At `end`, the tool checks planning cadence for documentation work and batches with recorded paths. Review due surfaces via [PLANNING-SYNC-PLAN.md](docs/PLANNING-SYNC-PLAN.md). The thresholds are 10 commits for `sync doc` and `sync issue`, and 20 for `sync web`. A reminder grants no new publication permission.
-- Before a planning sync, review relevant open mailbox notes and verify them against landed changes.
+- Keep documentation in sync with the change. For solo changes run `python3 scripts/check-plan-refresh.py`. In coordinated mode `end` checks planning cadence for documentation work and batches with recorded paths. Review due surfaces via [PLANNING-SYNC-PLAN.md](docs/PLANNING-SYNC-PLAN.md). The thresholds are 10 commits for `sync doc` and `sync issue`, and 20 for `sync web`. A reminder grants no new publication permission.
+- Before a planning sync, check open issues, PRs and any relevant local notes against landed changes.
 - Do not check CI immediately after each push, since the workflow may still be running.
 - Check the latest completed CI before code or delivery work. Report failures or an unavailable lookup. Skip CI for documentation-only work. For mixed work, use `coding` or `delivery` and update the affected docs in the same cycle.
 - When deciding whether a checklist closure claim still stands after follow-up fixes, treat the latest green landed commit for that change as the validation point; the first commit that introduced the change does not itself need to be the green one if a later landed fix preserves the same substantive closure.
 
 ## Git identity (User vs Agent)
-- User commits should keep the user's normal local git identity.
-- Agent commits should use a distinct agent identity instead of the user's identity.
-- When [`AGENTS-LOCAL.md`](./AGENTS-LOCAL.md) defines the concrete agent git identity rules for this workspace, use that file as the local source of truth for the per-commit `user.name` and `user.email` values.
-- Preferred setup: keep repo `user.name/user.email` for the user; the agent overrides per commit:
-  - `git -c user.name='<agent-name>' -c user.email='<agent-email>' commit --no-gpg-sign -m "..."`
-- Use `python3 scripts/agent_safe_commit.py --name '<agent-name>' --email '<agent-email>' --agent-id '<agent-uid>' -m "..." -- <path>...`. It checks for unrelated staged paths and prepares the commit in a private index. A rejected commit leaves the original staging intact. <!-- item-id: git.agent-safe-commit -->
+- Leave the user's Git settings intact. Choose a distinct agent name and email for the local commit. Verify the publishing account separately under [local policy](AGENTS-LOCAL.md). The session UID identifies the work item owner.
+- Use `python3 scripts/agent_safe_commit.py --name '<agent-name>' --email '<agent-email>' --agent-id '<agent-uid>' --model-id '<model>' -m "..." -- <path>...`. It checks for unrelated staged paths and prepares the commit in a private index. A rejected commit leaves the original staging intact. <!-- item-id: git.agent-safe-commit -->
 - The helper records `Agent-Id` and `Model`. If session lookup is unavailable, the registered model or an explicit `--model-id` supplies the fallback. Unavailable effort or token counts are omitted. An invalid explicit `--state-db` stops the commit. These metadata rules never substitute a different GitHub identity.
 
 ## Local overlays
@@ -46,7 +45,7 @@ When a review turns into a fix, start tracking before the first edit. A follow-u
 
 ## Terminology
 - `work item` means the concrete task the agent is currently trying to complete for the user.
-- A tracked cycle runs from `agent_work_cycle.py begin` to a successful `agent_work_cycle.py end` for one work item.
+- A coordinated (tracked) cycle starts with `--coordinated` or a returning agent’s `begin` and ends with a successful `agent_work_cycle.py end`.
 - `bootstrap batch 1` means the first workcycle batch created as part of a fresh-chat bootstrap.
 - `next-stage options` means the concrete follow-up choices offered to the user at the end of a completed work cycle.
 
@@ -62,29 +61,29 @@ When a review turns into a fix, start tracking before the first edit. A follow-u
 - When suggesting a mature module, library, or framework, explain why now is the right time, what problem it solves, and the main tradeoff of adopting it.
 
 ## New chat bootstrap
-- Only tracked work needs bootstrap. A fresh bootstrap opens batch 1, so do not run a second `begin` for the same task.
-- Bootstrap fast path for a fresh chat:
-  - scan the repo root with `ls`
-  - read `AGENTS-LOCAL.md` if it exists, then read `.agent-local/dev-setup-status.md`
-  - read [`docs/ROLE-CHECKLISTS/README.md`](docs/ROLE-CHECKLISTS/README.md), then read [`docs/AGENT-REGISTRY.md`](docs/AGENT-REGISTRY.md) and `.agent-local/agents.json`
-  - run `python3 scripts/agent_bootstrap.py --model-id <model_id> --task <coding|doc|delivery> --scope "<work item>"`
-  - every new chat claims one `agent` UID. Multiple agents can work concurrently on separate scopes. Choose checks by task, independently of other agents. The default is `coding`. Existing positional task names and `auto` still work.
-- The fast path is the default startup flow. Defer broad context gathering until task work begins unless recovery, takeover, or an explicit user request requires it sooner.
-- Default deferred reads after bootstrap:
-  - `ROADMAP.md` and other broad planning docs
-  - full mailbox scans unless the chat is resuming, taking over, or doing `doc` planning-sync work
-  - full registry dumps beyond confirming active peers and the claimed agent state
-  - broad `.md` sweeps outside the task area
-- Scan the repo root with `ls` for a quick top-level layout before using narrower file discovery commands when needed. <!-- item-id: bootstrap.repo-layout -->
-- Dev setup:
-  - Before repeating environment checks, read `.agent-local/dev-setup-status.md` if it exists. <!-- item-id: bootstrap.read-dev-setup-status -->
-  - If `.agent-local/dev-setup-status.md` says `Status: ready` and records the required tool/setup checks for this workspace, a new chat does not need to re-check dev setup during bootstrap. <!-- item-id: bootstrap.skip-dev-setup-when-ready -->
-  - During bootstrap, run one lightweight runtime preflight with `scripts/check-runtime-preflight.py` for the baseline agent shell tools used in this workspace. If a required command is missing or exits `126`/`127`, report it as an environment block before starting task work. Do not repeat this generic preflight in every later work cycle unless the user is explicitly debugging the environment. <!-- item-id: bootstrap.runtime-preflight -->
-  - If `.agent-local/dev-setup-status.md` is missing or does not say `Status: ready`, read [`docs/DEV-SETUP.md`](docs/DEV-SETUP.md), ensure the required setup items are satisfied, and refresh `.agent-local/dev-setup-status.md` with the repo-local dev-setup status tool. <!-- item-id: bootstrap.refresh-dev-setup-when-needed -->
-  - Use [`.agent-local/DEV-SETUP-STATUS.example.md`](.agent-local/DEV-SETUP-STATUS.example.md) as the template for the local status file. <!-- item-id: bootstrap.dev-setup-template -->
-- Agent startup:
+
+Run `python3 scripts/agent_bootstrap.py --model-id MODEL --task delivery --scope "work item" --json` for workflow or delivery changes. Choose `coding` (default) for code and `doc` for documentation only. Use `--offline` to skip network probes or `--github-context REPORT` for host observations. See [starting in a fresh environment](docs/AGENT-ENVIRONMENT.md) for the report format, examples and recovery.
+
+**Solo (default)**
+
+1. Keep the returned `solo_...` UID for this work item. Check the working tree, remote head, relevant issues, PRs, recent commits and CI. Unknown results require an explicit note. Preserve unrelated edits and resolve conflicting ownership before editing.
+2. Share the plan and relevant state. Install only what the task needs. Edit, test and follow the Git rules above. A new environment can start from GitHub with no prior chat or local setup record.
+3. Report the actual commit or pending patch, checks and remaining limits. For unfinished work, record the next step in an authorized branch, issue or draft PR, or include it in the private handoff. Stop here. The tracked steps below apply only to coordinated work.
+
+**Coordinated startup**
+
+Add `--coordinated` to the startup command. Read the registry and checklist guides first. A fresh claim opens batch 1, so skip a second `begin` for the same task. Defer broad planning reads and full mailbox scans until needed.
+
+- Inspect the repository layout and the current checkout. <!-- item-id: bootstrap.repo-layout -->
+- Check the tools the task needs.
+  - Read `.agent-local/dev-setup-status.md` if available. <!-- item-id: bootstrap.read-dev-setup-status -->
+  - Reuse relevant checks for this workspace when still current. <!-- item-id: bootstrap.skip-dev-setup-when-ready -->
+  - Bootstrap checks Git. Report any missing task dependency before the step that requires it. <!-- item-id: bootstrap.runtime-preflight -->
+  - For full CI parity use [dev setup](docs/DEV-SETUP.md) and refresh the local readiness file as needed. <!-- item-id: bootstrap.refresh-dev-setup-when-needed -->
+  - Use [the example](.agent-local/DEV-SETUP-STATUS.example.md) for that optional file. <!-- item-id: bootstrap.dev-setup-template -->
+- Coordinate shared work.
   - Before starting checklist work, read [`docs/ROLE-CHECKLISTS/README.md`](docs/ROLE-CHECKLISTS/README.md) as the entry point for the shared agent checklist and per-agent checklist copy locations. <!-- item-id: bootstrap.read-role-checklists -->
-  - For tracked startup, read [`docs/AGENT-REGISTRY.md`](docs/AGENT-REGISTRY.md) first, then read the local registry file `.agent-local/agents.json`, and confirm the active scopes before editing. <!-- item-id: bootstrap.read-agent-registry -->
+  - For tracked startup, read [`docs/AGENT-REGISTRY.md`](docs/AGENT-REGISTRY.md) first, then read `.agent-local/agents.json` if present, and confirm the active scopes before editing. <!-- item-id: bootstrap.read-agent-registry -->
   - When the user requests implementation or explicit bootstrap, start directly. Reading this file alone does not trigger bootstrap. <!-- item-id: bootstrap.no-confirm-after-role-read -->
   - If no task was specified, select the checks that match the requested work. <!-- item-id: bootstrap.claim-auto -->
   - Claim a fresh UID in a new chat. Only the same returning chat may use `resume-check` or `recover` on its existing UID. <!-- item-id: bootstrap.claim-fresh-agent-for-new-chat -->
@@ -92,6 +91,8 @@ When a review turns into a fix, start tracking before the first edit. A follow-u
   - The registry tool generates the agent's bootstrap checklist template at `.agent-local/agents/<agent_uid>/checklists/AGENTS-bootstrap-checklist.md` if it does not exist yet.
 
 ## Work Cycle Workflow
+
+These steps manage a coordinated checkout. Use `--github-context REPORT` on `begin` when the host supplies GitHub observations.
 
 - For a returning agent, run `python3 scripts/agent_work_cycle.py begin <agent_ref> --task <coding|doc|delivery> --scope "<work item>"` once. Omitting `--task` keeps the previous task. Changing tasks preserves the UID and mailbox. <!-- item-id: workflow.touch-work-cycle -->
 - Check `git status -sb` and preserve unrelated changes. <!-- item-id: bootstrap.git-status -->
@@ -105,6 +106,9 @@ When a review turns into a fix, start tracking before the first edit. A follow-u
 The tool retains timestamps and suggested next steps locally. It also handles mailbox and checklist retention. The normal success signal is exit code zero. A blocked closeout is a separate recovery operation.
 
 ## Item-ID Checklists
+
+These local copies belong to the coordinated workflow.
+
 - When an agent reads a Markdown file that carries `item-id` annotations, treat the tracked file as the canonical instruction source; do not use the tracked file itself as the personal work log.
 - Before self-tracking progress, the agent should create its own checklist copy under its agent-local checklist directory, preferably with `scripts/item_id_checklist.py`.
 - For `AGENTS.md`, the registry and work-cycle tools already generate the standard bootstrap/workcycle checklist copies automatically; use `scripts/item_id_checklist.py` directly when you need another source file or need to regenerate manually.

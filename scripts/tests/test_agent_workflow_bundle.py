@@ -26,11 +26,14 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         self.write("AGENTS.md", "# Agents\n")
         self.write("AGENTS-LOCAL.md", "# Agents Local\n")
         self.write("docs/DEV-SETUP.md", "# Dev Setup\n")
+        self.write("docs/AGENT-ENVIRONMENT.md", "# Portable workflow")
         self.write("docs/AGENT-REGISTRY.md", "# Agent Registry\n")
         self.write("docs/ROLE-CHECKLISTS/README.md", "# Role Checklists\n")
         self.write("docs/ROLE-CHECKLISTS/agent.md", "# Agent\n")
         self.write("scripts/gh_cli_env.py", "# GitHub CLI environment\n")
         self.write("scripts/agent_checklist_gc.py", "# Checklist cleanup\n")
+        self.write("scripts/agent_environment.py", "# Environment")
+        self.write("scripts/agent_transport.py", "# Transport")
         self.write("scripts/agent_tasks.py", "# Shared task selection\n")
         self.write("scripts/agent_bootstrap_ci.py", "# CI lookup\n")
         self.write(".agent-local/DEV-SETUP-STATUS.example.md", "# Dev Setup Status Example\n")
@@ -129,9 +132,14 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         run("git", "init", "-b", "main")
         run("python3", str(SOURCE_SCRIPT), "export", str(bundle))
         run("python3", str(SOURCE_SCRIPT), "import", str(bundle), "--dest", str(dest))
-        (dest / ".agent-local/dev-setup-status.md").write_text("- Status: ready\n", encoding="utf-8")
+        solo = json.loads(run(
+            "python3", "scripts/agent_bootstrap.py", "--offline", "--model-id", "test", "--json",
+        ))
+        self.assertEqual("solo", solo["startup_mode"])
+        self.assertFalse((dest / ".agent-local/agents.json").exists())
+        self.assertFalse((dest / ".agent-local/dev-setup-status.md").exists())
         payload = json.loads(run(
-            "python3", "scripts/agent_bootstrap.py", "--task", "doc", "--model-id", "test", "--json",
+            "python3", "scripts/agent_bootstrap.py", "--coordinated", "--task", "doc", "--model-id", "test", "--json",
         ))
         self.assertEqual(("agent", "doc"), (payload["role"], payload["task"]))
         end = run("python3", "scripts/agent_work_cycle.py", "end", payload["agent_uid"])

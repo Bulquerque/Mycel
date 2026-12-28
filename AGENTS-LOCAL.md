@@ -1,6 +1,6 @@
 # AGENTS-LOCAL.md
 
-Status: active repo-local overlay for communication defaults
+Status: active repo-local overlay for communication and GitHub identity
 
 This file augments `AGENTS.md` with repo-local or user-local overlays only.
 Keep shared workflow rules in `AGENTS.md`.
@@ -11,6 +11,7 @@ Keep shared workflow rules in `AGENTS.md`.
 
 ## GitHub
 
-- For any GitHub-related action in this workspace, agents should use the `Mycel-agent` path backed by the agent `GH_TOKEN` exported from `~/.bashrc`.
-- The host-provided GitHub connector should be treated as read-only in this workspace because its authenticated identity may differ from `Mycel-agent`; do not use it for issue comments, pull-request comments, reviews, labels, reactions, branch mutations, or any other GitHub-side write action.
-- All GitHub write actions, including agent commit/push workflow for GitHub-facing work, must go through the local `gh` / git path with the `Mycel-agent` identity and the agent `GH_TOKEN`, not the user's personal GitHub identity, the Codespaces default `GITHUB_TOKEN`, or a differently authenticated connector session, unless the user explicitly asks otherwise.
+- Use `Mycel-agent` for authorized writes to `MycelLayer/Mycel`. Verify the authenticated account for the selected connection before writing. A Git author, session UID or local config cannot establish the publisher's identity.
+- Use any verified route in the [environment guide](docs/AGENT-ENVIRONMENT.md) for the same account. The GitHub connector, GitHub CLI, Git HTTPS and SSH are supported. No shell profile, token variable or particular development host is required across all routes.
+- Never fall back to a personal account, ambient workspace token or another connector login. An exception requires explicit user direction for that work. Keep credentials out of chat, logs, reports and commits.
+- Use the existing authorization when the account and scope match. If no route can publish safely, return a private patch with its base, verification and pending status. This policy grants no additional permission to post comments or change other GitHub resources.

@@ -4,6 +4,7 @@ from __future__ import annotations
 
 import argparse
 import json
+import re
 import sys
 import tempfile
 from pathlib import Path
@@ -85,6 +86,9 @@ def save_block_state(payload: dict[str, Any]) -> None:
 
 
 def resolve_agent(agent_ref: str) -> dict[str, str]:
+    # A solo UID has no registry slot. check_agent still reads the normal block state.
+    if re.fullmatch(r"solo_[0-9a-f]{32}", agent_ref):
+        return {"agent_uid": agent_ref, "display_id": agent_ref}
     try:
         registry = load_registry()
         entry = resolve_agent_entry(registry, agent_ref)

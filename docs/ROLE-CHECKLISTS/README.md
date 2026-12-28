@@ -1,6 +1,6 @@
 # Agent checklist
 
-[AGENTS.md](../../AGENTS.md) defines the tracked workflow. [agent.md](agent.md) is the single task checklist. Multiple agents can use it concurrently. Each chat owns its own UID and selects checks with `--task`.
+In [solo mode](../AGENT-ENVIRONMENT.md), use the task checks below without local copies. [AGENTS.md](../../AGENTS.md) defines the coordinated workflow. [agent.md](agent.md) is the single task checklist. Multiple agents can use it concurrently. Each chat owns its own UID and selects checks with `--task`.
 
 | Task | Checks |
 | --- | --- |
@@ -8,7 +8,7 @@
 | `delivery` | Check completed CI, classify the failure and reproduce the relevant step. |
 | `doc` | Verify wording against landed work and check planning cadence. Skip CI for docs alone. |
 
-Bootstrap and `begin` generate private copies under `.agent-local/agents/<agent_uid>/checklists/`. Update those copies with `scripts/item_id_checklist_mark.py`. Keep tracked sources free of progress marks.
+`agent_bootstrap.py --coordinated` and `begin` generate private copies under `.agent-local/agents/<agent_uid>/checklists/`. Update those copies with `scripts/item_id_checklist_mark.py`. Keep tracked sources free of progress marks.
 
 - `AGENTS-bootstrap-checklist.md` and `ROLE-agent-bootstrap-checklist.md` apply to batch 1.
 - `AGENTS-workcycle-checklist-<n>.md` and `ROLE-agent-workcycle-checklist-<n>.md` belong to the current batch.

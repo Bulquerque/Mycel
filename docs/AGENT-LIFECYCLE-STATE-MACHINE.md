@@ -8,7 +8,7 @@ execution-policy behavior such as guard blocks and blocked closeout.
 
 ## Scope
 
-This draft focuses on the current repo-local workflow around:
+This draft covers `--coordinated` sessions in a shared checkout. [Solo work](AGENT-ENVIRONMENT.md) has no local lifecycle transitions. The coordinated workflow covers these operations.
 
 - registry lifecycle state
 - work cycle begin/end

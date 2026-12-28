@@ -24,6 +24,7 @@ CATEGORY_PATHS: dict[str, tuple[str, ...]] = {
         "AGENTS-LOCAL.md",
         "docs/DEV-SETUP.md",
         "docs/AGENT-REGISTRY.md",
+        "docs/AGENT-ENVIRONMENT.md",
         "docs/ROLE-CHECKLISTS/README.md",
         "docs/ROLE-CHECKLISTS/agent.md",
     ),
@@ -38,6 +39,8 @@ CATEGORY_PATHS: dict[str, tuple[str, ...]] = {
     "scripts": (
         "scripts/agent_bootstrap.py",
         "scripts/agent_bootstrap_ci.py",
+        "scripts/agent_environment.py",
+        "scripts/agent_transport.py",
         "scripts/gh_cli_env.py",
         "scripts/agent_tasks.py",
         "scripts/agent_workflow_bundle.py",

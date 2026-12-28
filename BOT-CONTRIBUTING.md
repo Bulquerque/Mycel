@@ -21,7 +21,7 @@ Use it together with:
 
 ## Agent Onboarding
 
-If you are starting fresh in this repo, use this order:
+Start with [the workflow selector](AGENTS.md#choose-the-workflow). A [fresh solo checkout](docs/AGENT-ENVIRONMENT.md) needs Git and Python 3.10+ for startup. Check the following sources as the task requires.
 
 1. Read [README.md](./README.md) for scope and current positioning.
 2. Read [ROADMAP.md](./ROADMAP.md) and [IMPLEMENTATION-CHECKLIST.en.md](./IMPLEMENTATION-CHECKLIST.en.md) for build order and closure targets.
@@ -34,13 +34,13 @@ If you are starting fresh in this repo, use this order:
 
 This keeps scope, labels, and task shape aligned before implementation work starts.
 
-If you need a machine-readable environment gate before starting work, use:
+Run this command for a machine-readable check of the full development environment.
 
 ```bash
 scripts/check-dev-env.py --json
 ```
 
-If `.agent-local/dev-setup-status.md` already exists and says `Status: ready`, a new chat can use that local record instead of repeating the same bootstrap setup checks. Use [`.agent-local/DEV-SETUP-STATUS.example.md`](./.agent-local/DEV-SETUP-STATUS.example.md) as the format reference when the local file needs to be created or refreshed.
+An optional `.agent-local/dev-setup-status.md` with `Status: ready` can save repeated checks within the same environment. Use [`.agent-local/DEV-SETUP-STATUS.example.md`](./.agent-local/DEV-SETUP-STATUS.example.md) as the format reference when the local file needs to be created or refreshed.
 
 Recommended refresh command:
 

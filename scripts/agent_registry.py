@@ -3,7 +3,6 @@
 from __future__ import annotations
 
 import argparse
-import fcntl
 import json
 import os
 import re
@@ -125,6 +124,10 @@ def load_registry(*, allow_missing: bool = False) -> dict[str, Any]:
 
 @contextmanager
 def registry_lock() -> Any:
+    try:
+        import fcntl
+    except ImportError as exc:
+        raise RegistryError("shared registry requires file locking on a POSIX host. Use an isolated solo checkout.") from exc
     REGISTRY_PATH.parent.mkdir(parents=True, exist_ok=True)
     lock_file = REGISTRY_LOCK_PATH.open("a+", encoding="utf-8")
     try:

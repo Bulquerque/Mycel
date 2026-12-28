@@ -2,9 +2,9 @@
 
 Status: active local-registry protocol for multi-agent coordination
 
-This file is the active specification for the local registry in:
+Use this protocol for `--coordinated` work in a shared POSIX checkout. [Solo startup](AGENT-ENVIRONMENT.md) reads an existing registry to detect active peers and creates no registry files. A different clone will need published GitHub context or a private handoff.
 
-- `.agent-local/agents.json`
+The local registry lives in `.agent-local/agents.json`.
 
 The current protocol uses a split identity model:
 
@@ -15,7 +15,7 @@ The current protocol uses a split identity model:
 
 Recommended startup and lifecycle tools:
 
-- `scripts/agent_bootstrap.py` for the repo-standard bootstrap flow
+- `scripts/agent_bootstrap.py --coordinated` to claim a local UID and open batch 1
 - `scripts/agent_registry.py` for agent claim, startup confirmation, lifecycle state, recovery, takeover, cleanup, and checklist management
 - `scripts/agent_registry_reconcile.py` for stale-active liveness inspection and optional registry downgrade based on persisted workcycle evidence plus Codex session metadata
 - `scripts/agent_work_cycle.py` for tracked per-command activity transitions via `begin` / `end`
@@ -32,7 +32,7 @@ Transition note:
 Each tracked chat owns one `agent` identity. Multiple chats can choose the same task. Coordinate by scope, issue and file ownership. See [AGENTS.md](../AGENTS.md) for when to start tracking and the [agent checklist](ROLE-CHECKLISTS/README.md) for the checks selected by each task.
 
 ```sh
-python3 scripts/agent_bootstrap.py --model-id <model_id> --task doc --scope "planning sync"
+python3 scripts/agent_bootstrap.py --coordinated --model-id <model_id> --task doc --scope "planning sync"
 # After completing that batch, the same chat can take a different task.
 python3 scripts/agent_work_cycle.py begin <agent_uid> --task delivery --scope "CI triage"
 ```
@@ -297,7 +297,7 @@ Rules:
 
 ## Liveness Reconciliation
 
-Registry status remains the canonical lifecycle state, but long-running chats may disappear without a clean `finish` when Codespaces disconnects or the host drops the session. In that case, a registry entry may remain `active` even though the chat is effectively gone.
+Registry status remains the canonical lifecycle state, but long-running chats may disappear without a clean `finish` when a host drops the session. In that case, a registry entry may remain `active` even though the chat is effectively gone.
 
 Use `scripts/agent_registry_reconcile.py` to compare registry `active` entries against persisted liveness evidence and optionally downgrade stale-active entries to `inactive` or `paused`.
 

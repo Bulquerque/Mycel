@@ -25,13 +25,12 @@ class BootstrapCiError(Exception):
 
 
 def _run_json_array_command(root_dir: Path, command: list[str]) -> list[dict[str, Any]]:
-    proc = subprocess.run(
-        command,
-        cwd=root_dir,
-        text=True,
-        capture_output=True,
-        check=False,
-    )
+    try:
+        proc = subprocess.run(
+            command, cwd=root_dir, text=True, capture_output=True, check=False, timeout=20,
+        )
+    except (OSError, subprocess.TimeoutExpired) as exc:
+        raise BootstrapCiError("GitHub CLI unavailable. Use a connector report or local tests.") from exc
     if proc.returncode != 0:
         message = proc.stderr.strip() or proc.stdout.strip() or "command failed"
         raise BootstrapCiError(message)
@@ -242,6 +241,12 @@ def lookup_latest_completed_ci(root_dir: Path, task: str) -> dict[str, Any] | No
             "message": str(exc),
         }
 
+    return select_completed_ci(root_dir, previous_push_head, runs)
+
+
+def select_completed_ci(root_dir: Path, previous_push_head: str | None,
+                        runs: list[dict[str, Any]]) -> dict[str, Any]:
+    """Share commit matching and path-filter handling across CLI and host reports."""
     completed_ci_runs = [
         run
         for run in runs

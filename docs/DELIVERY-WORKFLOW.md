@@ -17,7 +17,7 @@ Use the last completed CI run, its failed steps and local reproduction to decide
 
 Use this delivery loop unless the user gives a narrower instruction:
 
-1. confirm active peers in `.agent-local/agents.json`
+1. check the current branch, issues and draft PRs for ownership. In a shared checkout also confirm active peers in `.agent-local/agents.json`
 2. check the latest completed CI result for the previous push
 3. choose one narrow scope such as one failing workflow, one flaky test family,
    or one merge-readiness blocker
@@ -28,7 +28,7 @@ Use this delivery loop unless the user gives a narrower instruction:
 
 ## Default CI Triage Commands
 
-Use this command ladder by default when a `delivery` chat starts CI triage.
+Use the commands below when GitHub CLI is available. A host with GitHub access can supply the equivalent [connector observations](AGENT-ENVIRONMENT.md#connector-workflow). If the CI lookup fails, report the missing evidence and reproduce the relevant checks locally.
 
 ### 1. Check the latest completed workflow run
 

@@ -11,7 +11,9 @@
 
 ## 0. 需要的工具
 
-必要工具：
+[單一 agent 啟動](AGENT-ENVIRONMENT.md)只需要 Git、Python 3.10 以上及一份專案副本。可以省略本機就緒紀錄，依任務安裝要用的工具。
+
+完整開發環境檢查會用到以下工具。
 
 - Rust toolchain manager：`rustup`
 - Rust `stable` toolchain
@@ -69,7 +71,7 @@ cargo install ast-grep --locked
 
 請把 `.agent-local/dev-setup-status.md` 當成這個 workspace 的本地 readiness record（就緒紀錄）。
 
-新的 chat 應該：
+維護完整開發環境時，建議依下列步驟更新紀錄。
 
 - 若檔案存在，先讀 `.agent-local/dev-setup-status.md`
 - 若檔案寫的是 `Status: ready`，就不要在 bootstrap 期間重複做 dev setup 檢查

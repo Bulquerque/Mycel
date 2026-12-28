@@ -4,6 +4,8 @@ Status: draft
 
 This note describes how multiple agents should work in parallel in the Mycel repository without colliding on scope, files, push order, or handoff flow.
 
+Use `--coordinated` for the local registry and mailbox steps in a shared POSIX checkout. Agents in separate clones should check branch tips, issues and draft PRs for ownership and progress. Share durable work only through authorized GitHub updates or a private handoff. Follow [the environment guide](AGENT-ENVIRONMENT.md) when starting in a different checkout.
+
 Shared agent-process source of truth: [AGENTS.md](../AGENTS.md)
 
 For the higher-level operating model that connects planning, issue intake, execution, verification, and human control, see [AI-CO-WORKING-MODEL.md](./AI-CO-WORKING-MODEL.md).

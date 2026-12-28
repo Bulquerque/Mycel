@@ -27,9 +27,9 @@ CODEX_THREAD_METADATA_SCRIPT = ROOT_DIR / "scripts" / "codex_thread_metadata.py"
 MAILBOX_DIR = (ROOT_DIR / ".agent-local" / "mailboxes").resolve()
 FAST_PATH_STEPS = [
     "scan the repo root with ls",
-    "read AGENTS-LOCAL.md if it exists, then read .agent-local/dev-setup-status.md",
-    "read docs/ROLE-CHECKLISTS/README.md, docs/AGENT-REGISTRY.md, and .agent-local/agents.json",
-    "run scripts/agent_bootstrap.py --model-id <model_id> [--task coding|doc|delivery]",
+    "read AGENTS-LOCAL.md and .agent-local/dev-setup-status.md if present",
+    "read docs/ROLE-CHECKLISTS/README.md, docs/AGENT-REGISTRY.md and any existing .agent-local/agents.json",
+    "run scripts/agent_bootstrap.py --coordinated --model-id <model_id> [--task coding|doc|delivery]",
 ]
 DEFERRED_READS_COMMON = [
     "ROADMAP.md and other broad planning docs",
@@ -47,7 +47,7 @@ DEFERRED_READS_BY_TASK = {
         "planning-sync mailbox scans and scripts/check-plan-refresh.py until the doc work item actually starts",
     ],
 }
-BOOTSTRAP_PREFLIGHT_REQUIREMENTS = ["python3", "git", "rg", "sed"]
+BOOTSTRAP_PREFLIGHT_REQUIREMENTS = ["git"]
 TAIPEI_TIMEZONE = timezone(timedelta(hours=8))
 DATE_PATTERN = "%Y-%m-%d %H:%M UTC+8"
 STATUS_PATTERN = re.compile(r"^- Status:\s*(.+)$", re.MULTILINE | re.IGNORECASE)
@@ -104,7 +104,7 @@ def read_text_if_exists(path: Path) -> str | None:
 def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         prog="scripts/agent_bootstrap.py",
-        description="Claim, start, and begin a fresh agent work cycle in one command.",
+        description="Inspect a solo workspace, or claim a coordinated work cycle.",
     )
     parser.add_argument(
         "role",
@@ -113,11 +113,15 @@ def parse_args() -> argparse.Namespace:
         choices=["auto", AGENT_ROLE, *TASKS],
         help="optional agent or auto, also accepts legacy task names",
     )
+    parser.add_argument("--coordinated", action="store_true", help="use registry and work-cycle checklists")
+    mode = parser.add_mutually_exclusive_group()
+    mode.add_argument("--offline", action="store_true", help="skip GitHub and network probes for solo work")
+    mode.add_argument("--github-context", help="read GitHub connector observations from JSON file or - for stdin")
     parser.add_argument("--task", choices=TASKS, help="checks to run (default: coding)")
     parser.add_argument("--scope", default="pending scope", help="scope label for the new agent")
     parser.add_argument("--assigned-by", default="user", help="registry assigned_by value")
     parser.add_argument("--json", action="store_true", help="emit a combined JSON payload")
-    parser.add_argument("--model-id", required=True, dest="model_id", help="model identifier to record in the registry and include in timestamp lines")
+    parser.add_argument("--model-id", required=True, dest="model_id", help="model identifier for this session")
     parser.add_argument(
         "--phase-timings",
         action="store_true",
@@ -128,7 +132,10 @@ def parse_args() -> argparse.Namespace:
         action="store_true",
         help="emit a shorter text summary suited for relaying the bootstrap result to the user",
     )
-    return parser.parse_args()
+    args = parser.parse_args()
+    if args.coordinated and args.offline:
+        parser.error("--offline is for solo work")
+    return args
 
 
 def run_command(command: list[str]) -> str:
@@ -162,7 +169,7 @@ def run_registry_json(*args: str) -> dict[str, Any]:
 def run_bootstrap_runtime_preflight() -> bool:
     command = [
         sys.executable,
-        str(ROOT_DIR / "scripts" / "check-runtime-preflight.py"),
+        str(ROOT_DIR / "scripts" / "check-runtime-preflight.py"), "--only",
         *[item for requirement in BOOTSTRAP_PREFLIGHT_REQUIREMENTS for item in ("--require", requirement)],
     ]
     proc = subprocess.run(
@@ -788,52 +795,14 @@ def scan_root_layout() -> list[str]:
 
 
 def dev_setup_status_updates() -> list[tuple[str, str]]:
-    status_path = ROOT_DIR / ".agent-local" / "dev-setup-status.md"
-    text = read_text_if_exists(status_path)
-    if text is None:
-        return [
-            ("bootstrap.read-dev-setup-status", "not-needed"),
-            ("bootstrap.skip-dev-setup-when-ready", "not-needed"),
-            ("bootstrap.refresh-dev-setup-when-needed", "problem"),
-            ("bootstrap.dev-setup-template", "problem"),
-        ]
-
-    updates: list[tuple[str, str]] = [("bootstrap.read-dev-setup-status", "checked")]
-    if "- Status: ready" in text:
-        updates.extend(
-            [
-                ("bootstrap.skip-dev-setup-when-ready", "checked"),
-                ("bootstrap.refresh-dev-setup-when-needed", "not-needed"),
-                ("bootstrap.dev-setup-template", "not-needed"),
-            ]
-        )
-    else:
-        updates.extend(
-            [
-                ("bootstrap.skip-dev-setup-when-ready", "not-needed"),
-                ("bootstrap.refresh-dev-setup-when-needed", "problem"),
-                ("bootstrap.dev-setup-template", "problem"),
-            ]
-        )
-    return updates
-
-
-def dev_setup_status_problems() -> dict[str, str]:
-    status_path = ROOT_DIR / ".agent-local" / "dev-setup-status.md"
-    text = read_text_if_exists(status_path)
-    if text is None:
-        problem = "dev-setup-status.md is missing, so bootstrap could not refresh local dev setup state"
-        return {
-            "bootstrap.refresh-dev-setup-when-needed": problem,
-            "bootstrap.dev-setup-template": problem,
-        }
-    if "- Status: ready" in text:
-        return {}
-    problem = "dev-setup-status.md is not marked ready, so bootstrap left dev setup refresh work unresolved"
-    return {
-        "bootstrap.refresh-dev-setup-when-needed": problem,
-        "bootstrap.dev-setup-template": problem,
-    }
+    # Full toolchain readiness is optional. Task checks remain independent.
+    text = read_text_if_exists(ROOT_DIR / ".agent-local" / "dev-setup-status.md")
+    return [
+        ("bootstrap.read-dev-setup-status", "checked" if text is not None else "not-needed"),
+        ("bootstrap.skip-dev-setup-when-ready", "checked" if "- Status: ready" in (text or "") else "not-needed"),
+        ("bootstrap.refresh-dev-setup-when-needed", "not-needed"),
+        ("bootstrap.dev-setup-template", "not-needed"),
+    ]
 
 
 def record_bootstrap_checklist_progress(
@@ -882,7 +851,6 @@ def record_bootstrap_checklist_progress(
     set_checklist_item_states(
         bootstrap_checklist_path,
         updates,
-        problem_overrides=dev_setup_status_problems(),
     )
 
 
@@ -977,6 +945,15 @@ def rollback_bootstrap_agent(agent_uid: str) -> str | None:
 
 
 def build_result(args: argparse.Namespace) -> dict[str, Any]:
+    if not args.coordinated:
+        from agent_environment import portable_start
+        return portable_start(ROOT_DIR, args)
+
+    report = None
+    if args.github_context:
+        from agent_environment import ci_result
+        from agent_transport import read_connector
+        report = read_connector(args.github_context)
     phase_timings: dict[str, float] | None = {} if args.phase_timings else None
 
     timed_call(phase_timings, "scan_root_layout", scan_root_layout)
@@ -1019,9 +996,12 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
         )
         claimed_model = current_model or args.model_id
 
-        latest_completed_ci = timed_call(
-            phase_timings, "latest_completed_ci", lookup_latest_completed_ci, task
-        )
+        if report is not None:
+            latest_completed_ci = ci_result(ROOT_DIR, task, report)
+        else:
+            latest_completed_ci = timed_call(
+                phase_timings, "latest_completed_ci", lookup_latest_completed_ci, task
+            )
         repo_status = timed_call(
             phase_timings, "git_status", run_command, ["git", "status", "-sb"]
         ).splitlines()
@@ -1321,11 +1301,17 @@ def print_text_result(result: dict[str, Any], *, concise: bool = False) -> None:
 
 def main() -> int:
     args = parse_args()
-    result = build_result(args)
+    try:
+        result = build_result(args)
+    except (ValueError, OSError) as exc:
+        raise BootstrapError(str(exc)) from exc
     if args.json:
         print(json.dumps(result, indent=2))
-    else:
+    elif args.coordinated:
         print_text_result(result, concise=args.concise)
+    else:
+        from agent_environment import print_portable
+        print_portable(result, args.concise)
     return 0
 
 

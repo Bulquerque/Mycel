@@ -6,7 +6,7 @@ Use this as the short maintainer view of [MULTI-AGENT-COORDINATION.md](./MULTI-A
 
 Start with [Choose the workflow](../AGENTS.md#choose-the-workflow).
 Discussion and standalone read-only reviews skip the tracked cycle.
-For changes and coordinated tasks, follow the steps below.
+For one agent, use [solo startup](AGENT-ENVIRONMENT.md). The steps below cover multiple agents sharing a POSIX checkout.
 
 Tracked registry spec: [AGENT-REGISTRY.md](./AGENT-REGISTRY.md)
 
@@ -46,7 +46,7 @@ Use the UID in scripts and commit trailers. A display label can be reused after 
 
 ```sh
 # A new tracked chat opens batch 1.
-python3 scripts/agent_bootstrap.py --model-id <model_id> --task coding --scope "fix parser"
+python3 scripts/agent_bootstrap.py --coordinated --model-id <model_id> --task coding --scope "fix parser"
 # Record the paths you changed. Verify and publish your own commit as authorized.
 python3 scripts/agent_work_cycle.py record-paths <agent_uid> <path>...
 python3 scripts/agent_work_cycle.py end <agent_uid>

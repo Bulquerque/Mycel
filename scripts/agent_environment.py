@@ -1,0 +1,150 @@
+"""Discover a checkout's capabilities without creating any session files."""
+
+from __future__ import annotations
+
+import json
+import platform
+import re
+import shutil
+from pathlib import Path
+from uuid import uuid4
+
+if __package__:
+    from .agent_bootstrap_ci import LATEST_CI_GH_FIELDS, select_completed_ci
+    from .agent_tasks import AGENT_ROLE, TASKS
+    from .agent_transport import (
+        ACTOR, REPOSITORY, SSH, cli_environment, github_login, probe, read_connector, ssh_login, transport,
+    )
+else:
+    from agent_bootstrap_ci import LATEST_CI_GH_FIELDS, select_completed_ci
+    from agent_tasks import AGENT_ROLE, TASKS
+    from agent_transport import (
+        ACTOR, REPOSITORY, SSH, cli_environment, github_login, probe, read_connector, ssh_login, transport,
+    )
+
+
+def ci_result(root: Path, task: str, report: dict) -> dict | None:
+    if task == "doc":
+        return None
+    if report.get("head") and report.get("runs") is not None:
+        return select_completed_ci(root, report["head"], report["runs"])
+    return {"checked": False, "status": "unavailable",
+            "message": "Check the CI workflow for main through the host or run relevant local checks."}
+
+
+def cli_report(root: Path, env: dict, task: str) -> dict:
+    def query(*args: str) -> list | None:
+        raw = probe(["gh", *args, "--repo", REPOSITORY, "--limit", "20"], root, env)
+        try:
+            rows = json.loads(raw or "null")
+        except ValueError:
+            return None
+        if isinstance(rows, list) and all(isinstance(r, dict) for r in rows):
+            return rows
+        return None
+
+    data = {}
+    for name, cmd in (("issues", "issue"), ("pull_requests", "pr")):
+        rows = query(cmd, "list", "--state", "open", "--json", "number")
+        if rows is not None:
+            data[name] = [r["number"] for r in rows if type(r.get("number")) is int]
+    if task != "doc":
+        data["runs"] = query("run", "list", "--branch", "main", "--workflow", "CI",
+                             "--status", "completed", "--json", ",".join(LATEST_CI_GH_FIELDS))
+    return data
+
+
+def check_peers(root: Path) -> None:
+    registry = root / ".agent-local/agents.json"
+    if not registry.exists():
+        return
+    data = json.loads(registry.read_text(encoding="utf-8"))
+    entries = data.get("agents") if isinstance(data, dict) else None
+    if not isinstance(entries, list) or any(not isinstance(e, dict) for e in entries):
+        raise ValueError("invalid local registry, inspect it before sharing this checkout")
+    if any(e.get("status") == "active" for e in entries):
+        raise ValueError("an active agent owns work here, inspect scopes and use --coordinated")
+
+
+def discover(root: Path, task: str, *, offline: bool, connector: dict | None) -> dict:
+    env = cli_environment()
+
+    def git(*args: str) -> str | None:
+        return probe(["git", "--no-optional-locks", *args], root, env)
+
+    if git("rev-parse", "--is-inside-work-tree") != "true":
+        raise ValueError("Git and a working checkout are required")
+    status = git("status", "--short", "--branch")
+    if status is None:
+        raise ValueError("cannot inspect the working tree")
+    head = git("rev-parse", "--verify", "HEAD")
+    url = git("remote", "get-url", "--push", "--all", "origin") or ""
+    method = transport(url) if len(url.splitlines()) <= 1 else "unsupported"
+    tools = {t: bool(shutil.which(t)) for t in ("git", "cargo", "rustc", "rustup", "gh", "ssh",
+                                                "rg", "cargo-nextest", "ast-grep")}
+    report = {}
+    network = "offline" if offline else "unknown"
+    route = "patch"
+    if connector is not None:
+        report, network, route = connector, "host-reported", "connector"
+    elif not offline and method in {"https", "ssh"}:
+        login = github_login(root, env)
+        if method == "ssh" and ssh_login(root, env) == ACTOR:
+            route = "ssh"
+        if login == ACTOR:
+            if method == "https":
+                route = "https"
+            if tools["gh"]:
+                report = cli_report(root, env, task)
+        # Probe the actual SSH route when verified, otherwise read public main.
+        target = f"https://github.com/{REPOSITORY}.git"
+        if route == "ssh":
+            env["GIT_SSH_COMMAND"] = " ".join(SSH)
+            target = url
+        result = git("ls-remote", "--exit-code", "--refs", target, "refs/heads/main")
+        match = re.fullmatch(r"([0-9a-f]{40})\s+refs/heads/main", result or "")
+        if match:
+            report["head"] = match[1]
+            network = "main-readable"
+        else:
+            network, route = "main-unavailable", "patch"
+    main = report.get("head")
+    return {
+        "system": platform.system(), "python": platform.python_version(), "tools": tools,
+        "storage": "persistence-not-assumed", "network": network, "remote_transport": method,
+        "head": head, "main": main, "matches_main": head == main if main else None,
+        "repo_status": status.splitlines(),
+        "recent_commits": (git("log", "-3", "--oneline") or "").splitlines(),
+        "branches": (git("branch", "--all", "--format=%(refname:short)") or "").splitlines(),
+        "issues": report.get("issues"), "pull_requests": report.get("pull_requests"),
+        "latest_completed_ci": ci_result(root, task, report),
+        "publication": route, "required_actor": ACTOR,
+    }
+
+
+def portable_start(root: Path, args) -> dict:
+    if args.role in TASKS and args.task and args.role != args.task:
+        raise ValueError("conflicting tasks")
+    task = args.task or (args.role if args.role in TASKS else "coding")
+    check_peers(root)
+    report = read_connector(args.github_context) if args.github_context else None
+    result = discover(root, task, offline=args.offline, connector=report)
+    return {
+        "startup_mode": "solo", "agent_uid": "solo_" + uuid4().hex, "role": AGENT_ROLE,
+        "model_id": args.model_id, "task": task, "scope": args.scope, **result,
+    }
+
+
+def print_portable(result: dict, concise: bool) -> None:
+    for key in ("startup_mode", "agent_uid", "task", "scope", "head", "main",
+                "publication", "network", "latest_completed_ci"):
+        print(f"{key}: {result[key]}")
+    print("\n".join(result["repo_status"]))
+    if result["matches_main"] is False:
+        print("Review the divergence from main before editing.")
+    if not concise:
+        for key in ("system", "python", "tools", "storage", "remote_transport",
+                    "recent_commits", "branches", "issues", "pull_requests"):
+            print(f"{key}: {result[key]}")
+    if result["issues"] is None or result["pull_requests"] is None:
+        print("Open work is unknown. Check GitHub issues and draft PRs before choosing unassigned work.")

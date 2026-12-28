@@ -35,6 +35,8 @@ class AgentBootstrapCliTest(unittest.TestCase):
         shutil.copy2(REPO_ROOT / "scripts" / "agent_tasks.py", self.root / "scripts")
         shutil.copy2(SOURCE_BOOTSTRAP, self.root / "scripts" / "agent_bootstrap.py")
         shutil.copy2(SOURCE_BOOTSTRAP_CI, self.root / "scripts" / "agent_bootstrap_ci.py")
+        for name in ("agent_environment.py", "agent_transport.py", "gh_cli_env.py"):
+            shutil.copy2(REPO_ROOT / "scripts" / name, self.root / "scripts" / name)
         shutil.copy2(SOURCE_WORK_CYCLE, self.root / "scripts" / "agent_work_cycle.py")
         shutil.copy2(SOURCE_REGISTRY, self.root / "scripts" / "agent_registry.py")
         shutil.copy2(SOURCE_TIMESTAMP, self.root / "scripts" / "agent_timestamp.py")
@@ -169,7 +171,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         env.pop("CODEX_THREAD_ID", None)
         env["PATH"] = f"{self.root / 'bin'}:{env.get('PATH', '')}"
         proc = subprocess.run(
-            [str(self.root / "scripts" / "agent_bootstrap.py"), *args],
+            [str(self.root / "scripts" / "agent_bootstrap.py"), "--coordinated", *args],
             cwd=self.root,
             text=True,
             capture_output=True,
@@ -385,9 +387,9 @@ class AgentBootstrapCliTest(unittest.TestCase):
         self.assertEqual(
             [
                 "scan the repo root with ls",
-                "read AGENTS-LOCAL.md if it exists, then read .agent-local/dev-setup-status.md",
-                "read docs/ROLE-CHECKLISTS/README.md, docs/AGENT-REGISTRY.md, and .agent-local/agents.json",
-                "run scripts/agent_bootstrap.py --model-id <model_id> [--task coding|doc|delivery]",
+                "read AGENTS-LOCAL.md and .agent-local/dev-setup-status.md if present",
+                "read docs/ROLE-CHECKLISTS/README.md, docs/AGENT-REGISTRY.md and any existing .agent-local/agents.json",
+                "run scripts/agent_bootstrap.py --coordinated --model-id <model_id> [--task coding|doc|delivery]",
                 "check the latest completed CI result for the previous push before implementation or delivery work",
             ],
             payload["fast_path_steps"],
@@ -441,6 +443,19 @@ class AgentBootstrapCliTest(unittest.TestCase):
         self.assertNotIn("bootstrap_output:", proc.stdout)
         self.assertNotIn("mailbox_link:", proc.stdout)
         self.assertNotIn("fast_path_steps:", proc.stdout)
+
+    def test_coordinated_startup_accepts_host_ci_without_using_gh(self) -> None:
+        head = self.create_git_commit()
+        self.write_fake_gh(exit_code=1, stderr="gh unavailable\n")
+        report = self.root / "context.json"
+        report.write_text(json.dumps({
+            "repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": head,
+            "runs": [{"status": "completed", "workflowName": "CI", "headSha": head, "conclusion": "failure"}],
+        }))
+        result = self.run_cli("--json", "--task", "delivery", "--model-id", "test",
+                              "--github-context", str(report))
+        ci = json.loads(result.stdout)["latest_completed_ci"]
+        self.assertEqual((head, "failure"), (ci["headSha"], ci["conclusion"]))
 
     def test_bootstrap_reports_unavailable_ci_lookup_without_failing(self) -> None:
         self.write_fake_gh(exit_code=1, stderr="gh unavailable\n")
@@ -688,7 +703,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         self.assertIsInstance(entry["inactive_at"], str)
         self.assertTrue(entry["confirmed_by_agent"])
 
-    def test_bootstrap_marks_missing_dev_setup_refresh_items_as_problem(self) -> None:
+    def test_bootstrap_accepts_missing_optional_dev_setup(self) -> None:
         (self.root / ".agent-local" / "dev-setup-status.md").unlink()
 
         proc = self.run_cli("--json", "coding", "--scope", "missing-dev-setup", "--model-id", "test-model")
@@ -697,11 +712,10 @@ class AgentBootstrapCliTest(unittest.TestCase):
         bootstrap_text = (self.root / payload["bootstrap_output"]).read_text(encoding="utf-8")
         self.assertIn("- [-] Read dev setup status when present <!-- item-id: bootstrap.read-dev-setup-status -->", bootstrap_text)
         self.assertIn("- [-] Skip repeated dev setup checks when status is ready <!-- item-id: bootstrap.skip-dev-setup-when-ready -->", bootstrap_text)
-        self.assertIn("- [!] Refresh dev setup status when it is missing or not ready <!-- item-id: bootstrap.refresh-dev-setup-when-needed -->", bootstrap_text)
-        self.assertIn("  - Problem: dev-setup-status.md is missing, so bootstrap could not refresh local dev setup state", bootstrap_text)
-        self.assertIn("- [!] Use the dev setup template when refreshing local status <!-- item-id: bootstrap.dev-setup-template -->", bootstrap_text)
+        self.assertIn("- [-] Refresh dev setup status when it is missing or not ready <!-- item-id: bootstrap.refresh-dev-setup-when-needed -->", bootstrap_text)
+        self.assertIn("- [-] Use the dev setup template when refreshing local status <!-- item-id: bootstrap.dev-setup-template -->", bootstrap_text)
 
-    def test_bootstrap_marks_not_ready_dev_setup_refresh_items_as_problem(self) -> None:
+    def test_bootstrap_does_not_reuse_incomplete_dev_setup(self) -> None:
         (self.root / ".agent-local" / "dev-setup-status.md").write_text(
             """# Dev Setup Status
 
@@ -716,9 +730,8 @@ class AgentBootstrapCliTest(unittest.TestCase):
         bootstrap_text = (self.root / payload["bootstrap_output"]).read_text(encoding="utf-8")
         self.assertIn("- [X] Read dev setup status when present <!-- item-id: bootstrap.read-dev-setup-status -->", bootstrap_text)
         self.assertIn("- [-] Skip repeated dev setup checks when status is ready <!-- item-id: bootstrap.skip-dev-setup-when-ready -->", bootstrap_text)
-        self.assertIn("- [!] Refresh dev setup status when it is missing or not ready <!-- item-id: bootstrap.refresh-dev-setup-when-needed -->", bootstrap_text)
-        self.assertIn("  - Problem: dev-setup-status.md is not marked ready, so bootstrap left dev setup refresh work unresolved", bootstrap_text)
-        self.assertIn("- [!] Use the dev setup template when refreshing local status <!-- item-id: bootstrap.dev-setup-template -->", bootstrap_text)
+        self.assertIn("- [-] Refresh dev setup status when it is missing or not ready <!-- item-id: bootstrap.refresh-dev-setup-when-needed -->", bootstrap_text)
+        self.assertIn("- [-] Use the dev setup template when refreshing local status <!-- item-id: bootstrap.dev-setup-template -->", bootstrap_text)
 
     def test_bootstrap_ignores_inactive_same_role_handoff_during_fresh_bootstrap(self) -> None:
         mailbox_dir = self.root / ".agent-local" / "mailboxes"

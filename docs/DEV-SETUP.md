@@ -11,7 +11,9 @@ Use it together with:
 
 ## 0. What You Need
 
-Required tools:
+For [solo agent startup](AGENT-ENVIRONMENT.md) use Git and Python 3.10+ in a fresh checkout. The local readiness file is optional. Install tools according to the work you plan to verify.
+
+Full development checks require the following tools.
 
 - Rust toolchain manager: `rustup`
 - Rust `stable` toolchain
@@ -69,7 +71,7 @@ Use `scripts/check-dev-env.py` for a quick base-tool check. Use `scripts/check-d
 
 Use `.agent-local/dev-setup-status.md` as the local readiness record for this workspace.
 
-New chats should:
+Follow these steps to maintain a full development environment.
 
 - read `.agent-local/dev-setup-status.md` first if it exists
 - skip repeated setup checks when the file says `Status: ready`

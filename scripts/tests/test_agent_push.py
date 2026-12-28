@@ -1,4 +1,5 @@
 import os
+import sys
 import subprocess
 import tempfile
 import unittest
@@ -52,6 +53,8 @@ class AgentPushCliTest(unittest.TestCase):
         self.temp_dir = tempfile.TemporaryDirectory()
         self.root = Path(self.temp_dir.name)
         (self.root / "scripts").mkdir(parents=True, exist_ok=True)
+        transport = self.root / "scripts" / "agent_transport.py"
+        transport.write_bytes((REPO_ROOT / "scripts" / transport.name).read_bytes())
         agent_push_target = self.root / "scripts" / "agent_push.py"
         agent_push_target.write_text(SOURCE_SCRIPT.read_text(encoding="utf-8"), encoding="utf-8")
         agent_push_target.chmod(0o755)
@@ -92,10 +95,19 @@ class AgentPushCliTest(unittest.TestCase):
             check=False,
         )
 
-    def test_cli_requires_gh_token(self) -> None:
-        proc = self.run_cli("HEAD", env={"GH_TOKEN": "", "GITHUB_TOKEN": ""})
-        self.assertEqual(1, proc.returncode)
-        self.assertIn("GH_TOKEN is required", proc.stderr)
+    def test_does_not_fall_back_to_personal_or_missing_github_credentials(self) -> None:
+        self.seed_remote()
+        tip = self.append_commit("agt_a")
+        self.git("remote", "set-url", "origin", "https://github.com/MycelLayer/Mycel.git")
+        gh = self.root / "gh"
+        for answer in ("personal-user", ""):
+            gh.write_text(f"#!{sys.executable}\nprint({answer!r})\n", encoding="utf-8")
+            gh.chmod(0o755)
+            proc = self.run_cli(tip, env={"GH_TOKEN": "", "GH_TOKEN_AGENT": "", "GITHUB_TOKEN": "personal",
+                                         "PATH": f"{self.root}{os.pathsep}{os.environ['PATH']}"})
+            self.assertEqual(1, proc.returncode)
+            self.assertIn("Cannot verify Mycel-agent", proc.stderr)
+            self.assertNotIn("personal", proc.stderr)
 
     def git(self, *args: str) -> str:
         return subprocess.run(["git", *args], cwd=self.root, check=True,

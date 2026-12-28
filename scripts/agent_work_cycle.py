@@ -179,6 +179,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("agent_ref", help="agent_uid or current display_id")
     parser.add_argument("paths", nargs="*", help="repo-relative or absolute file paths to record for record-paths")
+    parser.add_argument("--github-context", help="read observed connector context at begin (JSON path or -)")
     parser.add_argument("--task", choices=TASKS, help="set checks for begin (default: keep current task)")
     parser.add_argument("--scope", help="scope label to append to the timestamp line")
     parser.add_argument(
@@ -192,6 +193,14 @@ def parse_args() -> argparse.Namespace:
         help="allow an explicit non-normal closeout when the agent is blocked by agent_guard",
     )
     args = parser.parse_args(argv)
+    if args.github_context:
+        if args.stage != "begin":
+            raise WorkCycleError("--github-context is only valid for begin")
+        from agent_transport import read_connector
+        try:
+            args.github_context = read_connector(args.github_context)
+        except (ValueError, OSError) as exc:
+            raise WorkCycleError(str(exc)) from exc
     if args.task and args.stage != "begin":
         raise WorkCycleError("--task is only valid for begin")
     if args.stage == "record-paths":
@@ -1999,7 +2008,11 @@ def main() -> int:
             # Bootstrap handles batch 1 so it can attach CI evidence to the startup checklist.
             if batch_num > 1:
                 task = task_for(agent)
-                ci = timed_call(phase_timings, "latest_completed_ci", lookup_latest_completed_ci, ROOT_DIR, task)
+                if args.github_context:
+                    from agent_environment import ci_result
+                    ci = ci_result(ROOT_DIR, task, args.github_context)
+                else:
+                    ci = timed_call(phase_timings, "latest_completed_ci", lookup_latest_completed_ci, ROOT_DIR, task)
                 if ci is not None:
                     print("latest_completed_ci: " + json.dumps(ci, sort_keys=True))
                     print("ci_action: " + str(next_ci_action(task, ci, locale=resolve_preferred_response_locale())))

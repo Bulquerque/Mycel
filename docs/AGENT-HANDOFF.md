@@ -2,7 +2,13 @@
 
 Status: active local-mailbox protocol for multi-agent coordination
 
-Use this file as the tracked specification for how agents communicate through local gitignored mailboxes.
+## Across environments
+
+Start from the current GitHub branch, commits, issues, draft PRs and CI. For unfinished work, record the scope, base and tip, paths, checks, blocker and next step where the next agent can find them. Post only when authorized. Otherwise return a private handoff with a [verified patch](AGENT-ENVIRONMENT.md#offline-handoff-and-return) for unpublished changes. A fresh clone has no access to other workspaces' mailboxes.
+
+## Shared checkout
+
+Use the local gitignored mailboxes below only for coordinated work in the same checkout.
 
 For agent discovery and scope lookup, read [AGENT-REGISTRY.md](./AGENT-REGISTRY.md) and the local `.agent-local/agents.json` file first. Do not use mailbox traffic as a substitute for registry assignment confirmation.
 

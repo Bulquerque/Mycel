@@ -139,6 +139,10 @@ def staged_paths(index: Path) -> set[str]:
 
 
 def load_codex_metadata(args: argparse.Namespace) -> tuple[str, str | None]:
+    if args.agent_id.startswith("solo_") and args.model_id and not args.state_db:
+        if not re.fullmatch(r"\S+", args.model_id):
+            raise AgentSafeCommitError("model ID must be one word")
+        return args.model_id, None
     cmd = [
         sys.executable,
         str(ROOT_DIR / "scripts" / "codex_thread_metadata.py"),

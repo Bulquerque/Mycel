@@ -33,6 +33,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         (self.root / ".agent-local").mkdir(parents=True, exist_ok=True)
         shutil.copy2(REPO_ROOT / "scripts" / "agent_tasks.py", self.root / "scripts")
         shutil.copy2(REPO_ROOT / "scripts" / "agent_bootstrap_ci.py", self.root / "scripts")
+        for name in ("agent_environment.py", "agent_transport.py", "gh_cli_env.py"):
+            shutil.copy2(REPO_ROOT / "scripts" / name, self.root / "scripts" / name)
         shutil.copy2(SOURCE_WORK_CYCLE, self.root / "scripts" / "agent_work_cycle.py")
         shutil.copy2(SOURCE_REGISTRY, self.root / "scripts" / "agent_registry.py")
         shutil.copy2(SOURCE_TIMESTAMP, self.root / "scripts" / "agent_timestamp.py")
@@ -1890,6 +1892,19 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertIn("same_role_open_handoffs: 0", proc.stdout)
         self.assertIn("other_role_open_handoffs: 1", proc.stdout)
         self.assertIn("current_status: inactive", proc.stdout)
+
+    def test_later_begin_uses_host_ci_only_for_the_reported_head(self) -> None:
+        uid = self.prepare_completed_bootstrap_batch(role="doc")
+        report = self.root / "context.json"
+        report.write_text(json.dumps({
+            "repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": "a" * 40,
+            "runs": [{"status": "completed", "workflowName": "CI", "headSha": "b" * 40, "conclusion": "success"}],
+        }))
+        result = self.run_cli("begin", uid, "--task", "delivery", "--github-context", str(report))
+        ci_line = next(row for row in result.stdout.splitlines() if row.startswith("latest_completed_ci:"))
+        self.assertEqual("missing", json.loads(ci_line.partition(":")[2])["status"])
+        rejected = self.run_cli("end", uid, "--github-context", str(report), check=False)
+        self.assertIn("only valid for begin", rejected.stderr)
 
     def test_task_change_keeps_uid_and_solo_cycle_needs_no_handoff(self) -> None:
         uid = self.prepare_completed_bootstrap_batch(role="doc")

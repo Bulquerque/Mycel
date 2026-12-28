@@ -1,0 +1,244 @@
+"""Exercise a fresh checkout without a registry, login, session database or full toolchain."""
+
+import json
+import os
+import shutil
+import subprocess
+import sys
+import tempfile
+import unittest
+from pathlib import Path
+from unittest.mock import patch
+
+from scripts import agent_environment as environment
+from scripts import agent_transport as transport
+
+
+ROOT = Path(__file__).resolve().parents[2]
+
+
+class ColdStartTest(unittest.TestCase):
+    def setUp(self):
+        tmp = tempfile.TemporaryDirectory()
+        self.addCleanup(tmp.cleanup)
+        self.tmp = Path(tmp.name)
+        self.root = self.tmp / "fresh"
+        seed = self.tmp / "seed"
+        seed.mkdir()
+        self.env = {**os.environ, "HOME": str(self.tmp), "GIT_CONFIG_NOSYSTEM": "1",
+                    "GIT_CONFIG_GLOBAL": os.devnull, "PYTHONDONTWRITEBYTECODE": "1"}
+        for var in ("GH_TOKEN", "GH_TOKEN_AGENT", "GITHUB_TOKEN", "CODEX_THREAD_ID", "CODEX_HOME"):
+            self.env.pop(var, None)
+        shutil.copytree(ROOT / "scripts", seed / "scripts", ignore=shutil.ignore_patterns("__pycache__", "tests"))
+        (seed / "note.md").write_text("first\n")
+        (seed / "old.txt").write_text("remove\n")
+        for args in (["init", "-b", "main"], ["add", "."],
+                     ["-c", "user.name=test", "-c", "user.email=t@example.org", "commit", "-m", "base"],
+                     ["clone", "--quiet", str(seed), str(self.root)]):
+            subprocess.run(["git", *args], cwd=seed, env=self.env, check=True, capture_output=True)
+        self.git("config", "user.name", "test")
+        self.git("config", "user.email", "test@example.org")
+        self.base = self.git("rev-parse", "HEAD")
+        self.report = {"repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": self.base,
+                       "issues": [12], "pull_requests": [99]}
+
+    def git(self, *args):
+        return subprocess.run(["git", *args], cwd=self.root, env=self.env, capture_output=True,
+                              text=True, check=True).stdout.strip()
+
+    def script(self, name, *args, report=None, error=False):
+        proc = subprocess.run([sys.executable, f"scripts/{name}.py", *args], cwd=self.root,
+                              env=self.env, input=json.dumps(report) if report else None,
+                              text=True, capture_output=True)
+        if error:
+            self.assertNotEqual(0, proc.returncode, proc.stdout)
+            return proc.stderr
+        self.assertEqual(0, proc.returncode, proc.stderr)
+        return proc.stdout
+
+    def start(self, *args, **kwargs):
+        return json.loads(self.script("agent_bootstrap", "--model-id", "test", "--json", *args, **kwargs))
+
+    def commit(self):
+        uid = self.start("--offline")["agent_uid"]
+        (self.root / "note.md").write_text("second\n")
+        (self.root / "new file.bin").write_bytes(b"\0\xff")
+        (self.root / "old.txt").unlink()
+        self.script("agent_safe_commit", "--name", "test", "--email", "test@example.org", "--agent-id", uid,
+                    "--model-id", "test", "-m", "portable change", "--", "note.md", "new file.bin", "old.txt")
+        return uid
+
+    def test_no_local_state_or_host_toolchain_needed(self):
+        only_git = self.tmp / "bin"
+        only_git.mkdir()
+        (only_git / "git").symlink_to(shutil.which("git"))
+        self.env["PATH"] = str(only_git)
+        result = self.start("--offline", "--task", "doc")
+        self.assertFalse(result["tools"]["gh"])
+        self.assertFalse(result["tools"]["cargo"])
+        self.assertEqual(result["head"], self.base)
+        self.assertEqual(result["publication"], "patch")
+        self.assertIsNone(result["latest_completed_ci"])
+        self.assertNotEqual(result["agent_uid"], self.start("--offline")["agent_uid"])
+        self.assertFalse((self.root / ".agent-local").exists())
+        self.assertEqual("", self.git("status", "--porcelain"))
+
+    def test_connector_reports_work_and_does_not_reuse_a_green_run_for_another_commit(self):
+        run = {"status": "completed", "workflowName": "CI", "headSha": "f" * 40, "conclusion": "success"}
+        data = self.start("--github-context", "-", report={**self.report, "runs": [run]})
+        self.assertEqual("connector", data["publication"])
+        self.assertEqual([12], data["issues"])
+        self.assertEqual([99], data["pull_requests"])
+        self.assertEqual("missing", data["latest_completed_ci"]["status"])
+        run.update(headSha=self.base, conclusion="failure")
+        data = self.start("--github-context", "-", report={**self.report, "runs": [run]})
+        self.assertEqual("failure", data["latest_completed_ci"]["conclusion"])
+        unavailable = self.start("--github-context", "-", report=self.report)
+        self.assertEqual("unavailable", unavailable["latest_completed_ci"]["status"])
+        self.assertIsNone(self.start("--github-context", "-", "--task", "doc",
+                                     report=self.report)["latest_completed_ci"])
+        self.assertFalse((self.root / ".agent-local").exists())
+
+    def test_verified_login_cannot_establish_remote_state(self):
+        self.git("remote", "set-url", "origin", "https://github.com/MycelLayer/Mycel.git")
+        real_probe = transport.probe
+
+        def local_probe(command, root, env):
+            if "ls-remote" in command:
+                return None
+            return real_probe(command, root, env)
+
+        with patch.object(environment, "probe", side_effect=local_probe), \
+                patch.object(environment, "github_login", return_value="Mycel-agent"), \
+                patch.object(environment, "cli_report", return_value={"runs": []}):
+            result = environment.discover(self.root, "delivery", offline=False, connector=None)
+        self.assertEqual("main-unavailable", result["network"])
+        self.assertIsNone(result["matches_main"])
+        self.assertEqual("patch", result["publication"])
+        self.assertEqual("unavailable", result["latest_completed_ci"]["status"])
+
+    def test_invalid_host_observations_cannot_imply_empty_or_passing_results(self):
+        for bad in ({"issues": [True]}, {"pull_requests": "none"},
+                    {"runs": [{"status": "completed", "workflowName": "CI", "headSha": self.base}]}):
+            self.script("agent_bootstrap", "--model-id", "test", "--github-context", "-",
+                        report={**self.report, **bad}, error=True)
+        self.assertFalse((self.root / ".agent-local").exists())
+
+    def test_solo_start_detects_shared_workspace(self):
+        registry = self.root / ".agent-local/agents.json"
+        registry.parent.mkdir()
+        data = '{"agents":[{"status":"active"}]}'
+        registry.write_text(data)
+        error = self.script("agent_bootstrap", "--offline", "--model-id", "test", error=True)
+        self.assertIn("--coordinated", error)
+        self.assertEqual(data, registry.read_text())
+
+    def test_offline_patch_round_trips_without_any_old_session_files(self):
+        uid = self.commit()
+        tip = self.git("rev-parse", "HEAD")
+        path = self.tmp / "portable.patch"
+        args = ("agent_push", tip, "--agent-id", uid, "--patch", str(path))
+        receipt = json.loads(self.script(*args))
+        self.assertFalse(receipt["published"])
+        self.assertEqual(self.base, receipt["base"])
+        self.assertIn("cannot save patch", self.script(*args, error=True))
+        self.assertFalse((self.root / ".agent-local").exists())
+        self.git("checkout", "--detach", self.base)
+        self.git("am", str(path))
+        self.assertEqual(self.git("rev-parse", "HEAD^{tree}"), receipt["tree"])
+        self.assertEqual(self.base, self.git("rev-parse", "origin/main"))
+
+    def test_connector_candidate_must_have_same_parent_tree_message_and_owner(self):
+        uid = self.commit()
+        args = ("agent_push", "HEAD", "--agent-id", uid, "--connector", "-")
+        plan = json.loads(self.script(*args, report=self.report))
+        entries = {e["path"]: e for e in plan["entries"]}
+        self.assertIsNone(entries["old.txt"]["sha"])
+        self.assertEqual(self.git("rev-parse", "HEAD:new file.bin"), entries["new file.bin"]["sha"])
+        self.assertEqual(self.base, plan["expected_sha"])
+        for field, bad in (("login", "personal"), ("repository", "other/project"), ("head", "bad")):
+            self.script(*args, report={**self.report, field: bad}, error=True)
+        # A connector may re-author the exact change at a different time.
+        self.env["GIT_AUTHOR_NAME"] = "Mycel-agent"
+        candidate = self.git("commit-tree", plan["tree"], "-p", self.base, "-m", plan["message"])
+        self.assertNotEqual(candidate, plan["tip"])
+        check = json.loads(self.script(*args, "--verify-commit", candidate, report=self.report))
+        self.assertEqual("verified", check["status"])
+        self.assertFalse(check["published"])
+        for tree, parent, message in (
+            (plan["base_tree"], self.base, plan["message"]),
+            (plan["tree"], plan["tip"], plan["message"]),
+            (plan["tree"], self.base, plan["message"].replace(uid, "other")),
+            (plan["tree"], self.base, "different " + plan["message"]),
+        ):
+            bad = self.git("commit-tree", tree, "-p", parent, "-m", message)
+            self.script(*args, "--verify-commit", bad, report=self.report, error=True)
+        self.assertEqual(self.base, self.git("rev-parse", "origin/main"))
+
+    def test_unrelated_commits_and_guard_blocks_apply_to_both_transports(self):
+        uid = self.commit()
+        self.git("commit", "--allow-empty", "-m", "stranger\n\nAgent-Id: foreign")
+        self.git("commit", "--allow-empty", "-m", f"another\n\nAgent-Id: {uid}")
+        modes = (("--connector", "-"), ("--patch", str(self.tmp / "never.patch")))
+        for mode in modes:
+            msg = self.script("agent_push", "HEAD", *mode, report=self.report, error=True)
+            self.assertIn("allowlist", msg)
+        state = self.root / ".agent-local/runtime/agent-blocks.json"
+        state.parent.mkdir(parents=True)
+        state.write_text(json.dumps({"version": 1, "blocks": {uid: {"blocked": True, "reason": "manual"}}}))
+        for mode in modes:
+            msg = self.script("agent_push", "HEAD~2", *mode, report=self.report, error=True)
+            self.assertIn("blocked", msg)
+        self.assertFalse((self.tmp / "never.patch").exists())
+
+
+class TransportTest(unittest.TestCase):
+    def test_exact_repo_only(self):
+        for url, method in (("https://github.com/MycelLayer/Mycel.git", "https"),
+                            ("git@github.com:MycelLayer/Mycel.git", "ssh"),
+                            ("ssh://git@github.com/MycelLayer/Mycel", "ssh"),
+                            ("https://github.com/other/Mycel", "unsupported"),
+                            ("https://example.org/MycelLayer/Mycel", "unsupported"),
+                            ("https://personal@github.com/MycelLayer/Mycel.git", "unsupported")):
+            self.assertEqual(method, transport.transport(url))
+
+    def test_ssh_requires_the_expected_login(self):
+        for login in ("personal", "Mycel-agent"):
+            answer = subprocess.CompletedProcess([], 1, "", f"Hi {login}! You've successfully authenticated, but ...")
+            with patch.object(transport.subprocess, "run", return_value=answer):
+                if login == "personal":
+                    with self.assertRaises(SystemExit):
+                        transport.publish_environment(ROOT, "ssh")
+                else:
+                    self.assertIn("BatchMode=yes", transport.publish_environment(ROOT, "ssh")["GIT_SSH_COMMAND"])
+
+    def test_native_https_uses_the_same_verified_agent_token_without_gh(self):
+        with patch.dict(os.environ, {"GH_TOKEN": "agent", "GITHUB_TOKEN": "personal"}, clear=True), \
+                patch.object(transport.shutil, "which", return_value=None), \
+                patch.object(transport.http.client, "HTTPSConnection") as https:
+            response = https.return_value.getresponse.return_value
+            response.status = 200
+            response.read.return_value = b'{"login":"Mycel-agent"}'
+            env = transport.publish_environment(ROOT, "https")
+            headers = https.return_value.request.call_args.kwargs["headers"]
+            self.assertEqual("Bearer agent", headers["Authorization"])
+            self.assertIn("Authorization: Basic eC1hY2Nlc3MtdG9rZW46YWdlbnQ=", env.values())
+            self.assertNotIn("personal", env.values())
+            response.read.return_value = b'{"login":"personal"}'
+            with self.assertRaises(SystemExit):
+                transport.publish_environment(ROOT, "https")
+
+    def test_https_verification_and_git_share_one_account(self):
+        with patch.dict(os.environ, {"GITHUB_TOKEN": "user-token"}, clear=True):
+            with patch.object(transport, "github_login", return_value="Mycel-agent"):
+                env = transport.publish_environment(ROOT, "https")
+            self.assertNotIn("GITHUB_TOKEN", env)
+            self.assertIn("!gh auth git-credential", env.values())
+            self.assertIn("credential.helper", env.values())
+            with patch.object(transport, "github_login", return_value=None):
+                with self.assertRaises(SystemExit):
+                    transport.publish_environment(ROOT, "https")
+
+
+if __name__ == "__main__":
+    unittest.main()

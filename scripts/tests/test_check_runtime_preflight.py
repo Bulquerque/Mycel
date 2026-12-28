@@ -51,6 +51,11 @@ class CheckRuntimePreflightCliTest(unittest.TestCase):
         self.assertEqual(0, proc.returncode)
         self.assertIn("runtime preflight passed", proc.stdout)
 
+    def test_only_checks_the_requested_tool(self) -> None:
+        self.write_stub("git")
+        proc = self.run_cli("--only", "--require", "git", "--json", env={"PATH": str(self.bin_dir)})
+        self.assertEqual(["git"], [check["name"] for check in json.loads(proc.stdout)["checks"]])
+
     def test_blocks_when_required_command_missing(self) -> None:
         for cmd in ("cargo", "bash", "rg"):
             self.write_stub(cmd)
