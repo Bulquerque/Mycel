@@ -1,24 +1,16 @@
 use std::fs;
 use std::path::{Path, PathBuf};
-use std::sync::{Mutex, MutexGuard, OnceLock};
-use std::time::{SystemTime, UNIX_EPOCH};
 
 use serde_json::Value;
 
 mod common;
 
+use common::sim::SimWorkspace;
 use common::{
     assert_empty_stderr, assert_exit_code, assert_stderr_contains, assert_stderr_starts_with,
-    assert_stdout_contains, create_temp_dir, load_report, parse_json_stdout, repo_root,
-    run_mycel_in_dir, run_sim, stderr_text, validate_generated_report,
+    assert_stdout_contains, create_temp_dir, load_report, parse_json_stdout, run_mycel_in_dir,
+    run_sim, stderr_text, validate_generated_report,
 };
-
-fn sim_run_lock() -> MutexGuard<'static, ()> {
-    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
-    LOCK.get_or_init(|| Mutex::new(()))
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-}
 
 fn assert_runtime_seed_mode(summary: &Value, report: &Value, expected_source: &str) {
     let deterministic_seed = summary["deterministic_seed"]
@@ -37,59 +29,8 @@ fn assert_runtime_seed_mode(summary: &Value, report: &Value, expected_source: &s
     assert_eq!(metadata["deterministic_seed"], deterministic_seed);
 }
 
-struct TempWorkspace {
-    root: PathBuf,
-}
-
-impl Drop for TempWorkspace {
-    fn drop(&mut self) {
-        let _ = fs::remove_dir_all(&self.root);
-    }
-}
-
-fn create_temp_workspace(prefix: &str) -> TempWorkspace {
-    let unique = SystemTime::now()
-        .duration_since(UNIX_EPOCH)
-        .expect("system time should be after unix epoch")
-        .as_nanos();
-    let root = std::env::temp_dir().join(format!(
-        "mycel-cli-{prefix}-{}-{unique}",
-        std::process::id()
-    ));
-
-    copy_dir_recursive(&repo_root().join("fixtures"), &root.join("fixtures"));
-    copy_dir_recursive(&repo_root().join("sim"), &root.join("sim"));
-    fs::copy(repo_root().join("Cargo.toml"), root.join("Cargo.toml"))
-        .expect("Cargo.toml should copy into temporary workspace");
-
-    TempWorkspace { root }
-}
-
-fn copy_dir_recursive(source: &Path, destination: &Path) {
-    fs::create_dir_all(destination).expect("destination directory should be created");
-
-    for entry in fs::read_dir(source).expect("source directory should be readable") {
-        let entry = entry.expect("directory entry should load");
-        let entry_path = entry.path();
-        let destination_path = destination.join(entry.file_name());
-        let entry_type = entry.file_type().expect("file type should load");
-
-        if entry_type.is_dir() {
-            copy_dir_recursive(&entry_path, &destination_path);
-        } else {
-            fs::copy(&entry_path, &destination_path).unwrap_or_else(|err| {
-                panic!(
-                    "failed to copy {} to {}: {err}",
-                    entry_path.display(),
-                    destination_path.display()
-                )
-            });
-        }
-    }
-}
-
-fn write_json_fixture(workspace: &TempWorkspace, relative_path: &str, value: &Value) -> PathBuf {
-    let path = workspace.root.join(relative_path);
+fn write_json_fixture(workspace: &SimWorkspace, relative_path: &str, value: &Value) -> PathBuf {
+    let path = workspace.path().join(relative_path);
     if let Some(parent) = path.parent() {
         fs::create_dir_all(parent).expect("parent directory should exist");
     }
@@ -110,8 +51,8 @@ fn load_json_value(path: &Path) -> Value {
 
 #[test]
 fn three_peer_consistency_run_produces_pass_report() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/three-peer-consistency.example.json",
@@ -165,8 +106,8 @@ fn three_peer_consistency_run_produces_pass_report() {
 
 #[test]
 fn hash_mismatch_run_produces_fault_plan_and_fail_result() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/hash-mismatch.example.json",
@@ -225,8 +166,8 @@ fn hash_mismatch_run_produces_fault_plan_and_fail_result() {
 
 #[test]
 fn hash_mismatch_run_supports_random_seed_mode() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/hash-mismatch.example.json",
@@ -254,8 +195,8 @@ fn hash_mismatch_run_supports_random_seed_mode() {
 
 #[test]
 fn hash_mismatch_run_supports_auto_seed_mode() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/hash-mismatch.example.json",
@@ -283,8 +224,8 @@ fn hash_mismatch_run_supports_auto_seed_mode() {
 
 #[test]
 fn partial_want_recovery_run_records_recovery_flow() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/partial-want-recovery.example.json",
@@ -332,8 +273,8 @@ fn partial_want_recovery_run_records_recovery_flow() {
 
 #[test]
 fn mixed_reader_recovery_run_converges_across_partial_and_empty_readers() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/mixed-reader-recovery.example.json",
@@ -411,12 +352,11 @@ fn mixed_reader_recovery_run_converges_across_partial_and_empty_readers() {
 
 #[test]
 fn sim_run_with_seed_view_sync_publishes_governance_views_to_readers() {
-    let _guard = sim_run_lock();
-    let workspace = create_temp_workspace("sim-view-sync");
+    let workspace = SimWorkspace::new("sim-view-sync");
 
     let mut fixture = load_json_value(
         &workspace
-            .root
+            .path()
             .join("fixtures/object-sets/minimal-valid/fixture.json"),
     );
     fixture["fixture_id"] = Value::String("view-sync-minimal".to_owned());
@@ -431,7 +371,7 @@ fn sim_run_with_seed_view_sync_publishes_governance_views_to_readers() {
 
     let mut topology = load_json_value(
         &workspace
-            .root
+            .path()
             .join("sim/topologies/three-peer-consistency.example.json"),
     );
     topology["topology_id"] = Value::String("view-sync-three-peer".to_owned());
@@ -444,13 +384,13 @@ fn sim_run_with_seed_view_sync_publishes_governance_views_to_readers() {
 
     let mut test_case = load_json_value(
         &workspace
-            .root
+            .path()
             .join("sim/tests/three-peer-consistency.example.json"),
     );
     test_case["test_id"] = Value::String("view-sync-three-peer".to_owned());
     test_case["topology"] = Value::String(
         topology_path
-            .strip_prefix(&workspace.root)
+            .strip_prefix(workspace.path())
             .expect("topology path should live under the temporary workspace")
             .to_string_lossy()
             .into_owned(),
@@ -459,7 +399,7 @@ fn sim_run_with_seed_view_sync_publishes_governance_views_to_readers() {
         fixture_path
             .parent()
             .expect("fixture path should have a parent")
-            .strip_prefix(&workspace.root)
+            .strip_prefix(workspace.path())
             .expect("fixture path should live under the temporary workspace")
             .to_string_lossy()
             .into_owned(),
@@ -471,7 +411,7 @@ fn sim_run_with_seed_view_sync_publishes_governance_views_to_readers() {
     );
     let target_owned = target_path.to_string_lossy().into_owned();
 
-    let output = run_mycel_in_dir(&workspace.root, &["sim", "run", &target_owned, "--json"]);
+    let output = workspace.run(&["sim", "run", &target_owned, "--json"]);
 
     assert!(
         output.status.success(),
@@ -515,8 +455,8 @@ fn sim_run_with_seed_view_sync_publishes_governance_views_to_readers() {
 
 #[test]
 fn sim_run_replays_snapshot_catchup_into_reader_store() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/snapshot-catchup.example.json",
@@ -568,8 +508,8 @@ fn sim_run_replays_snapshot_catchup_into_reader_store() {
 
 #[test]
 fn sim_run_replays_view_sync_into_reader_store() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&["sim", "run", "sim/tests/view-sync.example.json", "--json"]);
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&["sim", "run", "sim/tests/view-sync.example.json", "--json"]);
 
     assert!(
         output.status.success(),
@@ -616,8 +556,8 @@ fn sim_run_replays_view_sync_into_reader_store() {
 
 #[test]
 fn sim_run_replays_resync_idempotency_into_reader_store() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/resync-idempotency.example.json",
@@ -649,8 +589,8 @@ fn sim_run_replays_resync_idempotency_into_reader_store() {
 
 #[test]
 fn sim_run_rejects_view_announce_without_advertised_capability() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/view-sync-without-capability.example.json",
@@ -707,8 +647,8 @@ fn sim_run_rejects_view_announce_without_advertised_capability() {
 
 #[test]
 fn sim_run_rejects_snapshot_offer_without_advertised_capability() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/snapshot-sync-without-capability.example.json",
@@ -765,8 +705,8 @@ fn sim_run_rejects_snapshot_offer_without_advertised_capability() {
 
 #[test]
 fn sim_run_rejects_messages_after_bye() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-messages-after-bye.example.json",
@@ -828,8 +768,8 @@ fn sim_run_rejects_messages_after_bye() {
 
 #[test]
 fn sim_run_reports_missing_bye_as_session_note() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-missing-bye.example.json",
@@ -895,8 +835,8 @@ fn sim_run_reports_missing_bye_as_session_note() {
 
 #[test]
 fn sim_run_rejects_bye_before_hello() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-bye-before-hello.example.json",
@@ -959,8 +899,8 @@ fn sim_run_rejects_bye_before_hello() {
 
 #[test]
 fn sim_run_rejects_object_before_hello() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-object-before-hello.example.json",
@@ -1023,8 +963,8 @@ fn sim_run_rejects_object_before_hello() {
 
 #[test]
 fn sim_run_rejects_snapshot_offer_before_hello() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-snapshot-offer-before-hello.example.json",
@@ -1088,8 +1028,8 @@ fn sim_run_rejects_snapshot_offer_before_hello() {
 
 #[test]
 fn sim_run_rejects_snapshot_want_before_manifest() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-snapshot-want-before-manifest.example.json",
@@ -1153,8 +1093,8 @@ fn sim_run_rejects_snapshot_want_before_manifest() {
 
 #[test]
 fn sim_run_rejects_view_announce_before_hello() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-view-announce-before-hello.example.json",
@@ -1218,8 +1158,8 @@ fn sim_run_rejects_view_announce_before_hello() {
 
 #[test]
 fn sim_run_rejects_view_announce_want_before_manifest() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-view-announce-want-before-manifest.example.json",
@@ -1283,8 +1223,8 @@ fn sim_run_rejects_view_announce_want_before_manifest() {
 
 #[test]
 fn sim_run_rejects_duplicate_hello() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-duplicate-hello.example.json",
@@ -1346,8 +1286,8 @@ fn sim_run_rejects_duplicate_hello() {
 
 #[test]
 fn sim_run_accepts_error_before_hello() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-error-before-hello.example.json",
@@ -1402,8 +1342,8 @@ fn sim_run_accepts_error_before_hello() {
 
 #[test]
 fn sim_run_rejects_unknown_sender() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-unknown-sender.example.json",
@@ -1457,8 +1397,8 @@ fn sim_run_rejects_unknown_sender() {
 
 #[test]
 fn sim_run_rejects_hello_node_id_mismatch() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-hello-node-id-mismatch.example.json",
@@ -1511,8 +1451,8 @@ fn sim_run_rejects_hello_node_id_mismatch() {
 
 #[test]
 fn sim_run_rejects_manifest_before_hello() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-manifest-before-hello.example.json",
@@ -1574,8 +1514,8 @@ fn sim_run_rejects_manifest_before_hello() {
 
 #[test]
 fn sim_run_rejects_heads_before_hello() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-heads-before-hello.example.json",
@@ -1638,8 +1578,8 @@ fn sim_run_rejects_heads_before_hello() {
 
 #[test]
 fn sim_run_rejects_want_before_hello() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-want-before-hello.example.json",
@@ -1701,8 +1641,8 @@ fn sim_run_rejects_want_before_hello() {
 
 #[test]
 fn sim_run_rejects_want_before_manifest() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-want-before-manifest.example.json",
@@ -1764,8 +1704,8 @@ fn sim_run_rejects_want_before_manifest() {
 
 #[test]
 fn sim_run_rejects_unadvertised_revision_want_after_manifest() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-unadvertised-revision-want-after-manifest.example.json",
@@ -1829,8 +1769,8 @@ fn sim_run_rejects_unadvertised_revision_want_after_manifest() {
 
 #[test]
 fn sim_run_rejects_unadvertised_object_want_after_manifest() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-unadvertised-object-want-after-manifest.example.json",
@@ -1894,8 +1834,8 @@ fn sim_run_rejects_unadvertised_object_want_after_manifest() {
 
 #[test]
 fn sim_run_rejects_unrequested_root_object_after_manifest() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-unrequested-root-object-after-manifest.example.json",
@@ -1959,8 +1899,8 @@ fn sim_run_rejects_unrequested_root_object_after_manifest() {
 
 #[test]
 fn sim_run_rejects_unadvertised_root_object_after_root_want() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-unadvertised-root-object-after-root-want.example.json",
@@ -2024,8 +1964,8 @@ fn sim_run_rejects_unadvertised_root_object_after_root_want() {
 
 #[test]
 fn sim_run_rejects_unrequested_dependency_object_after_root_object() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-unrequested-dependency-object-after-root-object.example.json",
@@ -2089,8 +2029,8 @@ fn sim_run_rejects_unrequested_dependency_object_after_root_object() {
 
 #[test]
 fn sim_run_rejects_object_before_manifest() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-object-before-manifest.example.json",
@@ -2153,8 +2093,8 @@ fn sim_run_rejects_object_before_manifest() {
 
 #[test]
 fn sim_run_rejects_stale_object_want_after_heads_replace() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-stale-object-want-after-heads-replace.example.json",
@@ -2212,8 +2152,8 @@ fn sim_run_rejects_stale_object_want_after_heads_replace() {
 
 #[test]
 fn sim_run_rejects_stale_root_want_after_heads_replace() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-stale-root-want-after-heads-replace.example.json",
@@ -2271,8 +2211,8 @@ fn sim_run_rejects_stale_root_want_after_heads_replace() {
 
 #[test]
 fn sim_run_rejects_stale_root_object_after_heads_replace() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-stale-root-object-after-heads-replace.example.json",
@@ -2329,8 +2269,8 @@ fn sim_run_rejects_stale_root_object_after_heads_replace() {
 
 #[test]
 fn sim_run_rejects_stale_dependency_object_after_heads_replace() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-stale-dependency-object-after-heads-replace.example.json",
@@ -2387,8 +2327,8 @@ fn sim_run_rejects_stale_dependency_object_after_heads_replace() {
 
 #[test]
 fn sim_run_rejects_stale_snapshot_want_after_heads_replace() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-stale-snapshot-want-after-heads-replace.example.json",
@@ -2446,8 +2386,8 @@ fn sim_run_rejects_stale_snapshot_want_after_heads_replace() {
 
 #[test]
 fn sim_run_rejects_stale_view_want_after_heads_replace() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/session-stale-view-want-after-heads-replace.example.json",
@@ -2505,12 +2445,11 @@ fn sim_run_rejects_stale_view_want_after_heads_replace() {
 
 #[test]
 fn sim_run_with_seed_snapshot_sync_publishes_snapshots_to_readers() {
-    let _guard = sim_run_lock();
-    let workspace = create_temp_workspace("sim-snapshot-sync");
+    let workspace = SimWorkspace::new("sim-snapshot-sync");
 
     let mut fixture = load_json_value(
         &workspace
-            .root
+            .path()
             .join("fixtures/object-sets/minimal-valid/fixture.json"),
     );
     fixture["fixture_id"] = Value::String("snapshot-sync-minimal".to_owned());
@@ -2525,7 +2464,7 @@ fn sim_run_with_seed_snapshot_sync_publishes_snapshots_to_readers() {
 
     let mut topology = load_json_value(
         &workspace
-            .root
+            .path()
             .join("sim/topologies/three-peer-consistency.example.json"),
     );
     topology["topology_id"] = Value::String("snapshot-sync-three-peer".to_owned());
@@ -2539,13 +2478,13 @@ fn sim_run_with_seed_snapshot_sync_publishes_snapshots_to_readers() {
 
     let mut test_case = load_json_value(
         &workspace
-            .root
+            .path()
             .join("sim/tests/three-peer-consistency.example.json"),
     );
     test_case["test_id"] = Value::String("snapshot-sync-three-peer".to_owned());
     test_case["topology"] = Value::String(
         topology_path
-            .strip_prefix(&workspace.root)
+            .strip_prefix(workspace.path())
             .expect("topology path should live under the temporary workspace")
             .to_string_lossy()
             .into_owned(),
@@ -2554,7 +2493,7 @@ fn sim_run_with_seed_snapshot_sync_publishes_snapshots_to_readers() {
         fixture_path
             .parent()
             .expect("fixture path should have a parent")
-            .strip_prefix(&workspace.root)
+            .strip_prefix(workspace.path())
             .expect("fixture path should live under the temporary workspace")
             .to_string_lossy()
             .into_owned(),
@@ -2566,7 +2505,7 @@ fn sim_run_with_seed_snapshot_sync_publishes_snapshots_to_readers() {
     );
     let target_owned = target_path.to_string_lossy().into_owned();
 
-    let output = run_mycel_in_dir(&workspace.root, &["sim", "run", &target_owned, "--json"]);
+    let output = workspace.run(&["sim", "run", &target_owned, "--json"]);
 
     assert!(
         output.status.success(),
@@ -2610,8 +2549,8 @@ fn sim_run_with_seed_snapshot_sync_publishes_snapshots_to_readers() {
 
 #[test]
 fn signature_mismatch_run_produces_fault_plan_and_fail_result() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/signature-mismatch.example.json",
@@ -2667,8 +2606,8 @@ fn signature_mismatch_run_produces_fault_plan_and_fail_result() {
 
 #[test]
 fn object_id_mismatch_run_produces_fault_plan_and_fail_result() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/object-id-mismatch.example.json",
@@ -2724,8 +2663,8 @@ fn object_id_mismatch_run_produces_fault_plan_and_fail_result() {
 
 #[test]
 fn three_peer_consistency_run_text_reports_human_summary() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/three-peer-consistency.example.json",
@@ -2744,8 +2683,8 @@ fn three_peer_consistency_run_text_reports_human_summary() {
 
 #[test]
 fn hash_mismatch_run_text_reports_fault_summary() {
-    let _guard = sim_run_lock();
-    let output = run_sim(&[
+    let workspace = SimWorkspace::new("sim-run");
+    let output = workspace.run(&[
         "sim",
         "run",
         "sim/tests/hash-mismatch.example.json",
@@ -2765,7 +2704,6 @@ fn hash_mismatch_run_text_reports_fault_summary() {
 
 #[test]
 fn sim_run_outside_repo_reports_root_detection_failure() {
-    let _guard = sim_run_lock();
     let temp_dir = create_temp_dir("sim-run-outside-repo");
     let output = run_mycel_in_dir(
         temp_dir.path(),
@@ -2780,11 +2718,10 @@ fn sim_run_outside_repo_reports_root_detection_failure() {
 
 #[test]
 fn sim_run_rejects_unsupported_test_case_execution_mode() {
-    let _guard = sim_run_lock();
-    let workspace = create_temp_workspace("unsupported-test-mode");
+    let workspace = SimWorkspace::new("unsupported-test-mode");
     let mut topology = load_json_value(
         &workspace
-            .root
+            .path()
             .join("sim/topologies/hash-mismatch.example.json"),
     );
     topology["topology_id"] = Value::String("unsupported-test-execution-mode".to_owned());
@@ -2796,13 +2733,16 @@ fn sim_run_rejects_unsupported_test_case_execution_mode() {
         &topology,
     );
 
-    let mut test_case =
-        load_json_value(&workspace.root.join("sim/tests/hash-mismatch.example.json"));
+    let mut test_case = load_json_value(
+        &workspace
+            .path()
+            .join("sim/tests/hash-mismatch.example.json"),
+    );
     test_case["test_id"] = Value::String("unsupported-test-execution-mode".to_owned());
     test_case["execution_mode"] = Value::String("distributed".to_owned());
     test_case["topology"] = Value::String(
         topology_path
-            .strip_prefix(&workspace.root)
+            .strip_prefix(workspace.path())
             .expect("topology path should live under the temporary workspace")
             .to_string_lossy()
             .into_owned(),
@@ -2814,7 +2754,7 @@ fn sim_run_rejects_unsupported_test_case_execution_mode() {
         &test_case,
     );
     let target_owned = target_path.to_string_lossy().into_owned();
-    let output = run_mycel_in_dir(&workspace.root, &["sim", "run", &target_owned]);
+    let output = workspace.run(&["sim", "run", &target_owned]);
 
     assert_exit_code(&output, 1);
     assert_stderr_contains(
@@ -2825,11 +2765,10 @@ fn sim_run_rejects_unsupported_test_case_execution_mode() {
 
 #[test]
 fn sim_run_rejects_unsupported_topology_execution_mode() {
-    let _guard = sim_run_lock();
-    let workspace = create_temp_workspace("unsupported-topology-mode");
+    let workspace = SimWorkspace::new("unsupported-topology-mode");
     let mut topology = load_json_value(
         &workspace
-            .root
+            .path()
             .join("sim/topologies/hash-mismatch.example.json"),
     );
     topology["topology_id"] = Value::String("unsupported-topology-execution-mode".to_owned());
@@ -2841,12 +2780,15 @@ fn sim_run_rejects_unsupported_topology_execution_mode() {
         &topology,
     );
 
-    let mut test_case =
-        load_json_value(&workspace.root.join("sim/tests/hash-mismatch.example.json"));
+    let mut test_case = load_json_value(
+        &workspace
+            .path()
+            .join("sim/tests/hash-mismatch.example.json"),
+    );
     test_case["test_id"] = Value::String("unsupported-topology-execution-mode".to_owned());
     test_case["topology"] = Value::String(
         topology_path
-            .strip_prefix(&workspace.root)
+            .strip_prefix(workspace.path())
             .expect("topology path should live under the temporary workspace")
             .to_string_lossy()
             .into_owned(),
@@ -2858,7 +2800,7 @@ fn sim_run_rejects_unsupported_topology_execution_mode() {
         &test_case,
     );
     let target_owned = target_path.to_string_lossy().into_owned();
-    let output = run_mycel_in_dir(&workspace.root, &["sim", "run", &target_owned]);
+    let output = workspace.run(&["sim", "run", &target_owned]);
 
     assert_exit_code(&output, 1);
     assert_stderr_contains(
@@ -2869,7 +2811,6 @@ fn sim_run_rejects_unsupported_topology_execution_mode() {
 
 #[test]
 fn sim_run_rejects_schema_file_targets() {
-    let _guard = sim_run_lock();
     let output = run_sim(&["sim", "run", "sim/tests/test-case.schema.json"]);
 
     assert_exit_code(&output, 1);
@@ -2878,7 +2819,6 @@ fn sim_run_rejects_schema_file_targets() {
 
 #[test]
 fn sim_run_requires_seed_value_after_flag() {
-    let _guard = sim_run_lock();
     let output = run_sim(&[
         "sim",
         "run",
@@ -2892,7 +2832,6 @@ fn sim_run_requires_seed_value_after_flag() {
 
 #[test]
 fn sim_run_rejects_unexpected_extra_arguments() {
-    let _guard = sim_run_lock();
     let output = run_sim(&[
         "sim",
         "run",
@@ -2907,7 +2846,6 @@ fn sim_run_rejects_unexpected_extra_arguments() {
 
 #[test]
 fn sim_requires_subcommand() {
-    let _guard = sim_run_lock();
     let output = run_sim(&["sim"]);
 
     assert_exit_code(&output, 2);
@@ -2916,7 +2854,6 @@ fn sim_requires_subcommand() {
 
 #[test]
 fn sim_rejects_unknown_subcommand() {
-    let _guard = sim_run_lock();
     let output = run_sim(&["sim", "bogus"]);
 
     assert_exit_code(&output, 2);
@@ -2925,7 +2862,6 @@ fn sim_rejects_unknown_subcommand() {
 
 #[test]
 fn sim_run_requires_target_path() {
-    let _guard = sim_run_lock();
     let output = run_sim(&["sim", "run"]);
 
     assert_exit_code(&output, 2);
@@ -2935,7 +2871,6 @@ fn sim_run_requires_target_path() {
 
 #[test]
 fn sim_run_rejects_directory_targets() {
-    let _guard = sim_run_lock();
     let output = run_sim(&["sim", "run", "sim/tests"]);
 
     assert_exit_code(&output, 1);

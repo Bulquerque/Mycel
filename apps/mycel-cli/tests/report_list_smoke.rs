@@ -2,6 +2,7 @@ use std::fs;
 
 mod common;
 
+use common::sim::SimWorkspace;
 use common::{
     assert_exit_code, assert_stderr_contains, assert_success, create_temp_dir, parse_json_stdout,
     run_report, stdout_text,
@@ -59,7 +60,9 @@ fn write_report_with_result_and_validation_status(
 
 #[test]
 fn report_list_json_lists_default_root_and_skips_schema_file() {
-    let output = run_report(&["report", "list", "--json"]);
+    let workspace = SimWorkspace::new("report-list");
+    workspace.generate_report("three-peer-consistency");
+    let output = workspace.run(&["report", "list", "--json"]);
 
     assert_success(&output);
     let json = parse_json_stdout(&output);

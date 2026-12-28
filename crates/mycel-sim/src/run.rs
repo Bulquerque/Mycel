@@ -2,6 +2,7 @@
 
 use std::collections::{BTreeMap, BTreeSet, HashSet};
 use std::fs;
+use std::io::{self, Write};
 use std::path::{Path, PathBuf};
 use std::process;
 use std::time::Instant;
@@ -213,18 +214,9 @@ pub fn run_test_case_with_options(
         fault_plan: &fault_plan,
         run_mode,
     }));
-    if let Some(parent) = report_path.parent() {
-        fs::create_dir_all(parent).map_err(|err| {
-            format!(
-                "failed to create report directory {}: {err}",
-                parent.display()
-            )
-        })?;
-    }
-
-    let report_json = serde_json::to_string_pretty(&report)
+    let report_json = serde_json::to_vec_pretty(&report)
         .map_err(|err| format!("failed to serialize report: {err}"))?;
-    fs::write(&report_path, report_json)
+    publish_report(&report_path, &report_json)
         .map_err(|err| format!("failed to write report {}: {err}", report_path.display()))?;
 
     let summary = SimulationRunSummary {
@@ -263,6 +255,31 @@ pub fn run_test_case_with_options(
     };
 
     Ok(summary)
+}
+
+fn publish_report(path: &Path, json: &[u8]) -> io::Result<()> {
+    let parent = path
+        .parent()
+        .ok_or_else(|| io::Error::new(io::ErrorKind::InvalidInput, "report path has no parent"))?;
+    fs::create_dir_all(parent)?;
+
+    // Keep staging on the same filesystem and outside the *.json report scans.
+    // Readers that already opened the previous version can finish reading it.
+    let mut builder = tempfile::Builder::new();
+    #[cfg(unix)]
+    {
+        use std::os::unix::fs::PermissionsExt;
+        let mode = match fs::metadata(path) {
+            Ok(metadata) => metadata.permissions().mode() & 0o777,
+            Err(err) if err.kind() == io::ErrorKind::NotFound => 0o666,
+            Err(err) => return Err(err),
+        };
+        builder.permissions(fs::Permissions::from_mode(mode));
+    }
+    let mut pending = builder.prefix(".report-").tempfile_in(parent)?;
+    pending.write_all(json)?;
+    pending.persist(path)?;
+    Ok(())
 }
 
 fn simulate_report(

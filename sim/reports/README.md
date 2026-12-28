@@ -13,6 +13,8 @@ Tracked outputs should eventually include:
 - failure summaries
 
 Generated report files should go under `sim/reports/out/`, which is ignored by git.
+Each run writes a complete report to a temporary file in that directory and atomically replaces `<test_id>.report.json`. A reader sees one complete version. For concurrent runs with the same test ID, the last successful replacement wins. Use separate workspaces to retain both results. CLI tests generate reports in private temporary workspaces.
+
 Generated reports under `sim/reports/out/` can also be validated with `mycel validate`.
 Intentional negative validation examples live under `sim/reports/invalid/` and are indexed by `sim/negative-validation/`; they are excluded from repo-wide validation scans.
 

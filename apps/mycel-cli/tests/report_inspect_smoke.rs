@@ -1,21 +1,15 @@
+use std::fs::File;
 use std::process::Output;
-use std::sync::{Mutex, MutexGuard, OnceLock};
 
 use insta::assert_json_snapshot;
 
 mod common;
 
+use common::sim::SimWorkspace;
 use common::{
     assert_exit_code, assert_stderr_contains, assert_stdout_contains, assert_success,
-    parse_json_stdout, run_report, run_sim, stdout_text,
+    parse_json_stdout, run_report, stdout_text,
 };
-
-fn sim_run_lock() -> MutexGuard<'static, ()> {
-    static LOCK: OnceLock<Mutex<()>> = OnceLock::new();
-    LOCK.get_or_init(|| Mutex::new(()))
-        .lock()
-        .unwrap_or_else(|poisoned| poisoned.into_inner())
-}
 
 fn assert_clap_conflict(output: &Output, left: &str, right: &str) {
     assert_exit_code(output, 2);
@@ -228,20 +222,8 @@ fn report_inspect_outcome_json_filters_events_for_example_report() {
 
 #[test]
 fn report_inspect_outcome_text_filters_events_for_generated_negative_report() {
-    let _guard = sim_run_lock();
-    let sim_output = run_sim(&[
-        "sim",
-        "run",
-        "sim/tests/hash-mismatch.example.json",
-        "--json",
-    ]);
-    assert_success(&sim_output);
-
-    let sim_json = parse_json_stdout(&sim_output);
-    let report_path = sim_json["report_path"]
-        .as_str()
-        .expect("report_path should be a string")
-        .to_owned();
+    let workspace = SimWorkspace::new("report-inspect");
+    let report_path = workspace.generate_report("hash-mismatch");
 
     let output = run_report(&["report", "inspect", &report_path, "--outcome", "failed"]);
 
@@ -675,21 +657,34 @@ fn report_inspect_full_json_returns_raw_report_for_example_report() {
 }
 
 #[test]
-fn report_inspect_generated_report_path_round_trips() {
-    let _guard = sim_run_lock();
-    let sim_output = run_sim(&[
+fn replacing_a_report_keeps_the_previous_version_readable() {
+    let workspace = SimWorkspace::new("report-replace");
+    let path = workspace.generate_report("hash-mismatch");
+    let reader = File::open(&path).expect("first report should open");
+
+    let output = workspace.run(&[
         "sim",
         "run",
-        "sim/tests/three-peer-consistency.example.json",
+        "sim/tests/hash-mismatch.example.json",
+        "--seed",
+        "second-run",
         "--json",
     ]);
-    assert_success(&sim_output);
+    assert_success(&output);
+    let summary = parse_json_stdout(&output);
+    assert_eq!(summary["report_path"], path);
 
-    let sim_json = parse_json_stdout(&sim_output);
-    let report_path = sim_json["report_path"]
-        .as_str()
-        .expect("report_path should be a string")
-        .to_owned();
+    // Retain a reader across the replacement, without relying on timing.
+    let previous: serde_json::Value = serde_json::from_reader(reader).expect("original report");
+    let current = common::load_report(&summary);
+    assert_eq!(previous["metadata"]["seed_source"], "derived");
+    assert_eq!(current["metadata"]["deterministic_seed"], "second-run");
+}
+
+#[test]
+fn report_inspect_generated_report_path_round_trips() {
+    let workspace = SimWorkspace::new("report-inspect");
+    let report_path = workspace.generate_report("three-peer-consistency");
 
     let output = run_report(&["report", "inspect", &report_path, "--json"]);
     assert_success(&output);
@@ -704,20 +699,8 @@ fn report_inspect_generated_report_path_round_trips() {
 
 #[test]
 fn report_inspect_failures_json_reports_failures_for_generated_negative_report() {
-    let _guard = sim_run_lock();
-    let sim_output = run_sim(&[
-        "sim",
-        "run",
-        "sim/tests/hash-mismatch.example.json",
-        "--json",
-    ]);
-    assert_success(&sim_output);
-
-    let sim_json = parse_json_stdout(&sim_output);
-    let report_path = sim_json["report_path"]
-        .as_str()
-        .expect("report_path should be a string")
-        .to_owned();
+    let workspace = SimWorkspace::new("report-inspect");
+    let report_path = workspace.generate_report("hash-mismatch");
 
     let output = run_report(&["report", "inspect", &report_path, "--failures", "--json"]);
     assert_success(&output);
@@ -742,20 +725,8 @@ fn report_inspect_failures_json_reports_failures_for_generated_negative_report()
 
 #[test]
 fn report_inspect_node_json_filters_failures_for_generated_negative_report() {
-    let _guard = sim_run_lock();
-    let sim_output = run_sim(&[
-        "sim",
-        "run",
-        "sim/tests/hash-mismatch.example.json",
-        "--json",
-    ]);
-    assert_success(&sim_output);
-
-    let sim_json = parse_json_stdout(&sim_output);
-    let report_path = sim_json["report_path"]
-        .as_str()
-        .expect("report_path should be a string")
-        .to_owned();
+    let workspace = SimWorkspace::new("report-inspect");
+    let report_path = workspace.generate_report("hash-mismatch");
 
     let output = run_report(&[
         "report",

@@ -6,6 +6,7 @@ use serde_json::Value;
 
 mod common;
 
+use common::sim::SimWorkspace;
 use common::{
     assert_exit_code, assert_json_error_contains, assert_json_status, assert_json_warning_contains,
     assert_stderr_contains, assert_stdout_contains, assert_success, create_temp_dir,
@@ -168,9 +169,22 @@ fn tests_directory_validate_json_reports_ok_status() {
     assert_eq!(json["topology_count"], expected_topology_count());
 }
 
+fn workspace_with_peer_reports() -> SimWorkspace {
+    let workspace = SimWorkspace::new("validate-peers");
+    for case in [
+        "three-peer-consistency",
+        "hash-mismatch",
+        "object-id-mismatch",
+    ] {
+        workspace.generate_report(case);
+    }
+    workspace
+}
+
 #[test]
 fn peer_file_validate_json_scopes_related_artifacts() {
-    let output = run_validate(&["validate", "sim/peers/peer.example.json", "--json"]);
+    let workspace = workspace_with_peer_reports();
+    let output = workspace.run(&["validate", "sim/peers/peer.example.json", "--json"]);
 
     assert_success(&output);
     let json = assert_json_status(&output, "ok");
@@ -291,7 +305,8 @@ fn validate_json_fails_for_floating_point_values_in_peer_file() {
 
 #[test]
 fn peers_directory_validate_json_scopes_related_artifacts() {
-    let output = run_validate(&["validate", "sim/peers", "--json"]);
+    let workspace = workspace_with_peer_reports();
+    let output = workspace.run(&["validate", "sim/peers", "--json"]);
 
     assert_success(&output);
     let json = assert_json_status(&output, "ok");
@@ -390,7 +405,9 @@ fn reports_directory_validate_json_scopes_report_only() {
 
 #[test]
 fn reports_out_directory_validate_json_reports_ok_status() {
-    let output = run_validate(&["validate", "sim/reports/out", "--json"]);
+    let workspace = SimWorkspace::new("validate-reports");
+    workspace.generate_report("three-peer-consistency");
+    let output = workspace.run(&["validate", "sim/reports/out", "--json"]);
 
     assert_success(&output);
     let json = assert_json_status(&output, "ok");

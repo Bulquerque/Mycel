@@ -48,6 +48,8 @@ A shell cannot discover the host's connected accounts. The host must call its au
 }
 ```
 
+When fetching runs for a commit on `main`, explicitly set `event=push`. A connector may default to `pull_request` and return an empty list even for a failed push. Match the `CI` workflow to the queried SHA and inspect failed jobs before reporting the result.
+
 Supply up to 20 recent issue and PR numbers, plus completed CI runs newest first. Omit optional fields when a lookup is unavailable. Use `[]` for a successful lookup that found nothing. A missing CI result is never a passing check. Never include credentials or session data. The report conveys observations only. Neither local connector command writes a GitHub ref.
 
 1. Run `python3 scripts/agent_push.py TIP --agent-id UID --connector REPORT`. Check that `expected_sha` is still the live base. The plan accepts one direct child of that base. Inspect the message and the complete list of changed entries.
