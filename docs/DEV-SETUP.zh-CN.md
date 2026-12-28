@@ -16,7 +16,7 @@
 完整开发环境检查会用到以下工具。
 
 - Rust toolchain manager：`rustup`
-- Rust `stable` toolchain
+- Rust `1.94.0`
 - Rust components：`rustfmt`、`clippy`
 - GitHub CLI：`gh`
 - ripgrep：`rg`
@@ -26,10 +26,7 @@
 - `cargo-nextest`
 - `ast-grep`
 
-当前 workspace metadata 声明：
-
-- 最低 Rust 版本：`1.79`
-- 仓库内置 toolchain channel：`stable`
+工作区需要 Rust `1.85` 或更高版本。[rust-toolchain.toml](../rust-toolchain.toml) 将本地开发工具链固定在 `1.94.0`。
 
 当前维护者实际使用、能够正常工作的版本是：
 
@@ -50,12 +47,10 @@ gh --version
 rg --version
 ```
 
-如果缺少 Rust components，可以执行：
+安装项目指定的 Rust 工具链和组件。
 
 ```bash
-rustup toolchain install stable
-rustup component add rustfmt --toolchain stable
-rustup component add clippy --toolchain stable
+rustup toolchain install 1.94.0 --profile minimal --component rustfmt,clippy,rust-analyzer
 ```
 
 安装 CI-parity 工具：
@@ -114,7 +109,14 @@ git clone https://github.com/MycelLayer/Mycel.git
 cd Mycel
 ```
 
-## 2.1 启用 Repo-local Hooks
+## 2.1 设置 Pages 检查与 Git hooks
+
+检查 HTML 和 CSS 时，建议使用 Node.js 24 和 npm。如果使用 nvm，在项目根目录运行 `nvm install` 即可选用[项目指定版本](../.nvmrc)。支持范围为 `^22.22.0 || >=24.8.0`。只开发 Rust 时可以跳过这一步。
+
+```bash
+npm ci --engine-strict --ignore-scripts
+npm run lint:docs
+```
 
 先为这个 clone 启用 repo 内建的 git hooks：
 

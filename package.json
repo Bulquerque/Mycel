@@ -1,6 +1,9 @@
 {
   "name": "mycel-docs-checks",
   "private": true,
+  "engines": {
+    "node": "^22.22.0 || >=24.8.0"
+  },
   "scripts": {
     "handoffs:create": "python3 scripts/mailbox_handoff.py create",
     "handoffs:close": "python3 scripts/mailbox_handoff.py close",

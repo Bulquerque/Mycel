@@ -16,7 +16,7 @@ For [solo agent startup](AGENT-ENVIRONMENT.md) use Git and Python 3.10+ in a fre
 Full development checks require the following tools.
 
 - Rust toolchain manager: `rustup`
-- Rust `stable` toolchain
+- Rust `1.94.0`
 - Rust components: `rustfmt`, `clippy`
 - GitHub CLI: `gh`
 - ripgrep: `rg`
@@ -26,10 +26,7 @@ Additional tools required for `Status: ready` and the `--full` CI-parity pass:
 - `cargo-nextest`
 - `ast-grep`
 
-The current workspace metadata declares:
-
-- minimum Rust version: `1.79`
-- current checked-in toolchain channel: `stable`
+The workspace requires Rust `1.85` or later. [rust-toolchain.toml](../rust-toolchain.toml) selects `1.94.0` for local development.
 
 The current repository environment used by maintainers is compatible with:
 
@@ -50,12 +47,10 @@ gh --version
 rg --version
 ```
 
-Install required Rust components if needed:
+Install the Rust toolchain and components for this checkout.
 
 ```bash
-rustup toolchain install stable
-rustup component add rustfmt --toolchain stable
-rustup component add clippy --toolchain stable
+rustup toolchain install 1.94.0 --profile minimal --component rustfmt,clippy,rust-analyzer
 ```
 
 Install the CI-parity tools:
@@ -114,7 +109,14 @@ git clone https://github.com/MycelLayer/Mycel.git
 cd Mycel
 ```
 
-## 2.1 Enable Repo-local Hooks
+## 2.1 Set up Pages checks and Git hooks
+
+For HTML and CSS checks, use Node.js 24 with npm. With nvm, run `nvm install` in the repository root to select [the project version](../.nvmrc). The supported range is `^22.22.0 || >=24.8.0`. You can skip this step for Rust-only work.
+
+```bash
+npm ci --engine-strict --ignore-scripts
+npm run lint:docs
+```
 
 Enable the checked-in git hooks for this clone:
 

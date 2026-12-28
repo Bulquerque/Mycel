@@ -471,17 +471,17 @@ fn filtered_view_governance(
         .filter(|record| {
             maintainer
                 .as_ref()
-                .map_or(true, |requested| requested == &record.maintainer)
+                .is_none_or(|requested| requested == &record.maintainer)
         })
         .filter(|record| {
             view_id
                 .as_ref()
-                .map_or(true, |requested| requested == &record.view_id)
+                .is_none_or(|requested| requested == &record.view_id)
         })
         .filter(|record| {
             profile_id
                 .as_ref()
-                .map_or(true, |requested| requested == &record.profile_id)
+                .is_none_or(|requested| requested == &record.profile_id)
         })
         .filter_map(|record| {
             let mut filtered = record.clone();

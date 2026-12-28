@@ -442,7 +442,7 @@ pub(super) fn filter_events(
             None => true,
         })
         .filter(|event| {
-            filters.node.as_deref().map_or(true, |node| {
+            filters.node.as_deref().is_none_or(|node| {
                 event
                     .node_id
                     .as_deref()
@@ -473,7 +473,7 @@ pub(super) fn filter_failures(
     failures
         .iter()
         .filter(|failure| {
-            filters.node.as_deref().map_or(true, |node| {
+            filters.node.as_deref().is_none_or(|node| {
                 failure
                     .node_id
                     .as_deref()

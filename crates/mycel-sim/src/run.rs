@@ -8,8 +8,8 @@ use std::process;
 use std::time::Instant;
 
 use base64::Engine;
-use chrono::{FixedOffset, Utc};
 use ed25519_dalek::Signer;
+use jiff::{tz, Timestamp};
 use mycel_core::author::{
     commit_revision_to_store, create_document_in_store, create_patch_in_store,
     parse_signing_key_seed, signer_id, DocumentCreateParams, PatchCreateParams,
@@ -121,7 +121,7 @@ pub fn run_test_case_with_options(
         return Err("schema files are not simulator run targets".to_owned());
     }
 
-    let started_at = now_taipei_timestamp()?;
+    let started_at = taipei_timestamp(Timestamp::now());
     let started_clock = Instant::now();
     let test_case = load_json::<TestCase>(&target)?;
     let report_path = root
@@ -183,7 +183,7 @@ pub fn run_test_case_with_options(
         "deterministic-placeholder"
     };
     let scheduled_peer_order = scheduled_peer_order(&topology, &deterministic_seed);
-    let finished_at = now_taipei_timestamp()?;
+    let finished_at = taipei_timestamp(Timestamp::now());
     let elapsed = started_clock.elapsed();
     let run_duration_ms = elapsed.as_millis();
     let event_count = report.events.len();
@@ -1602,7 +1602,7 @@ struct SimulationStores {
 
 impl SimulationStores {
     fn new(label: &str) -> Result<Self, String> {
-        let unique = Utc::now().timestamp_nanos_opt().unwrap_or_default();
+        let unique = Timestamp::now().as_nanosecond();
         let root = std::env::temp_dir().join(format!(
             "mycel-sim-{}-{}-{}",
             sanitize_path_component(label),
@@ -3414,10 +3414,15 @@ fn derive_validation_status(has_errors: bool, has_warnings: bool) -> ValidationS
     }
 }
 
-fn now_taipei_timestamp() -> Result<String, String> {
-    let offset = FixedOffset::east_opt(8 * 60 * 60)
-        .ok_or_else(|| "failed to construct Asia/Taipei fixed offset".to_owned())?;
-    Ok(Utc::now().with_timezone(&offset).to_rfc3339())
+fn taipei_timestamp(instant: Timestamp) -> String {
+    // Keep the 0/3/6/9 fractional digits used in existing simulator reports.
+    let precision = match instant.subsec_nanosecond() {
+        0 => 0,
+        ns if ns % 1_000_000 == 0 => 3,
+        ns if ns % 1_000 == 0 => 6,
+        _ => 9,
+    };
+    format!("{:.precision$}", instant.display_with_offset(tz::offset(8)))
 }
 
 fn relative_path_string(root: &Path, path: &Path) -> String {
@@ -3440,7 +3445,7 @@ fn derive_deterministic_seed(
 }
 
 fn generate_runtime_seed(mode: &str) -> String {
-    let timestamp_ns = Utc::now().timestamp_nanos_opt().unwrap_or_default();
+    let timestamp_ns = Timestamp::now().as_nanosecond();
     let pid = process::id();
     let entropy = stable_hash64([
         mode.as_bytes(),
@@ -3625,9 +3630,21 @@ fn push_event(
 #[cfg(test)]
 mod tests {
     use super::{
-        build_fault_plan, derive_report_result, scheduled_peer_order, scheduler_rank, stable_hash64,
+        build_fault_plan, derive_report_result, scheduled_peer_order, scheduler_rank,
+        stable_hash64, taipei_timestamp,
     };
     use crate::model::{Fixture, Peer, ReportFailure, Topology};
+
+    #[test]
+    fn taipei_report_time_preserves_rollover_and_fractional_precision() {
+        for fraction in ["", ".120", ".123400", ".123456780"] {
+            let instant = format!("2026-12-31T16:00:00{fraction}Z").parse().unwrap();
+            assert_eq!(
+                taipei_timestamp(instant),
+                format!("2027-01-01T00:00:00{fraction}+08:00")
+            );
+        }
+    }
 
     fn sample_topology() -> Topology {
         Topology {

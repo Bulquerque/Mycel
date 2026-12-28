@@ -11,7 +11,11 @@ edition = "2021"
 license = "MIT"
 version = "0.1.0"
 authors = ["gpt-5:codex <codex@local>"]
-rust-version = "1.79"
+rust-version = "1.85"
+
+[workspace.dependencies]
+ed25519-dalek = "3.0"
+serde_json = "1.0.157"
 
 [workspace.metadata.mycel]
 app = "mycel"

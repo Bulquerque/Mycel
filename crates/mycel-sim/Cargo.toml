@@ -11,9 +11,9 @@ path = "src/lib.rs"
 
 [dependencies]
 base64 = "0.22"
-chrono = { version = "0.4", default-features = true, features = ["clock"] }
-ed25519-dalek = "2.1"
+ed25519-dalek.workspace = true
+jiff = { version = "1.1", default-features = false, features = ["std"] }
 mycel-core = { path = "../mycel-core" }
 serde = { version = "1.0", features = ["derive"] }
-serde_json = "1.0"
+serde_json.workspace = true
 tempfile = { version = "3.27", default-features = false }
