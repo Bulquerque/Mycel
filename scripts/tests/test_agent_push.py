@@ -61,6 +61,8 @@ class AgentPushCliTest(unittest.TestCase):
         gh_cli_env_target = self.root / "scripts" / "gh_cli_env.py"
         gh_cli_env_target.write_text(SOURCE_GH_CLI_ENV.read_text(encoding="utf-8"), encoding="utf-8")
         gh_cli_env_target.chmod(0o755)
+        tasks = self.root / "scripts" / "agent_tasks.py"
+        tasks.write_bytes((REPO_ROOT / "scripts" / tasks.name).read_bytes())
         registry_target = self.root / "scripts" / "agent_registry.py"
         registry_target.write_text(SOURCE_REGISTRY.read_text(encoding="utf-8"), encoding="utf-8")
         registry_target.chmod(0o755)

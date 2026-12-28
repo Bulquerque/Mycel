@@ -12,6 +12,7 @@ from pathlib import Path
 from time import perf_counter
 from typing import Any
 
+from agent_tasks import AGENT_ROLE, READABLE_ROLES, TASKS, accepts_continuation
 from agent_bootstrap_ci import (
     lookup_latest_completed_ci as probe_latest_completed_ci,
     next_ci_action,
@@ -28,14 +29,14 @@ FAST_PATH_STEPS = [
     "scan the repo root with ls",
     "read AGENTS-LOCAL.md if it exists, then read .agent-local/dev-setup-status.md",
     "read docs/ROLE-CHECKLISTS/README.md, docs/AGENT-REGISTRY.md, and .agent-local/agents.json",
-    "run scripts/agent_bootstrap.py <role> --model-id <model_id> or scripts/agent_bootstrap.py auto --model-id <model_id>",
+    "run scripts/agent_bootstrap.py --model-id <model_id> [--task coding|doc|delivery]",
 ]
 DEFERRED_READS_COMMON = [
     "ROADMAP.md and other broad planning docs",
     "full registry dumps beyond confirming active peers and the claimed agent state",
     "broad markdown sweeps outside the task area",
 ]
-DEFERRED_READS_BY_ROLE = {
+DEFERRED_READS_BY_TASK = {
     "coding": [
         "full mailbox scans unless the chat is resuming, taking over, or working an overlapping coding scope",
     ],
@@ -45,11 +46,6 @@ DEFERRED_READS_BY_ROLE = {
     "doc": [
         "planning-sync mailbox scans and scripts/check-plan-refresh.py until the doc work item actually starts",
     ],
-}
-ROLE_HANDOFF_HEADINGS = {
-    "coding": "Work Continuation Handoff",
-    "delivery": "Delivery Continuation Note",
-    "doc": "Doc Continuation Note",
 }
 BOOTSTRAP_PREFLIGHT_REQUIREMENTS = ["python3", "git", "rg", "sed"]
 TAIPEI_TIMEZONE = timezone(timedelta(hours=8))
@@ -114,9 +110,10 @@ def parse_args() -> argparse.Namespace:
         "role",
         nargs="?",
         default="auto",
-        choices=["auto", "coding", "delivery", "doc"],
-        help="agent role to claim; defaults to auto",
+        choices=["auto", AGENT_ROLE, *TASKS],
+        help="optional agent or auto, also accepts legacy task names",
     )
+    parser.add_argument("--task", choices=TASKS, help="checks to run (default: coding)")
     parser.add_argument("--scope", default="pending scope", help="scope label for the new agent")
     parser.add_argument("--assigned-by", default="user", help="registry assigned_by value")
     parser.add_argument("--json", action="store_true", help="emit a combined JSON payload")
@@ -446,13 +443,12 @@ def persist_bootstrap_reviewed_handoff(agent_uid: str, same_role_handoff: dict[s
 
 
 def extract_latest_open_handoff(mailbox_path: Path, *, role: str) -> dict[str, Any] | None:
-    heading = ROLE_HANDOFF_HEADINGS.get(role)
-    if heading is None or not mailbox_path.exists():
+    if not mailbox_path.exists():
         return None
     text = mailbox_path.read_text(encoding="utf-8")
     candidates: list[tuple[tuple[int, int], dict[str, Any]]] = []
     for section in section_chunks(text):
-        if section.heading != heading:
+        if not accepts_continuation(role, section.heading):
             continue
         status = match_group(STATUS_PATTERN, section.body)
         if status is None or status.lower() != "open":
@@ -499,7 +495,7 @@ def latest_same_role_handoff(registry: dict[str, Any], *, role: str, current_age
     for entry in agents:
         if not isinstance(entry, dict):
             continue
-        if entry.get("role") != role:
+        if entry.get("role") not in READABLE_ROLES:
             continue
         if entry.get("status") == "active":
             continue
@@ -553,7 +549,7 @@ def skipped_active_same_role_handoffs(
     for entry in agents:
         if not isinstance(entry, dict):
             continue
-        if entry.get("role") != role or entry.get("status") != "active":
+        if entry.get("role") not in READABLE_ROLES or entry.get("status") != "active":
             continue
         agent_uid = entry.get("agent_uid")
         if not isinstance(agent_uid, str) or not agent_uid.strip() or agent_uid == current_agent_uid:
@@ -600,31 +596,31 @@ def should_surface_bootstrap_same_role_handoff(
     return same_role_handoff is not None
 
 
-def fast_path_steps_for_role(role: str) -> list[str]:
+def fast_path_steps_for_task(task: str) -> list[str]:
     steps = list(FAST_PATH_STEPS)
-    if role in {"coding", "delivery"}:
+    if task in {"coding", "delivery"}:
         steps.append(
             "check the latest completed CI result for the previous push before implementation or delivery work"
         )
     return steps
 
 
-def deferred_reads_for_role(role: str) -> list[str]:
-    return DEFERRED_READS_COMMON + DEFERRED_READS_BY_ROLE.get(role, [])
+def deferred_reads_for_task(task: str) -> list[str]:
+    return DEFERRED_READS_COMMON + DEFERRED_READS_BY_TASK.get(task, [])
 
 
-def lookup_latest_completed_ci(role: str) -> dict[str, Any] | None:
-    return probe_latest_completed_ci(ROOT_DIR, role)
+def lookup_latest_completed_ci(task: str) -> dict[str, Any] | None:
+    return probe_latest_completed_ci(ROOT_DIR, task)
 
 
-def next_actions_for_role(
-    role: str,
+def next_actions_for_task(
+    task: str,
     latest_ci: dict[str, Any] | None,
     *,
     locale: str | None = None,
 ) -> list[str]:
-    if role == "coding":
-        ci_action = next_ci_action(role, latest_ci, locale=locale)
+    if task == "coding":
+        ci_action = next_ci_action(task, latest_ci, locale=locale)
         if ci_action is None:
             return []
         if locale == "zh-TW":
@@ -636,8 +632,8 @@ def next_actions_for_role(
             ci_action,
             "defer broader mailbox scans beyond the latest same-role handoff until the first concrete work item is chosen",
         ]
-    if role == "delivery":
-        ci_action = next_ci_action(role, latest_ci, locale=locale)
+    if task == "delivery":
+        ci_action = next_ci_action(task, latest_ci, locale=locale)
         if ci_action is None:
             return []
         if locale == "zh-TW":
@@ -649,17 +645,13 @@ def next_actions_for_role(
             ci_action,
             "defer broad roadmap/checklist reading unless the active delivery scope needs doc follow-up",
         ]
-    if role == "doc":
+    if task == "doc":
         if locale == "zh-TW":
             return [
                 "等到具體的 doc 任務出現，再執行 planning-sync mailbox 掃描或 scripts/check-plan-refresh.py",
-                "先檢查開啟中的 Dependabot pull requests，評估 dependency update 對文件或 checklist 的影響",
-                "在選第一個 doc 後續項目前，先檢查開啟中的人工撰寫 product pull requests",
             ]
         return [
             "wait for the concrete doc task before running planning-sync mailbox scans or scripts/check-plan-refresh.py",
-            "review open Dependabot pull requests first to assess dependency-update doc or checklist impact",
-            "review open human-authored product pull requests before choosing the first doc follow-up item",
         ]
     return []
 
@@ -903,21 +895,23 @@ def record_role_bootstrap_checklist_progress(
 ) -> None:
     updates: list[tuple[str, str]] = []
     problem_overrides: dict[str, str] = {}
-    if role == "coding":
-        updates.append(("coding.startup.registry-state", "checked"))
-        if isinstance(latest_completed_ci, dict):
+    if role == AGENT_ROLE:
+        updates.append(("agent.startup.registry-state", "checked"))
+        if latest_completed_ci is None:
+            updates.append(("agent.startup.check-latest-ci", "not-needed"))
+        elif isinstance(latest_completed_ci, dict):
             if latest_completed_ci.get("checked") is True:
-                updates.append(("coding.startup.check-latest-ci", "checked"))
+                updates.append(("agent.startup.check-latest-ci", "checked"))
             elif latest_completed_ci.get("status") == "unavailable":
-                updates.append(("coding.startup.check-latest-ci", "problem"))
+                updates.append(("agent.startup.check-latest-ci", "problem"))
                 message = latest_completed_ci.get("message")
                 problem = "latest completed CI lookup was unavailable"
                 if isinstance(message, str) and message.strip():
                     problem = f"{problem}: {message.strip()}"
-                problem_overrides["coding.startup.check-latest-ci"] = problem
+                problem_overrides["agent.startup.check-latest-ci"] = problem
         updates.append(
             (
-                "coding.startup.review-same-role-handoff",
+                "agent.startup.review-same-role-handoff",
                 "checked" if same_role_handoff is not None else "not-needed",
             )
         )
@@ -937,7 +931,6 @@ def record_role_bootstrap_checklist_progress(
 def record_bootstrap_workcycle_defaults(
     workcycle_checklist_path: Path,
     *,
-    role: str,
     batch_num: str | None,
 ) -> None:
     if batch_num != "1":
@@ -945,24 +938,9 @@ def record_bootstrap_workcycle_defaults(
 
     updates: list[tuple[str, str]] = [
         ("bootstrap.git-status", "checked"),
-        ("workflow.timestamped-commentary", "checked"),
-        ("workflow.no-double-touch-finish", "checked"),
         ("workflow.github-issue-update-after-cycle", "not-needed"),
         ("workflow.files-changed-summary", "not-needed"),
-        ("workflow.final-after-work-line-before-next-items", "checked"),
-        ("workflow.next-stage-options", "checked"),
-        ("workflow.next-stage-highest-value-first", "checked"),
-        ("workflow.next-stage-numbered-options", "checked"),
-        ("workflow.next-stage-roadmap-location", "not-needed"),
-        ("workflow.next-stage-clarifying-questions", "not-needed"),
     ]
-    if role == "coding":
-        updates.extend(
-            [
-                ("workflow.next-stage-roadmap-review-default", "checked"),
-                ("workflow.next-stage-cqh-review-default", "checked"),
-            ]
-        )
     set_checklist_item_states(
         workcycle_checklist_path,
         filter_existing_checklist_updates(workcycle_checklist_path, updates),
@@ -979,15 +957,11 @@ def record_role_workcycle_defaults(
         return
 
     updates: list[tuple[str, str]] = []
-    if role == "coding":
-        updates.extend(
-            [
-                ("coding.cycle.git-status", "checked"),
-                ("coding.cycle.consult-hotspot-scan", "not-needed"),
-                ("coding.cycle.handoff-planning-state", "not-needed"),
-                ("coding.cycle.follow-shared-next-item-guidance", "checked"),
-            ]
-        )
+    if role == AGENT_ROLE:
+        updates.extend([
+            ("agent.cycle.consult-hotspot-scan", "not-needed"),
+            ("agent.cycle.documentation", "not-needed"),
+        ])
     set_checklist_item_states(
         role_workcycle_checklist_path,
         filter_existing_checklist_updates(role_workcycle_checklist_path, updates),
@@ -1018,7 +992,8 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
         phase_timings,
         "registry_claim",
         run_registry_json,
-        "claim", args.role, "--scope", args.scope, "--assigned-by", args.assigned_by, "--model-id", args.model_id
+        "claim", args.role, "--scope", args.scope, "--assigned-by", args.assigned_by, "--model-id", args.model_id,
+        *(["--task", args.task] if args.task else []),
     )
     agent_uid = claim_payload.get("agent_uid")
     if not isinstance(agent_uid, str) or not agent_uid.strip():
@@ -1035,6 +1010,7 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
         begin_fields = parse_key_value_lines(begin_output)
         before_work_line = find_timestamp_line(begin_output)
         registry = timed_call(phase_timings, "load_registry", load_registry)
+        task = claim_payload["task"]
         role = claim_payload.get("role")
         if not isinstance(role, str) or not role.strip():
             raise BootstrapError("claim did not return role")
@@ -1044,7 +1020,7 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
         claimed_model = current_model or args.model_id
 
         latest_completed_ci = timed_call(
-            phase_timings, "latest_completed_ci", lookup_latest_completed_ci, role
+            phase_timings, "latest_completed_ci", lookup_latest_completed_ci, task
         )
         repo_status = timed_call(
             phase_timings, "git_status", run_command, ["git", "status", "-sb"]
@@ -1073,7 +1049,7 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
             same_role_handoff=same_role_handoff,
         ):
             surfaced_same_role_handoff = None
-        next_actions = next_actions_for_role(role, latest_completed_ci, locale=preferred_locale)
+        next_actions = next_actions_for_task(task, latest_completed_ci, locale=preferred_locale)
         handoff_action = handoff_review_action(
             role,
             surfaced_same_role_handoff,
@@ -1127,7 +1103,6 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
                 "record_bootstrap_workcycle_defaults",
                 record_bootstrap_workcycle_defaults,
                 resolve_repo_path(workcycle_output),
-                role=role,
                 batch_num=begin_fields.get("batch_num"),
             )
         if isinstance(role_workcycle_output, str) and role_workcycle_output.strip():
@@ -1153,6 +1128,7 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
         "agent_uid": agent_uid,
         "display_id": claim_payload.get("display_id"),
         "role": role,
+        "task": task,
         "scope": claim_payload.get("scope"),
         "assigned_by": claim_payload.get("assigned_by"),
         "assigned_at": claim_payload.get("assigned_at"),
@@ -1178,8 +1154,8 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
         "repo_status": repo_status,
         "begin_output": begin_output.strip().splitlines(),
         "startup_mode": "fresh-chat-fast-path",
-        "fast_path_steps": fast_path_steps_for_role(role),
-        "deferred_reads": deferred_reads_for_role(role),
+        "fast_path_steps": fast_path_steps_for_task(task),
+        "deferred_reads": deferred_reads_for_task(task),
         "latest_completed_ci": latest_completed_ci,
         "next_actions": next_actions,
         "latest_same_role_handoff": surfaced_same_role_handoff,
@@ -1225,7 +1201,7 @@ def print_concise_text_result(result: dict[str, Any]) -> None:
     claimed_agent_label = result.get("claimed_agent_label")
     if claimed_agent_label:
         print(f"claimed_agent: {claimed_agent_label}")
-    for key in ["role", "scope", "startup_mode"]:
+    for key in ["role", "task", "scope", "startup_mode"]:
         value = result.get(key)
         if value is None:
             continue
@@ -1279,6 +1255,7 @@ def print_text_result(result: dict[str, Any], *, concise: bool = False) -> None:
         "agent_uid",
         "display_id",
         "role",
+        "task",
         "scope",
         "assigned_by",
         "assigned_at",

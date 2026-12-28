@@ -28,9 +28,11 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         self.write("docs/DEV-SETUP.md", "# Dev Setup\n")
         self.write("docs/AGENT-REGISTRY.md", "# Agent Registry\n")
         self.write("docs/ROLE-CHECKLISTS/README.md", "# Role Checklists\n")
-        self.write("docs/ROLE-CHECKLISTS/coding.md", "# Coding\n")
-        self.write("docs/ROLE-CHECKLISTS/delivery.md", "# Delivery\n")
-        self.write("docs/ROLE-CHECKLISTS/doc.md", "# Doc\n")
+        self.write("docs/ROLE-CHECKLISTS/agent.md", "# Agent\n")
+        self.write("scripts/gh_cli_env.py", "# GitHub CLI environment\n")
+        self.write("scripts/agent_checklist_gc.py", "# Checklist cleanup\n")
+        self.write("scripts/agent_tasks.py", "# Shared task selection\n")
+        self.write("scripts/agent_bootstrap_ci.py", "# CI lookup\n")
         self.write(".agent-local/DEV-SETUP-STATUS.example.md", "# Dev Setup Status Example\n")
         self.write(".agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md", "# Work Handoff\n")
         self.write(".agent-local/mailboxes/EXAMPLE-delivery-continuation-note.md", "# Delivery Note\n")
@@ -104,11 +106,37 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         self.assertIn("scripts", manifest["categories"])
         paths = {entry["path"] for entry in manifest["files"]}
         self.assertIn("AGENTS.md", paths)
+        self.assertIn("docs/ROLE-CHECKLISTS/agent.md", paths)
+        self.assertNotIn("docs/ROLE-CHECKLISTS/coding.md", paths)
+        self.assertIn("scripts/agent_tasks.py", paths)
         self.assertIn("scripts/agent_workflow_bundle.py", paths)
         self.assertIn("scripts/check-plan-refresh.py", paths)
         self.assertNotIn(".agent-local/agents.json", paths)
         self.assertTrue((output_dir / "files" / "AGENTS.md").is_file())
         self.assertTrue((output_dir / "files" / "scripts" / "agent_workflow_bundle.py").is_file())
+
+    def test_exported_workflow_runs_in_an_empty_repository(self) -> None:
+        # Use the actual scripts here. Stub files cannot reveal missing dependencies.
+        bundle = self.root / "workflow"
+        dest = self.root / "clean"
+        dest.mkdir()
+
+        def run(*command: str) -> str:
+            proc = subprocess.run(command, cwd=dest, text=True, capture_output=True)
+            self.assertEqual(0, proc.returncode, proc.stderr or proc.stdout)
+            return proc.stdout
+
+        run("git", "init", "-b", "main")
+        run("python3", str(SOURCE_SCRIPT), "export", str(bundle))
+        run("python3", str(SOURCE_SCRIPT), "import", str(bundle), "--dest", str(dest))
+        (dest / ".agent-local/dev-setup-status.md").write_text("- Status: ready\n", encoding="utf-8")
+        payload = json.loads(run(
+            "python3", "scripts/agent_bootstrap.py", "--task", "doc", "--model-id", "test", "--json",
+        ))
+        self.assertEqual(("agent", "doc"), (payload["role"], payload["task"]))
+        end = run("python3", "scripts/agent_work_cycle.py", "end", payload["agent_uid"])
+        self.assertIn("unchecked_items: 0", end)
+        self.assertIn("current_status: inactive", end)
 
     def test_export_can_include_optional_local_state_in_tar_bundle(self) -> None:
         output_path = self.root / "bundle.tar.gz"

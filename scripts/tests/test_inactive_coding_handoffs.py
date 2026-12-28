@@ -16,6 +16,7 @@ class InactiveCodingHandoffsCliTest(unittest.TestCase):
         self.root = Path(self.temp_dir.name)
         (self.root / "scripts").mkdir(parents=True, exist_ok=True)
         (self.root / ".agent-local" / "mailboxes").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / "scripts" / "agent_tasks.py", self.root / "scripts")
         shutil.copy2(SOURCE_SCRIPT, self.root / "scripts" / "inactive_coding_handoffs.py")
         (self.root / "scripts" / "inactive_coding_handoffs.py").chmod(0o755)
 
@@ -79,7 +80,7 @@ class InactiveCodingHandoffsCliTest(unittest.TestCase):
             "superseded_by": None,
         }
 
-    def test_json_scan_reports_latest_open_handoff_for_each_inactive_coding_agent(self) -> None:
+    def test_json_scan_reports_each_inactive_agent_including_legacy_roles(self) -> None:
         self.write_registry(
             {
                 "version": 2,
@@ -87,7 +88,7 @@ class InactiveCodingHandoffsCliTest(unittest.TestCase):
                 "agent_count": 3,
                 "agents": [
                     self.registry_entry("agt_one", display_id="coding-1"),
-                    self.registry_entry("agt_two", display_id="coding-2"),
+                    self.registry_entry("agt_two", display_id="agent-2", role="agent"),
                     self.registry_entry("agt_doc", display_id="doc-1", role="doc"),
                 ],
             }
@@ -137,10 +138,18 @@ class InactiveCodingHandoffsCliTest(unittest.TestCase):
 """,
         )
 
+        self.write_mailbox(
+            ".agent-local/mailboxes/agt_doc.md",
+            "## Doc Continuation Note\n\n- Status: open\n- Scope: docs check\n",
+        )
         payload = json.loads(self.run_cli("--json").stdout)
 
+        self.assertEqual(3, payload["inactive_agent_count"])
         self.assertEqual(2, payload["inactive_coding_count"])
-        self.assertEqual(2, payload["with_open_handoff_count"])
+        self.assertEqual(3, payload["with_open_handoff_count"])
+        doc = next(entry for entry in payload["handoffs"] if entry["agent_uid"] == "agt_doc")
+        self.assertEqual("doc", doc["task"])
+        self.assertIn("--scope 'docs check'", doc["suggested_takeover"]["command"])
         self.assertEqual(0, payload["missing_mailbox_count"])
         self.assertEqual(0, payload["without_open_handoff_count"])
         first = next(entry for entry in payload["handoffs"] if entry["agent_uid"] == "agt_one")

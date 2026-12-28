@@ -19,6 +19,7 @@ class AgentGuardCliTest(unittest.TestCase):
         self.root = Path(self.temp_dir.name)
         scripts_dir = self.root / "scripts"
         scripts_dir.mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / "scripts" / "agent_tasks.py", self.root / "scripts")
         shutil.copy2(SOURCE_GUARD, scripts_dir / "agent_guard.py")
         shutil.copy2(SOURCE_REGISTRY, scripts_dir / "agent_registry.py")
         shutil.copy2(SOURCE_CHECKLIST, scripts_dir / "item_id_checklist.py")

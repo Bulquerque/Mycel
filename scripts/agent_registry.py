@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from agent_tasks import AGENT_ROLE, READABLE_ROLES, TASKS, task_for
 from item_id_checklist import (
     agents_bootstrap_checklist_path,
     materialize_checklist,
@@ -35,7 +36,6 @@ DEV_SETUP_STATUS_PATH = AGENT_LOCAL_DIR / "dev-setup-status.md"
 AGENTS_PATH = ROOT_DIR / "AGENTS.md"
 AGENTS_LOCAL_PATH = ROOT_DIR / "AGENTS-LOCAL.md"
 PLANNING_SYNC_PLAN_PATH = ROOT_DIR / "docs" / "PLANNING-SYNC-PLAN.md"
-ALLOWED_ROLES = {"coding", "delivery", "doc"}
 ALLOWED_STATUSES = {"active", "inactive", "paused", "blocked", "done"}
 REGISTRY_VERSION = 2
 STALE_INACTIVE_SECONDS = 3600
@@ -47,6 +47,12 @@ TAIPEI_TIMEZONE = timezone(timedelta(hours=8))
 
 class RegistryError(Exception):
     pass
+
+
+def requested_task(alias: str, task: str | None) -> str:
+    if alias in TASKS and task and alias != task:
+        raise RegistryError(f"conflicting tasks: {alias} and {task}")
+    return task or (alias if alias in TASKS else "coding")
 
 
 def format_timestamp(dt: datetime) -> str:
@@ -350,6 +356,7 @@ def render_work_checklist(entry: dict[str, Any], *, generated_at: str) -> str:
         f"- Agent UID: `{agent_uid}`",
         f"- Display ID: `{display_id or 'none'}`",
         f"- Role: `{role}`",
+        f"- Task: `{task_for(entry)}`",
         f"- Scope: `{scope}`",
         f"- Status: `{status}`",
         f"- Mailbox: `{relative_to_root(mailbox_path)}`",
@@ -386,87 +393,27 @@ def render_work_checklist(entry: dict[str, Any], *, generated_at: str) -> str:
             f"End this command with `scripts/agent_work_cycle.py end {agent_uid} --scope {scope}`.",
         ),
         checklist_item_line("workflow.share-plan", False, "Share a short plan and the current repo status before making changes."),
-        checklist_item_line("workflow.mailbox-handoffs", False, "Use mailbox handoffs when work changes planning-relevant state."),
+        checklist_item_line("workflow.mailbox-handoffs", False, "Leave a handoff if another agent needs to continue the work."),
         checklist_item_line("workflow.commit-push", False, "Commit and push serially to `origin/main` if tracked changes land."),
         "",
-        "## Role-Specific Responsibilities",
+        "## Task checks",
     ]
-
-    if role == "doc":
-        lines.extend(
-            [
-                checklist_item_line(
-                    "role.doc.check-plan-refresh",
-                    False,
-                    "Run `scripts/check-plan-refresh.py` after each completed doc work item while preparing next items.",
-                ),
-                checklist_item_line(
-                    "role.doc.use-planning-sync-plan",
-                    False,
-                    f"If cadence is due, use `{relative_to_root(PLANNING_SYNC_PLAN_PATH)}` as the planning-sync entry point.",
-                ),
-                checklist_item_line(
-                    "role.doc.scan-mailboxes",
-                    False,
-                    "Scan active, paused, and recently inactive mailboxes before `sync doc`, `sync web`, or `sync plan`.",
-                ),
-                checklist_item_line(
-                    "role.doc.limit-to-evidence",
-                    False,
-                    "Keep roadmap/checklist/progress updates limited to landed evidence or mailbox handoffs.",
-                ),
-            ]
-        )
-    elif role == "delivery":
-        lines.extend(
-            [
-                checklist_item_line(
-                    "role.delivery.check-latest-ci",
-                    False,
-                    "Check the latest completed CI result for the previous push before new delivery work.",
-                ),
-                checklist_item_line(
-                    "role.delivery.leave-continuation-handoff",
-                    False,
-                    "Leave one open `Delivery Continuation Note` in the delivery mailbox at the end of the work item.",
-                ),
-                checklist_item_line(
-                    "role.delivery.route-cross-role-follow-up",
-                    False,
-                    "Route product-code fixes to `coding` and planning-surface wording to `doc` through mailbox handoffs.",
-                ),
-                checklist_item_line(
-                    "role.delivery.keep-scope",
-                    False,
-                    "Keep the delivery scope focused on CI health, workflow/process tooling, release readiness, or blocker triage.",
-                ),
-            ]
-        )
-    else:
-        lines.extend(
-            [
-                checklist_item_line(
-                    "role.coding.check-latest-ci",
-                    False,
-                    "Check the latest completed CI result for the previous push before new coding work.",
-                ),
-                checklist_item_line(
-                    "role.coding.leave-continuation-handoff",
-                    False,
-                    "Leave one open `Work Continuation Handoff` in the coding mailbox at the end of the work item.",
-                ),
-                checklist_item_line(
-                    "role.coding.leave-planning-handoff",
-                    False,
-                    "Leave a `Planning Sync Handoff` when coding changes affect roadmap/checklist/progress or issue-triage inputs.",
-                ),
-                checklist_item_line(
-                    "role.coding.skip-plan-refresh",
-                    False,
-                    "Do not run `scripts/check-plan-refresh.py` from a coding task.",
-                ),
-            ]
-        )
+    task = task_for(entry)
+    if task in {"coding", "delivery"}:
+        lines.append(checklist_item_line(
+            "task.check-ci", False, "Check completed CI before changing code or delivery tooling."
+        ))
+    if task == "delivery":
+        lines.append(checklist_item_line(
+            "task.delivery.triage", False, "Classify failures and reproduce the failing check."
+        ))
+    if task == "doc":
+        lines.append(checklist_item_line(
+            "task.doc.evidence", False, "Verify planning claims against landed changes and open handoffs."
+        ))
+    lines.append(checklist_item_line(
+        "task.sync", False, "Review documentation impact and any due planning surfaces at closeout."
+    ))
 
     lines.extend(
         [
@@ -489,6 +436,7 @@ def entry_summary(entry: dict[str, Any]) -> dict[str, Any]:
         "display_id": current_display_id(entry),
         "last_display_id": last_display_id(entry),
         "role": entry.get("role"),
+        "task": task_for(entry),
         "status": entry.get("status"),
     }
 
@@ -618,28 +566,9 @@ def resolve_agent_entry(registry: dict[str, Any], identifier: str) -> dict[str, 
     raise RegistryError(f"agent entry not found: {identifier}")
 
 
-def choose_auto_role(registry: dict[str, Any]) -> str:
-    active_counts = {role: 0 for role in ALLOWED_ROLES}
-    for entry in registry["agents"]:
-        entry_role = entry.get("role")
-        entry_status = entry.get("status")
-        if entry_role in ALLOWED_ROLES and entry_status == "active":
-            active_counts[entry_role] += 1
-
-    if active_counts["coding"] == 0:
-        return "coding"
-    if active_counts["doc"] == 0:
-        return "doc"
-    if active_counts["delivery"] == 0:
-        return "delivery"
-    return "coding"
-
-
 def next_display_id(registry: dict[str, Any], role: str) -> str:
     used_suffixes: set[int] = set()
     for entry in registry["agents"]:
-        if entry.get("role") != role:
-            continue
         display_id = current_display_id(entry)
         if not display_id or not display_id.startswith(f"{role}-"):
             continue
@@ -736,6 +665,7 @@ def normalized_entry(entry: dict[str, Any]) -> dict[str, Any]:
         "display_id": current_display_id(entry),
         "last_display_id": last_display_id(entry),
         "role": entry.get("role"),
+        "task": task_for(entry),
         "status": entry.get("status"),
         "scope": entry.get("scope"),
         "assigned_by": entry.get("assigned_by"),
@@ -762,6 +692,8 @@ def print_claim(data: dict[str, Any]) -> None:
     print(f"agent_uid: {data['agent_uid']}")
     print(f"display_id: {data['display_id']}")
     print(f"role: {data['role']}")
+    if "task" in data:
+        print(f"task: {data['task']}")
     print(f"scope: {data['scope']}")
     print(f"assigned_by: {data['assigned_by']}")
     print(f"assigned_at: {data['assigned_at']}")
@@ -775,6 +707,8 @@ def print_start(data: dict[str, Any]) -> None:
     print(f"agent_uid: {data['agent_uid']}")
     print(f"display_id: {data['display_id']}")
     print(f"role: {data['role']}")
+    if "task" in data:
+        print(f"task: {data['task']}")
     print(f"scope: {data['scope']}")
     print(f"mailbox: {data['mailbox']}")
     print(f"mailbox_link: {data['mailbox_link']}")
@@ -814,6 +748,7 @@ def print_status(data: dict[str, Any], *, verbose: bool = False) -> None:
             if entry.get("last_display_id") != entry.get("display_id"):
                 print(f"last_display_id: {entry['last_display_id']}")
             print(f"role: {entry['role']}")
+            print(f"task: {entry['task']}")
             print(f"status: {entry['status']}")
             print(f"scope: {entry['scope']}")
             print(f"mailbox: {entry['mailbox']}")
@@ -847,6 +782,7 @@ def print_status(data: dict[str, Any], *, verbose: bool = False) -> None:
         print(f"  display_id: {entry['display_id']}")
         print(f"  last_display_id: {entry['last_display_id']}")
         print(f"  role: {entry['role']}")
+        print(f"  task: {entry['task']}")
         print(f"  status: {entry['status']}")
         print(f"  scope: {entry['scope']}")
         print(f"  assigned_by: {entry['assigned_by']}")
@@ -902,6 +838,7 @@ def print_takeover(data: dict[str, Any]) -> None:
     print(f"replacement_agent_uid: {data['replacement_agent_uid']}")
     print(f"replacement_display_id: {data['replacement_display_id']}")
     print(f"role: {data['replacement_role']}")
+    print(f"task: {data['task']}")
     print(f"scope: {data['replacement_scope']}")
     print(f"replacement_mailbox: {data['replacement_mailbox']}")
     print(f"updated_at: {data['updated_at']}")
@@ -913,6 +850,7 @@ def print_touch(data: dict[str, Any]) -> None:
     print(f"agent_uid: {data['agent_uid']}")
     print(f"display_id: {data['display_id']}")
     print(f"role: {data['role']}")
+    print(f"task: {data['task']}")
     print(f"scope: {data['scope']}")
     print(f"previous_status: {data['previous_status']}")
     print(f"current_status: {data['current_status']}")
@@ -940,6 +878,7 @@ def print_work_checklist(data: dict[str, Any]) -> None:
     print(f"agent_uid: {data['agent_uid']}")
     print(f"display_id: {data['display_id']}")
     print(f"role: {data['role']}")
+    print(f"task: {data['task']}")
     print(f"scope: {data['scope']}")
     print(f"output: {data['output']}")
     print(f"updated_at: {data['updated_at']}")
@@ -954,7 +893,7 @@ def print_work_checklist_mark(data: dict[str, Any]) -> None:
 
 
 def cmd_claim(args: argparse.Namespace) -> int:
-    if args.role != "auto" and args.role not in ALLOWED_ROLES:
+    if args.role not in {"auto", *READABLE_ROLES}:
         raise RegistryError(f"unsupported role: {args.role}")
     if not args.assigned_by.strip():
         raise RegistryError("assigned_by must not be empty")
@@ -962,7 +901,8 @@ def cmd_claim(args: argparse.Namespace) -> int:
         raise RegistryError("scope must not be empty")
 
     registry, _, _ = load_registry_with_cleanup(allow_missing=True)
-    role = choose_auto_role(registry) if args.role == "auto" else args.role
+    role = AGENT_ROLE
+    task = requested_task(args.role, args.task)
     agent_uid = make_new_agent_uid(registry)
     display_id = next_display_id(registry, role)
     mailbox_rel = mailbox_rel_for_uid(agent_uid)
@@ -973,6 +913,7 @@ def cmd_claim(args: argparse.Namespace) -> int:
     entry = {
         "agent_uid": agent_uid,
         "role": role,
+        "task": task,
         "current_display_id": display_id,
         "display_history": [],
         "assigned_by": args.assigned_by,
@@ -1001,6 +942,7 @@ def cmd_claim(args: argparse.Namespace) -> int:
         "agent_uid": agent_uid,
         "display_id": display_id,
         "role": role,
+        "task": task,
         "scope": args.scope,
         "assigned_by": args.assigned_by,
         "assigned_at": now,
@@ -1037,6 +979,10 @@ def cmd_start(args: argparse.Namespace) -> int:
         raise RegistryError(f"agent {agent_uid} is missing required field: files")
 
     now = utc_now()
+    if entry["role"] not in READABLE_ROLES:
+        raise RegistryError(f"unsupported role in agent entry: {entry['role']}")
+    entry["task"] = task_for(entry)
+    entry["role"] = AGENT_ROLE
     entry["confirmed_by_agent"] = True
     entry["confirmed_at"] = now
     entry["status"] = "active"
@@ -1087,6 +1033,7 @@ def cmd_start(args: argparse.Namespace) -> int:
         "agent_uid": agent_uid,
         "display_id": display_id,
         "role": entry["role"],
+        "task": entry["task"],
         "scope": entry["scope"],
         "mailbox": relative_to_root(mailbox_path),
         "mailbox_link": relative_to_root(mailbox_link),
@@ -1233,7 +1180,7 @@ def cmd_recover(args: argparse.Namespace) -> int:
 
     agent_uid = require_non_empty_str(entry, "agent_uid", args.agent_ref)
     role = require_non_empty_str(entry, "role", agent_uid)
-    if role not in ALLOWED_ROLES:
+    if role not in READABLE_ROLES:
         raise RegistryError(f"unsupported role in agent entry: {role}")
     if require_status(entry, agent_uid) == "done":
         raise RegistryError(f"agent {agent_uid} cannot be recovered because status is done")
@@ -1285,7 +1232,7 @@ def cmd_takeover(args: argparse.Namespace) -> int:
     stale_entry = resolve_agent_entry(registry, args.stale_agent_ref)
 
     stale_agent_uid = require_non_empty_str(stale_entry, "agent_uid", args.stale_agent_ref)
-    stale_role = require_non_empty_str(stale_entry, "role", stale_agent_uid)
+    replacement_task = task_for(stale_entry)
     stale_status = require_status(stale_entry, stale_agent_uid)
     if stale_status == "done":
         raise RegistryError(f"agent {stale_agent_uid} cannot be taken over because status is done")
@@ -1294,14 +1241,15 @@ def cmd_takeover(args: argparse.Namespace) -> int:
     stale_mailbox_value = require_non_empty_str(stale_entry, "mailbox", stale_agent_uid)
     stale_mailbox_path = resolve_mailbox_path(stale_mailbox_value)
     replacement_agent_uid = make_new_agent_uid(registry)
-    replacement_display_id = next_display_id(registry, stale_role)
+    replacement_display_id = next_display_id(registry, AGENT_ROLE)
     replacement_mailbox_rel = mailbox_rel_for_uid(replacement_agent_uid)
     replacement_mailbox_path = resolve_mailbox_path(replacement_mailbox_rel)
     now = utc_now()
 
     replacement_entry = {
         "agent_uid": replacement_agent_uid,
-        "role": stale_role,
+        "role": AGENT_ROLE,
+        "task": replacement_task,
         "current_display_id": replacement_display_id,
         "display_history": [],
         "assigned_by": args.assigned_by,
@@ -1345,7 +1293,8 @@ def cmd_takeover(args: argparse.Namespace) -> int:
         "stale_mailbox": relative_to_root(stale_mailbox_path),
         "replacement_agent_uid": replacement_agent_uid,
         "replacement_display_id": replacement_display_id,
-        "replacement_role": stale_role,
+        "replacement_role": AGENT_ROLE,
+        "task": replacement_task,
         "replacement_scope": scope,
         "replacement_mailbox": replacement_mailbox_rel,
         "assigned_by": args.assigned_by,
@@ -1379,6 +1328,11 @@ def cmd_touch(args: argparse.Namespace) -> int:
 
     now = utc_now()
     scope = args.scope or require_non_empty_str(entry, "scope", agent_uid)
+    # Upgrade only at a new cycle boundary. Keep the UID, display history and mailbox.
+    if role not in READABLE_ROLES:
+        raise RegistryError(f"unsupported role in agent entry: {role}")
+    entry["task"] = args.task or task_for(entry)
+    entry["role"] = AGENT_ROLE
     entry["status"] = "active"
     entry["scope"] = scope
     entry["last_touched_at"] = now
@@ -1391,7 +1345,8 @@ def cmd_touch(args: argparse.Namespace) -> int:
         "status": "ok",
         "agent_uid": agent_uid,
         "display_id": display_id,
-        "role": role,
+        "role": AGENT_ROLE,
+        "task": entry["task"],
         "scope": scope,
         "previous_status": previous_status,
         "current_status": "active",
@@ -1467,6 +1422,7 @@ def cmd_work_checklist(args: argparse.Namespace) -> int:
         "agent_uid": agent_uid,
         "display_id": current_display_id(entry),
         "role": entry.get("role"),
+        "task": task_for(entry),
         "scope": entry.get("scope"),
         "output": relative_to_root(output_path),
         "updated_at": generated_at,
@@ -1523,7 +1479,8 @@ def build_parser() -> argparse.ArgumentParser:
     subparsers = parser.add_subparsers(dest="command", required=True)
 
     claim = subparsers.add_parser("claim", add_help=False)
-    claim.add_argument("role")
+    claim.add_argument("role", nargs="?", default=AGENT_ROLE, help="agent (legacy task names are accepted)")
+    claim.add_argument("--task", choices=TASKS)
     claim.add_argument("--scope", default="pending scope")
     claim.add_argument("--assigned-by", default="user")
     claim.add_argument("--model-id", default=None, dest="model_id")
@@ -1575,6 +1532,7 @@ def build_parser() -> argparse.ArgumentParser:
 
     touch = subparsers.add_parser("touch", add_help=False)
     touch.add_argument("agent_ref")
+    touch.add_argument("--task", choices=TASKS)
     touch.add_argument("--scope", default="")
     touch.add_argument("--json", action="store_true")
     touch.add_argument("-h", "--help", action="help")

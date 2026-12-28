@@ -5,16 +5,18 @@ from __future__ import annotations
 import argparse
 import json
 import re
+import shlex
 import sys
 from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from typing import Any
 
+from agent_tasks import AGENT_ROLE, READABLE_ROLES, accepts_continuation, task_for
+
 
 ROOT_DIR = Path(__file__).resolve().parent.parent
 REGISTRY_PATH = ROOT_DIR / ".agent-local" / "agents.json"
-HANDOFF_HEADING = "Work Continuation Handoff"
 DATE_PATTERN = "%Y-%m-%d %H:%M UTC+8"
 TAIPEI_TIMEZONE = timezone(timedelta(hours=8))
 STATUS_PATTERN = re.compile(r"^- Status:\s*(.+)$", re.MULTILINE | re.IGNORECASE)
@@ -145,7 +147,7 @@ def extract_open_handoff(path: Path) -> dict[str, Any] | None:
     candidates: list[tuple[tuple[int, int], dict[str, Any]]] = []
 
     for section in section_chunks(text):
-        if section.heading != HANDOFF_HEADING:
+        if not accepts_continuation(AGENT_ROLE, section.heading):
             continue
         status = match_group(STATUS_PATTERN, section.body)
         if status is None or status.lower() != "open":
@@ -187,7 +189,7 @@ def suggested_takeover(entry: dict[str, Any], handoff: dict[str, Any]) -> dict[s
     return {
         "stale_agent_ref": agent_uid,
         "scope": scope,
-        "command": f"python3 scripts/agent_registry.py takeover {agent_uid} --scope {scope}",
+        "command": f"python3 scripts/agent_registry.py takeover {shlex.quote(agent_uid)} --scope {shlex.quote(scope)}",
     }
 
 
@@ -197,7 +199,7 @@ def scan_inactive_coding_handoffs() -> dict[str, Any]:
         entry
         for entry in registry["agents"]
         if isinstance(entry, dict)
-        and entry.get("role") == "coding"
+        and entry.get("role") in READABLE_ROLES
         and entry.get("status") == "inactive"
     ]
 
@@ -218,6 +220,7 @@ def scan_inactive_coding_handoffs() -> dict[str, Any]:
         summary = {
             "agent_uid": agent_uid,
             "display_id": last_display_id(entry),
+            "task": task_for(entry),
             "inactive_at": entry.get("inactive_at"),
             "scope": entry.get("scope"),
             "mailbox": mailbox_value,
@@ -248,7 +251,8 @@ def scan_inactive_coding_handoffs() -> dict[str, Any]:
 
     return {
         "status": "ok",
-        "inactive_coding_count": len(matching_agents),
+        "inactive_agent_count": len(matching_agents),
+        "inactive_coding_count": sum(task_for(entry) == "coding" for entry in matching_agents),
         "with_open_handoff_count": len(with_open_handoff),
         "missing_mailbox_count": len(missing_mailboxes),
         "without_open_handoff_count": len(without_open_handoff),
@@ -259,6 +263,7 @@ def scan_inactive_coding_handoffs() -> dict[str, Any]:
 
 
 def print_human(data: dict[str, Any]) -> None:
+    print(f"inactive_agents: {data['inactive_agent_count']}")
     print(f"inactive_coding_agents: {data['inactive_coding_count']}")
     print(f"with_open_handoff: {data['with_open_handoff_count']}")
     print(f"missing_mailbox: {data['missing_mailbox_count']}")
@@ -303,7 +308,7 @@ def print_human(data: dict[str, Any]) -> None:
 def build_parser() -> argparse.ArgumentParser:
     parser = argparse.ArgumentParser(
         prog="scripts/inactive_coding_handoffs.py",
-        description="Scan inactive coding agents and report their latest open continuation handoffs.",
+        description="Report the latest open continuation for each inactive agent, including legacy roles.",
     )
     parser.add_argument("--json", action="store_true", help="emit machine-readable JSON")
     return parser

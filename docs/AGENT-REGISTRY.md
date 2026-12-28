@@ -9,14 +9,14 @@ This file is the active specification for the local registry in:
 The current protocol uses a split identity model:
 
 - `agent_uid`: the true agent identity, never reused
-- `display_id`: the human-readable short id such as `coding-1`, which may be recycled
+- `display_id`: the human-readable short id such as `agent-1`, which may be recycled
 
 ## Command Surface
 
 Recommended startup and lifecycle tools:
 
 - `scripts/agent_bootstrap.py` for the repo-standard bootstrap flow
-- `scripts/agent_registry.py` for role claim, startup confirmation, lifecycle state, recovery, takeover, cleanup, and checklist management
+- `scripts/agent_registry.py` for agent claim, startup confirmation, lifecycle state, recovery, takeover, cleanup, and checklist management
 - `scripts/agent_registry_reconcile.py` for stale-active liveness inspection and optional registry downgrade based on persisted workcycle evidence plus Codex session metadata
 - `scripts/agent_work_cycle.py` for tracked per-command activity transitions via `begin` / `end`
 - `scripts/agent_timestamp.py` for canonical timestamp lines when no registry transition is needed
@@ -27,55 +27,19 @@ Transition note:
 - the current CLI still accepts either `agent_uid` or the current `display_id` as `<agent-ref>` during the transition
 - once a stale agent has released its `display_id`, that old chat must use `agent_uid` to `resume-check` or `recover`
 
-Recommended startup self-label:
-
-- `<display-id> | <scope-label>`
-
-Fast path:
-
-- `scripts/agent_bootstrap.py` is the preferred thin wrapper when a new chat wants the repo-standard claim/begin-work-cycle bootstrap in one call.
-- The wrapper does not replace reading [`AGENTS.md`](../AGENTS.md) or local overlays first; it only reduces command round-trips after those inputs are loaded.
-- For the shared startup sequence, treat [`AGENTS.md`](../AGENTS.md) as the canonical source of truth.
-- In this file, keep only the registry-specific additions to that shared bootstrap flow:
-  1. inspect [`docs/AGENT-REGISTRY.md`](./AGENT-REGISTRY.md) and `.agent-local/agents.json`
-  2. use `scripts/agent_bootstrap.py <role> --model-id <model_id>` or `scripts/agent_bootstrap.py auto --model-id <model_id>` as the preferred claim/begin wrapper
-  3. use the registry mailbox and display-id / agent-uid model defined here for coordination and recovery
-- Defer broader reading until task work begins:
-  - `coding`: postpone `ROADMAP.md`, wide mailbox scans, and broad repo markdown sweeps until the actual implementation slice needs them
-  - `delivery`: postpone broad roadmap/checklist sweeps and mailbox scans unrelated to the active CI/process scope until the delivery task actually starts
-  - `doc`: postpone planning-sync mailbox scans, `scripts/check-plan-refresh.py`, and broad roadmap/checklist refresh reading until the doc work item actually starts
-
-Role checklist sources:
-
-- before starting role-specific checklist work, read [`docs/ROLE-CHECKLISTS/README.md`](./ROLE-CHECKLISTS/README.md)
-- canonical role checklist sources live in [`docs/ROLE-CHECKLISTS/coding.md`](./ROLE-CHECKLISTS/coding.md), [`docs/ROLE-CHECKLISTS/delivery.md`](./ROLE-CHECKLISTS/delivery.md), and [`docs/ROLE-CHECKLISTS/doc.md`](./ROLE-CHECKLISTS/doc.md)
-- per-agent checklist copy locations and shared naming conventions are defined in [`docs/ROLE-CHECKLISTS/README.md`](./ROLE-CHECKLISTS/README.md)
-
 ## Role Model
 
-The system supports multiple concurrent agents, not just one `coding`, one `delivery`, and one `doc`.
+Each tracked chat owns one `agent` identity. Multiple chats can choose the same task. Coordinate by scope, issue and file ownership. See [AGENTS.md](../AGENTS.md) for when to start tracking and the [agent checklist](ROLE-CHECKLISTS/README.md) for the checks selected by each task.
 
-Allowed `role` values:
+```sh
+python3 scripts/agent_bootstrap.py --model-id <model_id> --task doc --scope "planning sync"
+# After completing that batch, the same chat can take a different task.
+python3 scripts/agent_work_cycle.py begin <agent_uid> --task delivery --scope "CI triage"
+```
 
-- `coding`
-- `delivery`
-- `doc`
+New claims allocate `agent-N` and default to `coding`. At bootstrap or `claim`, the positional values `coding`, `delivery` and `doc` still select a task. `auto` no longer assigns work according to which agents are online. Conflicting task arguments fail before allocating an identity. A later `begin` keeps the current task unless `--task` is supplied.
 
-Role responsibilities:
-
-- `coding`
-  owns issue resolution, feature work, local verification, commit/push flow, and CI checks after each push; when work may affect planning surfaces, this role hands the relevant material to `doc` through the registry mailbox and does not run `scripts/check-plan-refresh.py`
-- `delivery`
-  owns CI health triage, workflow/process tooling, flaky-test follow-up, merge or release readiness coordination, and the latest completed CI check before delivery-focused work; when delivery work affects planning surfaces or user-facing status, this role hands the relevant material to `doc` through the registry mailbox and routes product-code fixes back to `coding`
-- `doc`
-  owns design-note sync, roadmap/checklist refresh, explanatory docs, planning-surface wording, and the `scripts/check-plan-refresh.py` cadence check; this role must run that script after each completed doc work item while preparing next items, scans registry mailboxes to collect sync-relevant handoff material, and does not check CI
-
-If the user does not assign any role in a new chat, `claim auto` should choose:
-
-- `coding` if there is no active `coding`
-- `doc` if active `coding >= 1` and active `doc == 0`
-- `delivery` if active `coding >= 1`, active `doc >= 1`, and active `delivery == 0`
-- `coding` if active `coding >= 1`, active `doc >= 1`, and active `delivery >= 1`
+An existing registry needs no bulk rewrite. A legacy agent can finish its current checklist. At its next `start` or `begin`, the tool derives its task from the former role and preserves its UID, display history and mailbox. Takeover allocates a fresh UID and inherits the source task.
 
 ## Registry Shape
 
@@ -89,11 +53,12 @@ The local registry must be valid JSON and use this top-level shape:
   "agents": [
     {
       "agent_uid": "agt_a1b2c3d4",
-      "role": "coding",
-      "current_display_id": "coding-1",
+      "role": "agent",
+      "task": "coding",
+      "current_display_id": "agent-1",
       "display_history": [
         {
-          "display_id": "coding-1",
+          "display_id": "agent-1",
           "assigned_at": "2026-03-12T11:00:00+0800",
           "released_at": null,
           "released_reason": null
@@ -115,11 +80,12 @@ The local registry must be valid JSON and use this top-level shape:
     },
     {
       "agent_uid": "agt_e5f6g7h8",
-      "role": "doc",
-      "current_display_id": "doc-1",
+      "role": "agent",
+      "task": "doc",
+      "current_display_id": "agent-2",
       "display_history": [
         {
-          "display_id": "doc-1",
+          "display_id": "agent-2",
           "assigned_at": "2026-03-12T11:05:00+0800",
           "released_at": null,
           "released_reason": null
@@ -155,7 +121,8 @@ Top level:
 Per agent:
 
 - `agent_uid`
-- `role`
+- `role` (new entries use `agent`)
+- `task` (optional on legacy entries)
 - `current_display_id`
 - `display_history`
 - `assigned_by`
@@ -229,24 +196,11 @@ Recommended mailbox pattern:
 - copyable work-continuation example: `.agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md`
 - copyable doc-continuation example: `.agent-local/mailboxes/EXAMPLE-doc-continuation-note.md`
 
-Fallback shared mailboxes such as `.agent-local/coding-to-doc.md` and `.agent-local/doc-to-coding.md` may still be used if the team explicitly wants them, but the registry remains the source of truth for role assignment.
+Fallback shared mailboxes such as `.agent-local/coding-to-doc.md` and `.agent-local/doc-to-coding.md` may still be used if the team explicitly wants them, but the registry remains the source of truth for task ownership.
 
-Mailbox usage for `sync doc` / `sync web` / `sync plan` work:
+Use a continuation when another session must resume unfinished work, including a blocked closeout. Leave a planning note when another agent needs to act on landed changes. A completed solo task can close without either. See [AGENT-HANDOFF.md](AGENT-HANDOFF.md) for the two independent slots.
 
-- every agent should leave one mailbox handoff entry in its own declared mailbox before ending each completed work cycle; this is the per-cycle state record for that agent
-- `coding` agents should leave sync-relevant notes in their own registry mailbox when work changes planning-relevant implementation state, checklist closure, roadmap emphasis, public progress wording, or issue-triage inputs
-- `coding` agents should satisfy that per-cycle requirement with one open `Work Continuation Handoff` in their own mailbox, even when no planning-sync follow-up is needed
-- `delivery` agents should satisfy that per-cycle requirement with one open `Delivery Continuation Note` in their own mailbox, and should add a `Planning Sync Handoff` when CI/process changes affect planning-visible workflow or status wording
-- `doc` agents should satisfy that per-cycle requirement with one mailbox handoff entry that captures the latest doc state for the cycle; use a planning-sync handoff, resolution reply, blocking note, or doc continuation note as appropriate
-- before leaving a new open current-state handoff in the same mailbox, the agent should mark any older open current-state handoff for that scope as `superseded`, so the mailbox ends with one latest open current-state handoff; `python3 scripts/mailbox_handoff.py create ...` automates that supersede-and-append step
-- `doc` should scan active, paused, and recently inactive agent mailboxes before any `sync doc`, `sync web`, or `sync plan` batch and use those notes as collection input for roadmap/checklist/progress or Pages refresh work
-- scan order should be: active mailbox paths first, paused mailbox paths second, recently inactive mailbox paths third, and fallback shared mailboxes last
-- mailbox handoff is the default coordination path for planning-sync material; `coding` should not replace it by running `scripts/check-plan-refresh.py`
-
-Mailbox usage for resumed or takeover coding work:
-
-- a new or resumed `coding` agent should read the newest open `Work Continuation Handoff` entry for the overlapping scope before starting implementation
-- continuation handoffs are not doc-only; they are the default recovery surface for another coding agent that must continue the last landed or partially-finished slice
+Before a planning sync, check relevant notes against the Git history. Before a takeover, read the source mailbox and confirm the scope is available.
 
 Recommended mailbox handoff template:
 
@@ -255,7 +209,7 @@ Recommended mailbox handoff template:
 
 - Status: open
 - Date: 2026-03-12 11:30 UTC+8
-- Source agent: coding-2
+- Source agent: agent-2
 - Scope: accepted-head render editor admission
 - Files changed:
   - apps/mycel-cli/src/head.rs
@@ -274,17 +228,7 @@ Recommended mailbox handoff template:
   - named-profile and store-backed render paths now apply editor admission consistently
 ```
 
-Minimum handoff quality:
-
-- each completed work cycle should leave one new or updated mailbox handoff entry in the agent's declared mailbox
-- planning-sync handoff entries should explicitly include `Status: open` when `coding` creates them
-- include enough detail for `doc` to identify the affected files, the likely planning surfaces, whether checklist closure changed, and what verification or evidence supports the claim
-- after `doc` completes the related docs work, it should either update that handoff to `Status: resolved` or append a `doc` reply entry with a `Date` line that makes the resolution explicit
-- if an agent wants a ready-made starting point instead of copying the Markdown block manually, use `.agent-local/mailboxes/EXAMPLE-planning-sync-handoff.md` for the open handoff and `.agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md` for the resolved reply
-- continuation handoffs should explicitly include `Status: open`, `Current state`, and `Next suggested step`, because they are written under the assumption that the user may not assign another follow-up before pause or takeover
-- a mailbox should not accumulate multiple open current-state handoffs for the same scope; older ones should be closed as `superseded` before a newer open current-state handoff is added
-- if an agent wants a ready-made starting point for continuation instead of copying the Markdown block manually, use `.agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md`
-- use `scripts/mailbox_handoff.py create` to render tracked mailbox shapes and `scripts/mailbox_handoff.py close` to close an exact absorbed source entry with audit metadata
+Include changed files, verification and remaining work. A continuation also needs the current state and a concrete next step. Use `scripts/mailbox_handoff.py create` to supersede a previous note of the same kind. Use `close` with the exact source UID, template and scope once the work has been absorbed.
 
 Mailbox retention and cleanup policy:
 
@@ -311,29 +255,7 @@ No agent may start tracked work until all of the following are true:
 6. the entry has a non-null `confirmed_at`
 7. the entry still has a `current_display_id`
 
-Recommended startup sequence:
-
-Follow the shared startup sequence in [`AGENTS.md`](../AGENTS.md).
-
-Registry-specific startup additions:
-
-1. read `docs/AGENT-REGISTRY.md` and `.agent-local/agents.json`
-2. prefer `scripts/agent_bootstrap.py <role> --model-id <model_id>` or `scripts/agent_bootstrap.py auto --model-id <model_id>` for the claim/begin wrapper
-3. immediately tell the user which role was claimed for this chat
-4. begin the chat with `<display-id> | <scope-label>`
-5. if the repo or host may have lost agent connectivity abruptly, reconcile stale-active peers before treating registry `active` entries as live blockers
-6. when bootstrap notices an open same-role handoff owned by a still-`active` same-role agent, report that it was detected and skipped instead of treating it as a continuation target
-7. only when the scope overlaps existing coding work, recovery, or takeover, inspect the relevant inactive mailbox before continuing
-8. if a personalized task list would help, use the registry tool to materialize one after the bootstrap flow is complete
-
-Keep startup output narrow:
-
-- do not claim file-specific context before the user gives a concrete task
-- do not run `claim`, `start`, and `status` in parallel
-- when the role is `coding` or `delivery`, keep the CI line about the latest completed workflow, not a possibly in-progress run
-- when the role is `coding`, treat `check handoffs` as task-start context for overlapping or resumed work, not a default bootstrap-time read
-- when bootstrap scans same-role handoffs for awareness, skip open handoffs whose owning same-role agent is still `active` after reconciliation and tell the user they were skipped
-- after `claim`, include a short user-facing role announcement before moving on to task work
+Follow the [shared startup sequence](../AGENTS.md#new-chat-bootstrap). Run claim, start and begin in order through the bootstrap wrapper. Reconcile potentially stale active entries before considering a takeover. Review relevant inactive notes and leave any active owner in control.
 
 ## Workflow
 
@@ -351,16 +273,7 @@ Registry-specific workflow additions:
 7. to update one checklist line quickly from automation or a terminal command, use the registry tool's checklist-marking support
 8. treat `paused` as a medium-term parking state, not an indefinite one; if the work should live longer than the paused lease, plan for a later `takeover` or close it as `done`
 
-Planning-sync coordination:
-
-- `coding` agents should append mailbox handoff notes when they land or discover planning-relevant changes
-- `delivery` agents should append mailbox handoff notes when CI/process work changes release readiness, workflow behavior, or planning-visible team status
-- every role should leave one mailbox handoff entry per completed work cycle so `doc` or a takeover agent can reconstruct the latest state without rereading the full diff first
-- `doc` owns `scripts/check-plan-refresh.py` and the decision to start a planning-sync batch
-- after each completed doc work item, while preparing next items, `doc` must run `scripts/check-plan-refresh.py`; if it reports `due`, add the due sync surfaces to the next items and then scan the declared mailboxes for recent handoff material before any `sync doc`, `sync web`, or `sync plan` batch
-- if a mailbox note follows the recommended template, `doc` may treat it as ready-to-triage input instead of re-deriving the whole change from git history first
-
-If two `coding` agents would touch the same primary file or issue, one must narrow scope or pause before proceeding.
+If two agents would touch the same primary file or issue, one must narrow scope or pause before proceeding.
 
 ## Activity Lease
 
@@ -373,7 +286,7 @@ timestamp. Keep routine timestamps in the work log.
 Rules:
 
 1. `touch` marks the current command cycle as active
-2. `finish` marks the role inactive for that command cycle
+2. `finish` marks the agent inactive for that command cycle
 3. once an entry stays `inactive` for at least one hour, it becomes stale
 4. when an entry becomes stale, its `display_id` is released and `current_display_id` becomes `null`
 5. while the stale entry is still retained, the old chat must use `resume-check` and then `recover` by `agent_uid`
@@ -401,7 +314,7 @@ Interpretation rules:
 - if the newest available evidence is older than the configured freshness window, the entry is `stale-active`
 - `stale-active` is a diagnosis, not a permanent status value; reconciliation should downgrade it to `inactive` or `paused`
 - auto-reconciliation must never mark an entry `done`
-- a skipped active same-role handoff should be reported to the user as an old handoff still owned by a live registry entry, not silently treated as continuation context
+- a skipped active handoff should be reported to the user as an old handoff still owned by a live registry entry, not silently treated as continuation context
 
 Recommended command pattern:
 
@@ -411,7 +324,7 @@ Recommended command pattern:
 Recommended usage:
 
 - before bootstrap or takeover when the team suspects abrupt disconnects left stale `active` entries behind
-- before treating a same-role `active` handoff as blocking evidence that another agent is still alive
+- before treating an `active` handoff as blocking evidence that another agent is still alive
 - during recovery triage when registry `active` and observed host reality disagree
 
 ## Recovery Model
@@ -442,28 +355,7 @@ Example:
 - old A records `superseded_by = <new-agent-uid>`
 - new B records `recovery_of = <old-agent-uid>`
 
-Copyable takeover transcript:
-
-```text
-Please take over the existing handoff.
-
-Repo status: `## main...origin/main`
-
-Short plan:
-1. Check the latest completed CI result for `main`.
-2. Scan leftover inactive-coding continuation handoffs and choose the takeover target.
-3. Run `takeover`, read the source mailbox, and begin the work cycle for the resumed scope.
-
-Background terminal finished with the registry tool to inspect current state.
-Background terminal finished with gh run list --branch main --limit 1 --json databaseId,status,conclusion,workflowName,displayTitle,headSha,updatedAt
-Background terminal finished with npm run handoffs:inactive-coding
-Background terminal finished with the registry tool to take over the stale scope and confirm the replacement agent.
-Background terminal finished with the work-cycle tool for the resumed command.
-
-Please take over the existing handoff.
-
-我已檢查 `main` 的最新 completed CI，並用 `npm run handoffs:inactive-coding` 掃描遺留 handoff。這個 chat 已透過 `takeover` 接手 `coding-4`（`agt_example5678`）留下的 `m4-snapshot-offer-sync` scope，新的 agent 是 `coding-3`（`agt_newagent1234`）。接下來我會先讀來源 mailbox 的最新 open `Work Continuation Handoff`，再從那個切片繼續實作。
-```
+Use `python3 scripts/agent_registry.py takeover <source_uid>` to claim the stale scope. Inspect the source mailbox before resuming. The new agent inherits its task and has a separate mailbox.
 
 ## Resume Rules
 
@@ -496,11 +388,12 @@ Current CLI policy:
   "agents": [
     {
       "agent_uid": "agt_a1b2c3d4",
-      "role": "coding",
-      "current_display_id": "coding-1",
+      "role": "agent",
+      "task": "coding",
+      "current_display_id": "agent-1",
       "display_history": [
         {
-          "display_id": "coding-1",
+          "display_id": "agent-1",
           "assigned_at": "2026-03-12T11:00:00+0800",
           "released_at": null,
           "released_reason": null
@@ -525,11 +418,12 @@ Current CLI policy:
     },
     {
       "agent_uid": "agt_e5f6g7h8",
-      "role": "doc",
-      "current_display_id": "doc-1",
+      "role": "agent",
+      "task": "doc",
+      "current_display_id": "agent-2",
       "display_history": [
         {
-          "display_id": "doc-1",
+          "display_id": "agent-2",
           "assigned_at": "2026-03-12T11:05:00+0800",
           "released_at": null,
           "released_reason": null

@@ -2,7 +2,7 @@
 
 Status: draft
 
-This note describes how multiple agents with `coding` or `doc` roles should work in parallel in the Mycel repository without colliding on scope, files, push order, or handoff flow.
+This note describes how multiple agents should work in parallel in the Mycel repository without colliding on scope, files, push order, or handoff flow.
 
 Shared agent-process source of truth: [AGENTS.md](../AGENTS.md)
 
@@ -40,27 +40,16 @@ If a task cannot stay mostly inside one issue boundary, split the task instead o
 
 ## Agent Roles
 
-Use role-based agent modes:
+All tracked chats use `agent`. Select `coding`, `doc` or `delivery` checks for the current task. An agent may update implementation, tests and documentation together. If documentation work expands into code, check the latest completed CI before editing code and use the corresponding local tests.
 
-- `coding`
-  owns issue resolution, feature work, local verification, commit and push flow, and CI checks after each push
-- `doc`
-  owns `sync doc` / `sync plan` work, design notes, roadmap or checklist updates, and planning-surface wording; this role does not check CI by default
-
-Use `coding` when the main output is behavior, tests, fixtures, parser or verifier changes, CLI changes, or any landed feature slice.
-
-Use `doc` when the main output is syncing planning surfaces or explanatory docs after code or design work has already clarified the intended behavior.
-
-If a task starts as doc-only but requires new implementation decisions, stop and hand the open question back to `coding` or a maintainer instead of inventing behavior in docs.
-
-Use `.agent-local/agents.json` as the local registry file for active agent count and role assignment. The tracked definition for that file lives in [AGENT-REGISTRY.md](./AGENT-REGISTRY.md).
+Use `.agent-local/agents.json` to identify owners, compare scopes and avoid overlapping edits. Multiple agents may select the same task.
 
 ## Identity Model
 
 The active registry model is now:
 
 - `agent_uid`: the stable identity for the chat, never reused
-- `display_id`: the short human-facing id such as `coding-1`, recyclable after stale slot release
+- `display_id`: the short human-facing id such as `agent-1`, recyclable after stale slot release
 
 Operational consequences:
 
@@ -69,23 +58,15 @@ Operational consequences:
 - once a stale agent has released its `display_id`, reopened chats must use `agent_uid` for `resume-check` and `recover`
 - a different chat taking over the stale work must not reuse the old `agent_uid`
 
-No agent may start tracked work until it has confirmed its own assigned role in `.agent-local/agents.json`.
+No agent may start tracked work until it has confirmed its UID and scope in `.agent-local/agents.json`.
 
 Recommended startup tools:
 
-- `scripts/agent_registry.py` for role claim, startup confirmation, lifecycle state, recovery, takeover, cleanup, and checklist management
+- `scripts/agent_registry.py` for agent claim, startup confirmation, lifecycle state, recovery, takeover, cleanup, and checklist management
 - `scripts/agent_work_cycle.py` for starting and ending a tracked user-command work cycle
 - `scripts/agent_timestamp.py` for canonical timestamp lines without a registry transition
 
-Role checklist sources:
-
-- read [`docs/ROLE-CHECKLISTS/README.md`](./ROLE-CHECKLISTS/README.md) before role-specific checklist work starts
-- canonical sources live in [`docs/ROLE-CHECKLISTS/coding.md`](./ROLE-CHECKLISTS/coding.md) and [`docs/ROLE-CHECKLISTS/doc.md`](./ROLE-CHECKLISTS/doc.md)
-- shared checklist layout and copy-path conventions live in [`docs/ROLE-CHECKLISTS/README.md`](./ROLE-CHECKLISTS/README.md)
-
-Recommended startup self-label:
-
-- first chat line: `<display-id> | <scope-label>`
+See the [agent checklist](ROLE-CHECKLISTS/README.md) for task checks and local copies.
 
 ## Hybrid Issue Mode
 
@@ -119,24 +100,10 @@ Practical default:
 
 ## Claiming Work
 
-Before an agent starts:
-
-1. read `.agent-local/agents.json`
-2. if the user already declared a role but no entry exists, use the registry tool to claim that role
-3. confirm the entry has `agent_uid`, `role`, `assigned_by`, `assigned_at`, and `current_display_id`
-4. use the registry tool to confirm startup
-5. only then decide whether the task is issue-first or chat-first
-6. if it is issue-first, choose one open issue
-7. check whether another agent or human is already working on it
-8. leave a short claim note in the issue or team channel
-9. confirm the likely file set before editing
-10. follow the shared work-cycle rules in [AGENTS.md](../AGENTS.md) for begin/end, canonical timestamp lines, and mailbox closeout
-11. update the local registry entry when scope or status changes
-
-When the chat itself starts, use one short self-label line first, such as:
-
-- `coding-2 | forum-design-note-sync`
-- `doc-1 | planning-sync-for-m1`
+1. Read the registry and check active scopes and file ownership.
+2. For tracked work, use the [shared bootstrap or returning-agent flow](../AGENTS.md). Confirm the UID, scope, task and mailbox.
+3. For issue-first work, check the current owner. Post a claim only when authorized.
+4. Narrow overlapping work before editing. Keep the registry up to date when scope changes.
 
 Recommended claim format:
 
@@ -227,10 +194,7 @@ Prefer:
 
 Do not hand off a task as "done" if the acceptance criteria and verify commands in the issue have not been checked.
 
-For role-specific responsibility:
-
-- `coding` runs the relevant local verification and checks the latest CI result from the previous push before starting new work
-- `doc` verifies document coherence locally as needed, but does not own CI monitoring unless a maintainer explicitly asks for it
+Use task-specific checks from [AGENTS.md](../AGENTS.md#git-workflow). Check completed CI before code or delivery work. Verify docs directly against the change and the relevant planning surfaces.
 
 ## Milestone Batch Completion Gate
 
@@ -302,45 +266,4 @@ Do not silently reuse the old `agent_uid` for a new chat after an interruption.
 
 ## Handoff Rule
 
-When an agent stops or finishes, leave a short handoff:
-
-- what changed
-- what files were touched
-- what verify commands passed
-- what remains open
-- whether another issue is now unblocked
-
-For the shared per-cycle handoff requirement, follow [AGENTS.md](../AGENTS.md).
-This note adds the coordination-specific expectations below.
-
-For `coding`, satisfy that rule with one open `Work Continuation Handoff` in the coding mailbox and assume the current user task may be the last one assigned before pause, interruption, or takeover.
-
-For `doc`, satisfy that rule with one mailbox handoff entry that records the latest doc state for the cycle, such as a planning-sync resolution, a blocking note, or a short continuation note for unfinished doc work.
-
-Before adding that new open continuation entry, close any older open `Work Continuation Handoff` entries in the same mailbox by marking them `superseded`.
-
-Recommended handoff format:
-
-- `Finished #4. Touched protocol.rs and object_verify_smoke.rs. Ran cargo test -p mycel-core and cargo test -p mycel-cli. Remaining follow-up: fixture-backed malformed snapshot cases.`
-
-For chat-first work with no issue, still leave the same handoff structure, but replace the issue reference with a short scope label.
-
-The continuation handoff should always include:
-
-- current state
-- next suggested step
-- blockers
-- last landed commit when one exists
-
-Example:
-
-- `Finished local CI-fix follow-up. Touched protocol.rs. Ran cargo fmt --all and cargo test --workspace. Remaining follow-up: none.`
-
-When `coding` hands work to `doc`, use a real-time handoff that is structured enough for `sync doc` / `sync plan` work without rereading the full diff.
-
-Default repo-local handoff surface:
-
-- use per-agent mailbox files declared in `.agent-local/agents.json`, preferably `.agent-local/mailboxes/<agent_uid>.md`
-- shared directional files such as `.agent-local/coding-to-doc.md` and `.agent-local/doc-to-coding.md` are fallback paths only
-- use [AGENT-HANDOFF.md](./AGENT-HANDOFF.md) only as the tracked protocol and template reference
-- if the work is issue-first, mirror the same summary in the issue comment when useful
+Completed solo work can close without a note. When work remains, use [AGENT-HANDOFF.md](AGENT-HANDOFF.md) to record the scope, current state, verification and next step. For planning work another agent must pick up, record the changed files and affected surfaces in a separate planning handoff. Resolve absorbed notes by exact scope.

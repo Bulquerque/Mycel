@@ -32,6 +32,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         (self.root / "bin").mkdir(parents=True, exist_ok=True)
         (self.root / ".agent-local").mkdir(parents=True, exist_ok=True)
         (self.root / ".github" / "workflows").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / "scripts" / "agent_tasks.py", self.root / "scripts")
         shutil.copy2(SOURCE_BOOTSTRAP, self.root / "scripts" / "agent_bootstrap.py")
         shutil.copy2(SOURCE_BOOTSTRAP_CI, self.root / "scripts" / "agent_bootstrap_ci.py")
         shutil.copy2(SOURCE_WORK_CYCLE, self.root / "scripts" / "agent_work_cycle.py")
@@ -85,17 +86,9 @@ class AgentBootstrapCliTest(unittest.TestCase):
 - Run git status <!-- item-id: bootstrap.git-status -->
 - Install additional tools if needed <!-- item-id: workflow.install-needed-tools -->
 - Reply with a short plan <!-- item-id: workflow.reply-with-plan-and-status -->
-- Use the exact emitted timestamp line <!-- item-id: workflow.timestamped-commentary -->
-- Avoid double-touching the registry <!-- item-id: workflow.no-double-touch-finish -->
 - Leave a mailbox handoff <!-- item-id: workflow.mailbox-handoff-each-cycle -->
 - Finish the work cycle <!-- item-id: workflow.finish-work-cycle -->
 - Include a files-changed summary when source changes land <!-- item-id: workflow.files-changed-summary -->
-- Put the after-work line before next-stage options <!-- item-id: workflow.final-after-work-line-before-next-items -->
-- Offer next-stage options <!-- item-id: workflow.next-stage-options -->
-  - Highest-value option first <!-- item-id: workflow.next-stage-highest-value-first -->
-  - Use numbered options <!-- item-id: workflow.next-stage-numbered-options -->
-  - Include roadmap location when relevant <!-- item-id: workflow.next-stage-roadmap-location -->
-  - Ask short clarifying questions when needed <!-- item-id: workflow.next-stage-clarifying-questions -->
 """,
             encoding="utf-8",
         )
@@ -115,44 +108,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
             "# Role Checklists\n",
             encoding="utf-8",
         )
-        (self.root / "docs" / "ROLE-CHECKLISTS" / "doc.md").write_text(
-            """# Doc Role Checklist
-
-## New chat bootstrap
-- Doc bootstrap <!-- item-id: doc.bootstrap.one -->
-
-## Work Cycle Workflow
-- Doc workflow <!-- item-id: doc.workflow.one -->
-""",
-            encoding="utf-8",
-        )
-        (self.root / "docs" / "ROLE-CHECKLISTS" / "coding.md").write_text(
-            """# Coding Role Checklist
-
-## New chat bootstrap
-- Confirm the registry state and active peers before taking implementation scope. <!-- item-id: coding.startup.registry-state -->
-- Check the latest completed CI result for the previous push before starting the next coding slice. <!-- item-id: coding.startup.check-latest-ci -->
-- Review the latest open same-role handoff when one exists, then include that review in the bootstrap or task-start next-work items. <!-- item-id: coding.startup.review-same-role-handoff -->
-
-## Work Cycle Workflow
-- Run `git status -sb` and avoid unrelated user changes already in the worktree. <!-- item-id: coding.cycle.git-status -->
-- When touching a large module or repeated-helper-heavy area, consult the current code-quality hotspot scan (`python3 scripts/check_code_quality_hotspots.py --github-warning`) so the coding slice stays aligned with the repo's warning-only CI surface. <!-- item-id: coding.cycle.consult-hotspot-scan -->
-- Hand planning-relevant implementation state to `doc` through the registry mailbox instead of running planning-refresh work directly. <!-- item-id: coding.cycle.handoff-planning-state -->
-- Include the shared `coding` next-item defaults from `AGENTS.md`, especially reviewing `ROADMAP.md` for the highest-value next coding work and reviewing the latest CQH issue for high-value work items when the user has not already assigned the next concrete task. <!-- item-id: coding.cycle.follow-shared-next-item-guidance -->
-""",
-            encoding="utf-8",
-        )
-        (self.root / "docs" / "ROLE-CHECKLISTS" / "delivery.md").write_text(
-            """# Delivery Role Checklist
-
-## New chat bootstrap
-- Delivery bootstrap <!-- item-id: delivery.bootstrap.one -->
-
-## Work Cycle Workflow
-- Delivery workflow <!-- item-id: delivery.workflow.one -->
-""",
-            encoding="utf-8",
-        )
+        shutil.copy2(REPO_ROOT / "docs/ROLE-CHECKLISTS/agent.md", self.root / "docs/ROLE-CHECKLISTS")
         subprocess.run(["git", "init", "-b", "main"], cwd=self.root, check=True, capture_output=True, text=True)
         self.write_fake_gh(
             [
@@ -351,15 +307,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
             ("bootstrap.git-status", "Run git status", "X"),
             ("workflow.install-needed-tools", "Install additional tools if needed", "-"),
             ("workflow.reply-with-plan-and-status", "Reply with a short plan", "-"),
-            ("workflow.timestamped-commentary", "Use the exact emitted timestamp line", "X"),
-            ("workflow.no-double-touch-finish", "Avoid double-touching the registry", "X"),
             ("workflow.files-changed-summary", "Include a files-changed summary when source changes land", "-"),
-            ("workflow.final-after-work-line-before-next-items", "Put the after-work line before next-stage options", "X"),
-            ("workflow.next-stage-options", "Offer next-stage options", "X"),
-            ("workflow.next-stage-highest-value-first", "Highest-value option first", "X"),
-            ("workflow.next-stage-numbered-options", "Use numbered options", "X"),
-            ("workflow.next-stage-roadmap-location", "Include roadmap location when relevant", "-"),
-            ("workflow.next-stage-clarifying-questions", "Ask short clarifying questions when needed", "-"),
         ]
         for item_id, label, state in states:
             self.set_checklist_state(relative_path, item_id, state, label)
@@ -368,14 +316,15 @@ class AgentBootstrapCliTest(unittest.TestCase):
         proc = self.run_cli("doc", "--scope", "fast-bootstrap", "--model-id", "test-model")
 
         self.assertIn("agent_uid: agt_", proc.stdout)
-        self.assertIn("display_id: doc-1", proc.stdout)
-        self.assertIn("role: doc", proc.stdout)
+        self.assertIn("display_id: agent-1", proc.stdout)
+        self.assertIn("role: agent", proc.stdout)
+        self.assertIn("task: doc", proc.stdout)
         self.assertIn("scope: fast-bootstrap", proc.stdout)
         self.assertIn("bootstrap_output: .agent-local/agents/", proc.stdout)
         self.assertIn("workcycle_output: .agent-local/agents/", proc.stdout)
         self.assertIn("current_status: active", proc.stdout)
         self.assertIn("startup_mode: fresh-chat-fast-path", proc.stdout)
-        self.assertRegex(proc.stdout, r"Before work \| doc-1 \(agt_[a-z0-9]+/test-model\) \| fast-bootstrap")
+        self.assertRegex(proc.stdout, r"Before work \| agent-1 \(agt_[a-z0-9]+/test-model\) \| fast-bootstrap")
         self.assertIn("repo_status:\n  ## No commits yet on main", proc.stdout)
         self.assertRegex(
             proc.stdout,
@@ -385,16 +334,36 @@ class AgentBootstrapCliTest(unittest.TestCase):
         self.assertIn("next_actions:", proc.stdout)
         self.assertIn("deferred_reads:", proc.stdout)
         self.assertIn("wait for the concrete doc task", proc.stdout)
-        self.assertIn("review open Dependabot pull requests first", proc.stdout)
-        self.assertIn("review open human-authored product pull requests", proc.stdout)
+        self.assertNotIn("review open Dependabot pull requests first", proc.stdout)
+        self.assertNotIn("review open human-authored product pull requests", proc.stdout)
         self.assertNotIn("latest completed CI result", proc.stdout)
+
+    def test_concurrent_agents_do_not_assign_each_other_tasks(self) -> None:
+        def bootstrap(*args: str) -> dict:
+            return json.loads(self.run_cli(*args, "--json", "--model-id", "test-model").stdout)
+
+        first = bootstrap("--task", "doc")
+        second = bootstrap("auto", "--task", "doc")
+        third = bootstrap()
+        self.assertEqual([first["role"], second["role"], third["role"]], ["agent"] * 3)
+        self.assertEqual([first["task"], second["task"], third["task"]], ["doc", "doc", "coding"])
+        self.assertEqual([first["display_id"], second["display_id"], third["display_id"]],
+                         ["agent-1", "agent-2", "agent-3"])
+        self.assertNotEqual(first["agent_uid"], second["agent_uid"])
+        self.assertNotEqual(first["mailbox"], second["mailbox"])
+        self.assertIsNone(first["latest_completed_ci"])
+        self.assertTrue(third["latest_completed_ci"]["checked"])
+        self.assertTrue(first["role_bootstrap_output"].endswith("ROLE-agent-bootstrap-checklist.md"))
+        doc_checks = (self.root / first["role_bootstrap_output"]).read_text(encoding="utf-8")
+        self.assertIn("- [-] For code or delivery work", doc_checks)
 
     def test_json_output_returns_combined_payload(self) -> None:
         proc = self.run_cli("--json", "--model-id", "test-model")
         payload = json.loads(proc.stdout)
 
-        self.assertEqual("coding", payload["role"])
-        self.assertEqual("coding-1", payload["display_id"])
+        self.assertEqual("agent", payload["role"])
+        self.assertEqual("coding", payload["task"])
+        self.assertEqual("agent-1", payload["display_id"])
         self.assertEqual("pending scope", payload["scope"])
         self.assertTrue(payload["agent_uid"].startswith("agt_"))
         self.assertTrue(payload["bootstrap_output"].startswith(".agent-local/agents/"))
@@ -407,7 +376,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         )
         self.assertRegex(
             payload["before_work_line"],
-            r"Before work \| coding-1 \(agt_[a-z0-9]+/test-model\) \| pending scope",
+            r"Before work \| agent-1 \(agt_[a-z0-9]+/test-model\) \| pending scope",
         )
         self.assertEqual("## No commits yet on main", payload["repo_status"][0])
         self.assertIn("?? .agent-local/", payload["repo_status"])
@@ -418,7 +387,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
                 "scan the repo root with ls",
                 "read AGENTS-LOCAL.md if it exists, then read .agent-local/dev-setup-status.md",
                 "read docs/ROLE-CHECKLISTS/README.md, docs/AGENT-REGISTRY.md, and .agent-local/agents.json",
-                "run scripts/agent_bootstrap.py <role> --model-id <model_id> or scripts/agent_bootstrap.py auto --model-id <model_id>",
+                "run scripts/agent_bootstrap.py --model-id <model_id> [--task coding|doc|delivery]",
                 "check the latest completed CI result for the previous push before implementation or delivery work",
             ],
             payload["fast_path_steps"],
@@ -442,19 +411,20 @@ class AgentBootstrapCliTest(unittest.TestCase):
         self.write_fake_codex_thread_metadata()
         proc = self.run_cli("coding", "--scope", "ci-triage", "--model-id", "claude-sonnet-4-6", "--concise")
 
-        self.assertIn("claimed_agent: coding-1 (agt_", proc.stdout)
+        self.assertIn("claimed_agent: agent-1 (agt_", proc.stdout)
         self.assertIn("/gpt-5.4/medium)", proc.stdout)
-        self.assertRegex(proc.stdout, r"Before work \| coding-1 \(agt_[a-z0-9]+/gpt-5\.4/medium\) \| ci-triage")
+        self.assertRegex(proc.stdout, r"Before work \| agent-1 \(agt_[a-z0-9]+/gpt-5\.4/medium\) \| ci-triage")
 
     def test_concise_text_output_keeps_user_facing_summary_short(self) -> None:
         proc = self.run_cli("coding", "--scope", "relay-ready", "--model-id", "test-model", "--concise")
 
-        self.assertIn("claimed_agent: coding-1 (agt_", proc.stdout)
+        self.assertIn("claimed_agent: agent-1 (agt_", proc.stdout)
         self.assertIn("/test-model)", proc.stdout)
-        self.assertIn("role: coding", proc.stdout)
+        self.assertIn("role: agent", proc.stdout)
+        self.assertIn("task: coding", proc.stdout)
         self.assertIn("scope: relay-ready", proc.stdout)
         self.assertIn("startup_mode: fresh-chat-fast-path", proc.stdout)
-        self.assertRegex(proc.stdout, r"Before work \| coding-1 \(agt_[a-z0-9]+/test-model\) \| relay-ready")
+        self.assertRegex(proc.stdout, r"Before work \| agent-1 \(agt_[a-z0-9]+/test-model\) \| relay-ready")
         self.assertIn("repo_status:\n  ## No commits yet on main", proc.stdout)
         self.assertRegex(
             proc.stdout,
@@ -478,7 +448,8 @@ class AgentBootstrapCliTest(unittest.TestCase):
         proc = self.run_cli("--json", "delivery", "--scope", "ci-baseline", "--model-id", "test-model")
         payload = json.loads(proc.stdout)
 
-        self.assertEqual("delivery", payload["role"])
+        self.assertEqual("agent", payload["role"])
+        self.assertEqual("delivery", payload["task"])
         self.assertEqual("unavailable", payload["latest_completed_ci"]["status"])
         self.assertIn("gh unavailable", payload["latest_completed_ci"]["message"])
         self.assertEqual(
@@ -509,7 +480,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         self.assertTrue(payload["latest_completed_ci"]["checked"])
         role_bootstrap_text = (self.root / payload["role_bootstrap_output"]).read_text(encoding="utf-8")
         self.assertIn(
-            "- [X] Check the latest completed CI result for the previous push before starting the next coding slice. <!-- item-id: coding.startup.check-latest-ci -->",
+            "- [X] For code or delivery work, check the latest completed CI result and flag failures. <!-- item-id: agent.startup.check-latest-ci -->",
             role_bootstrap_text,
         )
 
@@ -1156,7 +1127,8 @@ class AgentBootstrapCliTest(unittest.TestCase):
         proc = self.run_cli("--json", "coding", "--scope", "ci-baseline", "--model-id", "test-model")
         payload = json.loads(proc.stdout)
 
-        self.assertEqual("coding", payload["role"])
+        self.assertEqual("agent", payload["role"])
+        self.assertEqual("coding", payload["task"])
         self.assertEqual("unavailable", payload["latest_completed_ci"]["status"])
         self.assertIn("gh unavailable", payload["latest_completed_ci"]["message"])
         self.assertEqual(
@@ -1169,7 +1141,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
         )
         role_bootstrap_text = (self.root / payload["role_bootstrap_output"]).read_text(encoding="utf-8")
         self.assertIn(
-            "- [!] Check the latest completed CI result for the previous push before starting the next coding slice. <!-- item-id: coding.startup.check-latest-ci -->",
+            "- [!] For code or delivery work, check the latest completed CI result and flag failures. <!-- item-id: agent.startup.check-latest-ci -->",
             role_bootstrap_text,
         )
         self.assertIn("Problem: latest completed CI lookup was unavailable: gh unavailable", role_bootstrap_text)
@@ -1195,43 +1167,29 @@ class AgentBootstrapCliTest(unittest.TestCase):
         workcycle_rel = payload["workcycle_output"]
         workcycle_text = (self.root / workcycle_rel).read_text(encoding="utf-8")
         self.assertIn("- [X] Run git status <!-- item-id: bootstrap.git-status -->", workcycle_text)
-        self.assertIn("- [X] Use the exact emitted timestamp line <!-- item-id: workflow.timestamped-commentary -->", workcycle_text)
-        self.assertIn("- [X] Avoid double-touching the registry <!-- item-id: workflow.no-double-touch-finish -->", workcycle_text)
         self.assertIn("- [-] Include a files-changed summary when source changes land <!-- item-id: workflow.files-changed-summary -->", workcycle_text)
-        self.assertIn("- [X] Put the after-work line before next-stage options <!-- item-id: workflow.final-after-work-line-before-next-items -->", workcycle_text)
-        self.assertIn("- [X] Offer next-stage options <!-- item-id: workflow.next-stage-options -->", workcycle_text)
-        self.assertIn("- [X] Highest-value option first <!-- item-id: workflow.next-stage-highest-value-first -->", workcycle_text)
-        self.assertIn("- [X] Use numbered options <!-- item-id: workflow.next-stage-numbered-options -->", workcycle_text)
 
         role_bootstrap_text = (self.root / payload["role_bootstrap_output"]).read_text(encoding="utf-8")
         self.assertIn(
-            "- [X] Confirm the registry state and active peers before taking implementation scope. <!-- item-id: coding.startup.registry-state -->",
+            "- [X] Confirm the active agents and check for overlapping work. <!-- item-id: agent.startup.registry-state -->",
             role_bootstrap_text,
         )
         self.assertIn(
-            "- [X] Check the latest completed CI result for the previous push before starting the next coding slice. <!-- item-id: coding.startup.check-latest-ci -->",
+            "- [X] For code or delivery work, check the latest completed CI result and flag failures. <!-- item-id: agent.startup.check-latest-ci -->",
             role_bootstrap_text,
         )
         self.assertIn(
-            "- [-] Review the latest open same-role handoff when one exists, then include that review in the bootstrap or task-start next-work items. <!-- item-id: coding.startup.review-same-role-handoff -->",
+            "- [-] Review any relevant open continuation from an inactive agent. <!-- item-id: agent.startup.review-same-role-handoff -->",
             role_bootstrap_text,
         )
 
         role_workcycle_text = (self.root / payload["role_workcycle_output"]).read_text(encoding="utf-8")
         self.assertIn(
-            "- [X] Run `git status -sb` and avoid unrelated user changes already in the worktree. <!-- item-id: coding.cycle.git-status -->",
+            "- [-] Consult the code-quality hotspot scan before changing a large or repetitive module. <!-- item-id: agent.cycle.consult-hotspot-scan -->",
             role_workcycle_text,
         )
         self.assertIn(
-            "- [-] When touching a large module or repeated-helper-heavy area, consult the current code-quality hotspot scan (`python3 scripts/check_code_quality_hotspots.py --github-warning`) so the coding slice stays aligned with the repo's warning-only CI surface. <!-- item-id: coding.cycle.consult-hotspot-scan -->",
-            role_workcycle_text,
-        )
-        self.assertIn(
-            "- [-] Hand planning-relevant implementation state to `doc` through the registry mailbox instead of running planning-refresh work directly. <!-- item-id: coding.cycle.handoff-planning-state -->",
-            role_workcycle_text,
-        )
-        self.assertIn(
-            "- [X] Include the shared `coding` next-item defaults from `AGENTS.md`, especially reviewing `ROADMAP.md` for the highest-value next coding work and reviewing the latest CQH issue for high-value work items when the user has not already assigned the next concrete task. <!-- item-id: coding.cycle.follow-shared-next-item-guidance -->",
+            "- [-] Update affected documentation and verify planning claims against landed changes and relevant handoffs. <!-- item-id: agent.cycle.documentation -->",
             role_workcycle_text,
         )
         end = subprocess.run(

@@ -149,6 +149,11 @@ def parse_optional_string(payload: dict[str, object], key: str) -> str | None:
 
 def parse_optional_role(payload: dict[str, object]) -> str | None:
     role = parse_optional_string(payload, "role")
+    if role == "agent":
+        task = parse_optional_string(payload, "task") or "coding"
+        if task not in ROLE_DEFAULT_ITEMS[DEFAULT_LOCALE]:
+            raise NextWorkItemsError("unknown agent task: " + task)
+        return task
     if role is None:
         return None
     if role not in ROLE_DEFAULT_ITEMS[DEFAULT_LOCALE]:

@@ -24,6 +24,7 @@ class AgentRegistryCliTest(unittest.TestCase):
         self.root = Path(self.temp_dir.name)
         (self.root / "scripts").mkdir(parents=True, exist_ok=True)
         (self.root / ".agent-local").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / "scripts" / "agent_tasks.py", self.root / "scripts")
         shutil.copy2(SOURCE_SCRIPT, self.root / "scripts" / "agent_registry.py")
         shutil.copy2(SOURCE_CHECKLIST, self.root / "scripts" / "item_id_checklist.py")
         shutil.copy2(SOURCE_MARKER, self.root / "scripts" / "item_id_checklist_mark.py")
@@ -253,7 +254,25 @@ class AgentRegistryCliTest(unittest.TestCase):
         self.assertIn("  assigned_by: user", proc.stdout)
         self.assertIn("  mailbox_exists: True", proc.stdout)
 
-    def test_claim_outputs_uid_and_display_id_with_auto_role(self) -> None:
+    def test_conflicting_tasks_do_not_allocate_a_claim(self) -> None:
+        proc = self.run_cli("claim", "doc", "--task", "coding", check=False)
+        self.assertNotEqual(0, proc.returncode)
+        self.assertIn("conflicting tasks", proc.stderr)
+        self.assertFalse((self.root / ".agent-local/agents.json").exists())
+
+    def test_legacy_agent_switches_task_without_changing_mailbox_or_identity(self) -> None:
+        legacy = self.make_v2_entry(
+            agent_uid="agt_legacy", role="doc", display_id="doc-1", assigned_at="2026-03-12T00:05:00+0800",
+            status="active", scope="docs", last_touched_at="2026-03-12T00:06:00+0800",
+        )
+        self.write_registry({"version": 2, "agents": [legacy], "agent_count": 1})
+        self.run_cli("touch", "agt_legacy", "--task", "delivery")
+        migrated = self.read_registry()["agents"][0]
+        self.assertEqual(("agent", "delivery"), (migrated["role"], migrated["task"]))
+        for field in ("agent_uid", "mailbox", "current_display_id", "display_history"):
+            self.assertEqual(legacy[field], migrated[field])
+
+    def test_auto_claim_uses_agent_even_with_active_coding_and_doc_peers(self) -> None:
         self.write_registry(
             {
                 "version": 2,
@@ -284,8 +303,9 @@ class AgentRegistryCliTest(unittest.TestCase):
 
         claim = json.loads(self.run_cli("claim", "auto", "--scope", "lease-test", "--json").stdout)
 
-        self.assertEqual("delivery", claim["role"])
-        self.assertEqual("delivery-1", claim["display_id"])
+        self.assertEqual("agent", claim["role"])
+        self.assertEqual("coding", claim["task"])
+        self.assertEqual("agent-1", claim["display_id"])
         self.assertTrue(claim["agent_uid"].startswith("agt_"))
         self.assertTrue(claim["mailbox"].startswith(".agent-local/mailboxes/"))
 
@@ -324,7 +344,8 @@ class AgentRegistryCliTest(unittest.TestCase):
                 holder.stderr.close()
 
         self.assertGreaterEqual(elapsed, 1.0)
-        self.assertEqual("doc", claim["role"])
+        self.assertEqual("agent", claim["role"])
+        self.assertEqual("doc", claim["task"])
         registry = self.read_registry()
         self.assertEqual(1, registry["agent_count"])
         self.assertEqual(claim["agent_uid"], registry["agents"][0]["agent_uid"])
@@ -356,17 +377,17 @@ class AgentRegistryCliTest(unittest.TestCase):
 
         self.assertIn("# Agent Work Checklist for delivery-1", content)
         self.assertIn(
-            "- [ ] Check the latest completed CI result for the previous push before new delivery work. <!-- item-id: role.delivery.check-latest-ci -->",
+            "- [ ] Check completed CI before changing code or delivery tooling. <!-- item-id: task.check-ci -->",
             content,
         )
         self.assertIn(
-            "- [ ] Leave one open `Delivery Continuation Note` in the delivery mailbox at the end of the work item. <!-- item-id: role.delivery.leave-continuation-handoff -->",
+            "- [ ] Classify failures and reproduce the failing check. <!-- item-id: task.delivery.triage -->",
             content,
         )
 
     def test_touch_and_finish_accept_agent_uid(self) -> None:
         self.write_agents_md()
-        self.write_role_checklist("coding")
+        self.write_role_checklist("agent")
         claim = json.loads(self.run_cli("claim", "coding", "--scope", "lease-test", "--json").stdout)
         agent_uid = claim["agent_uid"]
         display_id = claim["display_id"]
@@ -376,7 +397,7 @@ class AgentRegistryCliTest(unittest.TestCase):
         self.assertEqual(display_id, start["display_id"])
         self.assertEqual(f".agent-local/agents/{agent_uid}/checklists/AGENTS-bootstrap-checklist.md", start["bootstrap_output"])
         self.assertEqual(
-            f".agent-local/agents/{agent_uid}/checklists/ROLE-coding-bootstrap-checklist.md",
+            f".agent-local/agents/{agent_uid}/checklists/ROLE-agent-bootstrap-checklist.md",
             start["role_bootstrap_output"],
         )
         self.assertTrue((self.root / start["bootstrap_output"]).exists())
@@ -432,8 +453,9 @@ class AgentRegistryCliTest(unittest.TestCase):
         registry = self.read_registry()
         old_entry = next(entry for entry in registry["agents"] if entry["agent_uid"] == "agt_old")
 
-        self.assertEqual("coding", claim["role"])
-        self.assertEqual("coding-1", claim["display_id"])
+        self.assertEqual("agent", claim["role"])
+        self.assertEqual("coding", claim["task"])
+        self.assertEqual("agent-1", claim["display_id"])
         self.assertIsNone(old_entry["current_display_id"])
         resume_payload = json.loads(resume.stdout)
         self.assertEqual(2, resume.returncode)
@@ -535,7 +557,8 @@ class AgentRegistryCliTest(unittest.TestCase):
 
         self.assertEqual("agt_old", takeover["stale_agent_uid"])
         self.assertTrue(takeover["replacement_agent_uid"].startswith("agt_"))
-        self.assertEqual("coding-1", takeover["replacement_display_id"])
+        self.assertEqual("agent-1", takeover["replacement_display_id"])
+        self.assertEqual("coding", takeover["task"])
         self.assertEqual(takeover["replacement_agent_uid"], old_entry["superseded_by"])
         self.assertEqual("agt_old", new_entry["recovery_of"])
         self.assertEqual("active", new_entry["status"])
@@ -757,7 +780,7 @@ class AgentRegistryCliTest(unittest.TestCase):
             content,
         )
         self.assertIn(
-            "- [ ] Run `scripts/check-plan-refresh.py` after each completed doc work item while preparing next items. <!-- item-id: role.doc.check-plan-refresh -->",
+            "- [ ] Verify planning claims against landed changes and open handoffs. <!-- item-id: task.doc.evidence -->",
             content,
         )
         self.assertIn(
@@ -821,7 +844,7 @@ class AgentRegistryCliTest(unittest.TestCase):
             self.run_cli(
                 "work-checklist-mark",
                 "agt_doc",
-                "role.doc.check-plan-refresh",
+                "task.doc.evidence",
                 "--json",
             ).stdout
         )
@@ -830,7 +853,7 @@ class AgentRegistryCliTest(unittest.TestCase):
 
         self.assertEqual("checked", result["state"])
         self.assertIn(
-            "- [X] Run `scripts/check-plan-refresh.py` after each completed doc work item while preparing next items. <!-- item-id: role.doc.check-plan-refresh -->",
+            "- [X] Verify planning claims against landed changes and open handoffs. <!-- item-id: task.doc.evidence -->",
             content,
         )
 

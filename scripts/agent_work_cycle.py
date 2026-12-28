@@ -30,7 +30,9 @@ from item_id_checklist import (
     split_workcycle_checklist_path,
 )
 from item_id_checklist_mark import ItemIdChecklistMarkError, update_checklist_items
+from agent_bootstrap_ci import lookup_latest_completed_ci, next_ci_action
 from agent_guard import check_agent
+from agent_tasks import AGENT_ROLE, CONTINUATION_HEADINGS, TASKS, accepts_continuation, task_for
 from render_next_work_items import NextWorkItemsError, render_payload as render_next_work_items_payload
 
 
@@ -47,11 +49,6 @@ SHARED_FALLBACK_MAILBOX_PATHS = [
     ROOT_DIR / ".agent-local" / "coding-to-doc.md",
     ROOT_DIR / ".agent-local" / "doc-to-coding.md",
 ]
-ROLE_OPEN_HANDOFF_HEADINGS = {
-    "coding": "Work Continuation Handoff",
-    "delivery": "Delivery Continuation Note",
-    "doc": "Doc Continuation Note",
-}
 # Items that must almost always be `checked`, not `not-needed`, in a real work
 # cycle batch.  If any of these are `[-]` at `end` time the tool reports them
 # and returns exit code 2.
@@ -114,10 +111,14 @@ class WorkCycleArgumentParser(argparse.ArgumentParser):
         super().error(message)
 
 
-def run_registry(command: str, agent_ref: str, *, scope: str | None = None) -> dict[str, str]:
+def run_registry(
+    command: str, agent_ref: str, *, scope: str | None = None, task: str | None = None
+) -> dict[str, str]:
     cmd = [sys.executable, str(REGISTRY_SCRIPT), command, agent_ref]
     if scope:
         cmd.extend(["--scope", scope])
+    if task:
+        cmd.extend(["--task", task])
     cmd.append("--json")
     proc = subprocess.run(
         cmd,
@@ -178,6 +179,7 @@ def parse_args() -> argparse.Namespace:
     )
     parser.add_argument("agent_ref", help="agent_uid or current display_id")
     parser.add_argument("paths", nargs="*", help="repo-relative or absolute file paths to record for record-paths")
+    parser.add_argument("--task", choices=TASKS, help="set checks for begin (default: keep current task)")
     parser.add_argument("--scope", help="scope label to append to the timestamp line")
     parser.add_argument(
         "--phase-timings",
@@ -190,6 +192,8 @@ def parse_args() -> argparse.Namespace:
         help="allow an explicit non-normal closeout when the agent is blocked by agent_guard",
     )
     args = parser.parse_args(argv)
+    if args.task and args.stage != "begin":
+        raise WorkCycleError("--task is only valid for begin")
     if args.stage == "record-paths":
         if not args.paths:
             raise WorkCycleError(
@@ -211,6 +215,8 @@ def emit_registry_summary(payload: dict[str, str]) -> None:
         print(f"display_id: {payload['display_id']}")
     if "role" in payload:
         print(f"role: {payload['role']}")
+    if "task" in payload:
+        print(f"task: {payload['task']}")
     if "previous_status" in payload:
         print(f"previous_status: {payload['previous_status']}")
     if "current_status" in payload:
@@ -550,6 +556,7 @@ def load_bootstrap_reviewed_handoff(agent_uid: str) -> dict[str, object] | None:
 def build_next_work_items_payload(
     *,
     agent_role: str,
+    agent_task: str,
     compaction_detected: bool,
     scope: str | None = None,
     same_role_handoff: dict[str, object] | None = None,
@@ -558,6 +565,7 @@ def build_next_work_items_payload(
 ) -> dict[str, object]:
     payload: dict[str, object] = {
         "role": agent_role,
+        "task": agent_task,
         "compaction_detected": compaction_detected,
     }
     if locale:
@@ -803,8 +811,7 @@ def resolve_preferred_response_locale() -> str | None:
 
 
 def extract_latest_open_same_role_handoff(mailbox_path: Path, *, agent_role: str) -> dict[str, object] | None:
-    own_heading = ROLE_OPEN_HANDOFF_HEADINGS.get(agent_role)
-    if own_heading is None:
+    if agent_role not in CONTINUATION_HEADINGS:
         return None
 
     latest_open: dict[str, object] | None = None
@@ -827,7 +834,7 @@ def extract_latest_open_same_role_handoff(mailbox_path: Path, *, agent_role: str
         if raw_line.startswith("## "):
             finish_section()
             current_heading = raw_line[3:].strip()
-            in_own = current_heading == own_heading
+            in_own = accepts_continuation(agent_role, current_heading)
             if in_own:
                 section = {
                     "current_state": [],
@@ -894,6 +901,7 @@ def write_next_work_items_outputs(
     agent_uid: str,
     batch_num: int,
     agent_role: str,
+    agent_task: str,
     compaction_detected: bool,
     scope: str | None = None,
     same_role_handoff: dict[str, object] | None = None,
@@ -905,6 +913,7 @@ def write_next_work_items_outputs(
     spec_path.parent.mkdir(parents=True, exist_ok=True)
     payload = build_next_work_items_payload(
         agent_role=agent_role,
+        agent_task=agent_task,
         compaction_detected=compaction_detected,
         scope=scope,
         same_role_handoff=same_role_handoff,
@@ -1468,8 +1477,7 @@ def scan_scrutinized_not_needed_items(
 
 def extract_open_handoff_scope(mailbox_path: Path, *, agent_role: str) -> str | None:
     """Return the scope of the latest open same-role handoff, or None if absent."""
-    own_heading = ROLE_OPEN_HANDOFF_HEADINGS.get(agent_role)
-    if own_heading is None:
+    if agent_role not in CONTINUATION_HEADINGS:
         return None
 
     current_heading: str | None = None
@@ -1483,7 +1491,7 @@ def extract_open_handoff_scope(mailbox_path: Path, *, agent_role: str) -> str | 
             if in_own and section_open:
                 last_open_scope = section_scope
             current_heading = line[3:].strip()
-            in_own = current_heading == own_heading
+            in_own = accepts_continuation(agent_role, current_heading)
             section_open = False
             section_scope = None
             continue
@@ -1504,8 +1512,7 @@ def scan_open_handoffs(mailbox_path: Path, *, agent_role: str) -> dict[str, list
     if not mailbox_path.exists():
         raise WorkCycleError(f"missing mailbox file: {mailbox_path.relative_to(ROOT_DIR)}")
 
-    own_heading = ROLE_OPEN_HANDOFF_HEADINGS.get(agent_role)
-    if own_heading is None:
+    if agent_role not in CONTINUATION_HEADINGS:
         raise WorkCycleError(f"unsupported agent role for mailbox validation: {agent_role}")
 
     same_role_open_lines: list[int] = []
@@ -1516,7 +1523,7 @@ def scan_open_handoffs(mailbox_path: Path, *, agent_role: str) -> dict[str, list
             current_heading = line[3:].strip()
             continue
         if line.strip() == "- Status: open":
-            if current_heading == own_heading:
+            if accepts_continuation(agent_role, current_heading):
                 same_role_open_lines.append(index)
             else:
                 other_role_open_lines.append(index)
@@ -1739,9 +1746,12 @@ def validate_closeout(agent: dict, latest_batch: int, mailbox_path: Path, guard_
     emit_shared_fallback_summary(shared_fallback_records)
     same_role_open_count = len(open_handoff_lines["same_role"])
     other_role_open_count = len(open_handoff_lines["other_role"])
-    mailbox_pending = other_role_open_count > 1
-    if not bootstrap_batch:
+    mailbox_pending = other_role_open_count > 1 or same_role_open_count > 1
+    if blocked or (agent_role != AGENT_ROLE and not bootstrap_batch):
         mailbox_pending = mailbox_pending or same_role_open_count != 1
+    if blocked and agent_role == AGENT_ROLE and registry_scope != handoff_scope:
+        print("blocked_handoff_pending: leave a continuation for the current scope")
+        mailbox_pending = True
     shared_fallback_pending = any(record["over_limit"] for record in shared_fallback_records)
     not_needed_pending = len(not_needed_violations) > 0
     push_pending = push_status.get("required") is True and push_status.get("ok") is not True
@@ -1845,17 +1855,22 @@ def close_cycle(args: argparse.Namespace, agent: dict, guard_result: dict, label
         mailbox_path,
         agent_role=agent_role,
     )
+    if (same_role_handoff and agent_role == AGENT_ROLE
+            and same_role_handoff.get("scope") not in {None, agent.get("scope")}):
+        # An earlier task may still have an open continuation in this mailbox.
+        same_role_handoff = None
     if same_role_handoff is None and bootstrap_batch:
         same_role_handoff = load_bootstrap_reviewed_handoff(agent_uid)
-    sync_cadence = (
-        load_sync_cadence()
-        if bootstrap_batch and agent_role == "doc"
-        else None
-    )
+    task = task_for(agent)
+    changed = load_owned_paths_snapshot(agent_uid, latest_batch)
+    sync_cadence = load_sync_cadence() if task == "doc" or changed else None
+    if sync_cadence is not None:
+        print(f"sync_cadence: {sync_cadence['status']}")
     next_work_items_spec, next_work_items_markdown = write_next_work_items_outputs(
         agent_uid=agent_uid,
         batch_num=latest_batch,
         agent_role=agent_role,
+        agent_task=task,
         compaction_detected=cycle_compaction is not None,
         scope=args.scope or agent.get("scope"),
         same_role_handoff=same_role_handoff,
@@ -1945,7 +1960,7 @@ def main() -> int:
 
     if args.stage == "begin":
         payload = timed_call(
-            phase_timings, "registry_transition", run_registry, "touch", args.agent_ref, scope=args.scope
+            phase_timings, "registry_transition", run_registry, "touch", args.agent_ref, scope=args.scope, task=args.task
         )
     agent = timed_call(phase_timings, "resolve_agent_status", registry_entry, args.agent_ref)
     agent_uid = agent["agent_uid"]
@@ -1981,6 +1996,13 @@ def main() -> int:
         timed_call(phase_timings, "mark_begin_checklist_defaults", set_checklist_item_states, workcycle_path, updates)
         batch_num = checklist_result.get("batch_num")
         if isinstance(batch_num, int):
+            # Bootstrap handles batch 1 so it can attach CI evidence to the startup checklist.
+            if batch_num > 1:
+                task = task_for(agent)
+                ci = timed_call(phase_timings, "latest_completed_ci", lookup_latest_completed_ci, ROOT_DIR, task)
+                if ci is not None:
+                    print("latest_completed_ci: " + json.dumps(ci, sort_keys=True))
+                    print("ci_action: " + str(next_ci_action(task, ci, locale=resolve_preferred_response_locale())))
             started_at = perf_counter()
             store_git_state_snapshot(agent_uid, batch_num)
             store_owned_paths_snapshot(agent_uid, batch_num, set())

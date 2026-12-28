@@ -396,7 +396,10 @@ def supersede_open_entries(content: str, *, open_slot: str) -> tuple[str, int]:
             continue
         if line.strip() != OPEN_STATUS_LINE:
             continue
-        if OPEN_HANDOFF_HEADING_SLOTS.get(current_heading) != open_slot:
+        slot = OPEN_HANDOFF_HEADING_SLOTS.get(current_heading)
+        if open_slot == "continuation" and slot in {"coding", "doc", "delivery"}:
+            slot = "continuation"
+        if slot != open_slot:
             continue
         prefix = line[: len(line) - len(line.lstrip())]
         lines[index] = f"{prefix}- Status: superseded"
@@ -571,7 +574,11 @@ def create_entry(args: argparse.Namespace) -> dict[str, object]:
         existing_content,
         entry_text,
         supersede_open=template.status == "open",
-        open_slot=template.open_slot,
+        open_slot=(
+            "continuation"
+            if source_role == "agent" and template.open_slot in {"coding", "doc", "delivery"}
+            else template.open_slot
+        ),
     )
     mailbox_path.write_text(updated_content, encoding="utf-8")
 

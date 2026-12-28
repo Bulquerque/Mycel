@@ -10,7 +10,7 @@ Start with the lightest path that covers the request. Apply [local settings](./A
 | Read-only review | Check `git status -sb` and identify the reviewed revision with `git rev-parse --short HEAD`. Note any relevant local changes. Report findings, evidence and limits. Leave the registry and mailbox unchanged. |
 | Implementation, publishing or coordinated work | Use the tracked cycle below. This includes writing a report into the repo, taking over a task and leaving a durable handoff. |
 
-When a review turns into a fix, start tracking before the first edit. A follow-up question within an active cycle stays in that cycle. Honor explicit role or bootstrap requests. These paths do not change GitHub identity, write permissions or agent blocks.
+When a review turns into a fix, start tracking before the first edit. A follow-up question within an active cycle stays in that cycle. Honor explicit task or bootstrap requests. These paths do not change GitHub identity, write permissions or agent blocks.
 
 ## Git workflow
 
@@ -19,15 +19,11 @@ When a review turns into a fix, start tracking before the first edit. A follow-u
 - If another chat's unpushed work is in the range, isolate your own commits on the current remote base. Never add a foreign SHA to the allowlist to pass the check.
 - If `origin/main` moved, fetch and rebase your own work, review the updated range and use the new SHAs. Never force-push or push a local branch name.
 - During rebase conflicts, preserve user changes first, then already-pushed `origin/main` changes from other chats, and then re-apply this chat's work on top; if the conflict cannot be resolved confidently, stop and ask the user instead of guessing.
-- Use `scripts/check-plan-refresh.py` to manage planning cadence: `sync doc` is due after 10 commits, `sync issue` is due after 10 commits, and `sync web` is due after 20 commits.
-- The `doc` role owns `scripts/check-plan-refresh.py` and must run it after each completed work item while preparing next items; if it reports `due`, include the due planning surfaces in the next items. `coding` and `delivery` agents must not run it.
-- When `coding` or `delivery` work produces roadmap, checklist, progress-page, issue-triage, or process-status material that may affect planning sync, hand that material to `doc` through the registry mailbox instead of running `scripts/check-plan-refresh.py` directly.
-- Before starting `sync doc` or `sync web`, `doc` must scan the relevant handoff mailboxes for recent open or unresolved planning notes and use them as collection input for the sync batch.
-- If the planning-refresh cadence checker reports `due`, use [`docs/PLANNING-SYNC-PLAN.md`](docs/PLANNING-SYNC-PLAN.md) as the single entry point for the next planning-sync batch.
+- Keep documentation in sync with the change. At `end`, the tool checks planning cadence for documentation work and batches with recorded paths. Review due surfaces via [PLANNING-SYNC-PLAN.md](docs/PLANNING-SYNC-PLAN.md). The thresholds are 10 commits for `sync doc` and `sync issue`, and 20 for `sync web`. A reminder grants no new publication permission.
+- Before a planning sync, review relevant open mailbox notes and verify them against landed changes.
 - Do not check CI immediately after each push, since the workflow may still be running.
-- Only the `coding` and `delivery` roles check the latest completed CI status for the previous push before starting the next piece of work and report any failures.
+- Check the latest completed CI before code or delivery work. Report failures or an unavailable lookup. Skip CI for documentation-only work. For mixed work, use `coding` or `delivery` and update the affected docs in the same cycle.
 - When deciding whether a checklist closure claim still stands after follow-up fixes, treat the latest green landed commit for that change as the validation point; the first commit that introduced the change does not itself need to be the green one if a later landed fix preserves the same substantive closure.
-- The `doc` role does not check CI.
 
 ## Git identity (User vs Agent)
 - User commits should keep the user's normal local git identity.
@@ -42,12 +38,11 @@ When a review turns into a fix, start tracking before the first edit. A follow-u
 - If [`AGENTS-LOCAL.md`](./AGENTS-LOCAL.md) exists, apply it together with this file for repo-local or user-local communication, language, timezone, or workflow overlays.
 
 ## Documentation layering
-- Treat this file, [`AGENTS.md`](./AGENTS.md), as the canonical source for shared agent-process rules that apply across roles and chats.
+- Treat this file, [`AGENTS.md`](./AGENTS.md), as the canonical source for shared agent-process rules that apply across tasks and chats.
 - Treat [`AGENTS-LOCAL.md`](./AGENTS-LOCAL.md) as the canonical overlay for repo-local or user-local variations on those shared rules.
 - Treat [`docs/AGENT-REGISTRY.md`](docs/AGENT-REGISTRY.md) as the registry-specific source for agent identity, mailbox, lifecycle, recovery, and coordination details; keep shared workflow restatements there short and point back to this file when possible.
-- Treat [`docs/ROLE-CHECKLISTS/README.md`](docs/ROLE-CHECKLISTS/README.md) as the checklist-system source for role-checklist layout, copy locations, and shared checklist conventions.
-- Treat the tracked role checklist sources under [`docs/ROLE-CHECKLISTS/`](docs/ROLE-CHECKLISTS/README.md) as role-specific delta documents; they should add role-specific requirements and avoid restating shared process rules except for a short pointer when needed.
-- When multiple agent-process Markdown files overlap, keep the normative shared rule in the highest-layer document and trim lower-layer documents to the role-specific or system-specific details plus a clear link back here.
+- Treat [`docs/ROLE-CHECKLISTS/README.md`](docs/ROLE-CHECKLISTS/README.md) as the checklist-system source for task checklist layout, copy locations, and shared checklist conventions.
+- [agent.md](docs/ROLE-CHECKLISTS/agent.md) holds the task checks for every agent. Keep shared policy here and link to it from the more specific guides.
 
 ## Terminology
 - `work item` means the concrete task the agent is currently trying to complete for the user.
@@ -72,8 +67,8 @@ When a review turns into a fix, start tracking before the first edit. A follow-u
   - scan the repo root with `ls`
   - read `AGENTS-LOCAL.md` if it exists, then read `.agent-local/dev-setup-status.md`
   - read [`docs/ROLE-CHECKLISTS/README.md`](docs/ROLE-CHECKLISTS/README.md), then read [`docs/AGENT-REGISTRY.md`](docs/AGENT-REGISTRY.md) and `.agent-local/agents.json`
-  - run `scripts/agent_bootstrap.py <role> --model-id <model_id>` or `scripts/agent_bootstrap.py auto --model-id <model_id>`
-  - if the role is `coding` or `delivery`, check the latest completed CI result for the previous push before starting implementation or delivery follow-up
+  - run `python3 scripts/agent_bootstrap.py --model-id <model_id> --task <coding|doc|delivery> --scope "<work item>"`
+  - every new chat claims one `agent` UID. Multiple agents can work concurrently on separate scopes. Choose checks by task, independently of other agents. The default is `coding`. Existing positional task names and `auto` still work.
 - The fast path is the default startup flow. Defer broad context gathering until task work begins unless recovery, takeover, or an explicit user request requires it sooner.
 - Default deferred reads after bootstrap:
   - `ROADMAP.md` and other broad planning docs
@@ -88,25 +83,24 @@ When a review turns into a fix, start tracking before the first edit. A follow-u
   - If `.agent-local/dev-setup-status.md` is missing or does not say `Status: ready`, read [`docs/DEV-SETUP.md`](docs/DEV-SETUP.md), ensure the required setup items are satisfied, and refresh `.agent-local/dev-setup-status.md` with the repo-local dev-setup status tool. <!-- item-id: bootstrap.refresh-dev-setup-when-needed -->
   - Use [`.agent-local/DEV-SETUP-STATUS.example.md`](.agent-local/DEV-SETUP-STATUS.example.md) as the template for the local status file. <!-- item-id: bootstrap.dev-setup-template -->
 - Agent startup:
-  - Before starting role-specific checklist work, read [`docs/ROLE-CHECKLISTS/README.md`](docs/ROLE-CHECKLISTS/README.md) as the entry point for canonical role checklist sources and per-agent checklist copy locations. <!-- item-id: bootstrap.read-role-checklists -->
-  - For multi-agent startup and role assignment, read [`docs/AGENT-REGISTRY.md`](docs/AGENT-REGISTRY.md) first, then read the local registry file `.agent-local/agents.json`, and use the registry tool for role assignment and startup state. <!-- item-id: bootstrap.read-agent-registry -->
-  - Preferred fast path after reading the startup instructions: `scripts/agent_bootstrap.py <role> --model-id <model_id>` to perform the repo-standard bootstrap flow without front-loading broader task research.
-  - If the user has already assigned a role, or has explicitly asked to bootstrap/start/claim an agent after reading `AGENTS.md`, complete the repo-standard bootstrap flow immediately instead of asking for confirmation to start bootstrap. A request to inspect, review, quote, or edit `AGENTS.md` by itself is not a bootstrap trigger. <!-- item-id: bootstrap.no-confirm-after-role-read -->
-  - If the user did not assign a role for the new chat, use the registry tool to auto-claim a role, then tell the user which role was claimed before moving on to task work. <!-- item-id: bootstrap.claim-auto -->
-  - A new chat should claim a fresh agent for itself, even when the role matches an older inactive agent. Only use `resume-check` or `recover` when the same returning chat is resuming its own existing `agent_uid`. <!-- item-id: bootstrap.claim-fresh-agent-for-new-chat -->
-  - At the end of bootstrap, read the latest open same-role handoff from another agent when one exists, review it and flag any overlap with the task. <!-- item-id: bootstrap.review-latest-same-role-handoff -->
+  - Before starting checklist work, read [`docs/ROLE-CHECKLISTS/README.md`](docs/ROLE-CHECKLISTS/README.md) as the entry point for the shared agent checklist and per-agent checklist copy locations. <!-- item-id: bootstrap.read-role-checklists -->
+  - For tracked startup, read [`docs/AGENT-REGISTRY.md`](docs/AGENT-REGISTRY.md) first, then read the local registry file `.agent-local/agents.json`, and confirm the active scopes before editing. <!-- item-id: bootstrap.read-agent-registry -->
+  - When the user requests implementation or explicit bootstrap, start directly. Reading this file alone does not trigger bootstrap. <!-- item-id: bootstrap.no-confirm-after-role-read -->
+  - If no task was specified, select the checks that match the requested work. <!-- item-id: bootstrap.claim-auto -->
+  - Claim a fresh UID in a new chat. Only the same returning chat may use `resume-check` or `recover` on its existing UID. <!-- item-id: bootstrap.claim-fresh-agent-for-new-chat -->
+  - Check any relevant open handoff from an inactive peer. Leave active owners in control of their scopes. <!-- item-id: bootstrap.review-latest-same-role-handoff -->
   - The registry tool generates the agent's bootstrap checklist template at `.agent-local/agents/<agent_uid>/checklists/AGENTS-bootstrap-checklist.md` if it does not exist yet.
 
 ## Work Cycle Workflow
 
-- For a returning agent, run `python3 scripts/agent_work_cycle.py begin <agent_ref> --scope "<work item>"` once. The tool already updates the registry. <!-- item-id: workflow.touch-work-cycle -->
+- For a returning agent, run `python3 scripts/agent_work_cycle.py begin <agent_ref> --task <coding|doc|delivery> --scope "<work item>"` once. Omitting `--task` keeps the previous task. Changing tasks preserves the UID and mailbox. <!-- item-id: workflow.touch-work-cycle -->
 - Check `git status -sb` and preserve unrelated changes. <!-- item-id: bootstrap.git-status -->
 - Install additional tools only as needed unless the user opts out. <!-- item-id: workflow.install-needed-tools -->
 - Before editing, share the plan and relevant repository state. <!-- item-id: workflow.reply-with-plan-and-status -->
 - Record touched source files with `python3 scripts/agent_work_cycle.py record-paths <agent_ref> <path>...`. Summarize what changed, verification, push status and remaining limits. Include a detailed table only when helpful. <!-- item-id: workflow.files-changed-summary -->
-- After bootstrap batch 1, leave exactly one open same-role handoff and at most one open cross-role handoff. Use `scripts/mailbox_handoff.py` to supersede the previous entry automatically. <!-- item-id: workflow.mailbox-handoff-each-cycle -->
+- Leave a continuation for unfinished or blocked work and a planning handoff if someone else needs to follow up. Completed solo work needs neither. Keep at most one open entry of each kind using `scripts/mailbox_handoff.py`. <!-- item-id: workflow.mailbox-handoff-each-cycle -->
 - For an assigned GitHub issue, report the result, verification and remaining work there when authorized. <!-- item-id: workflow.github-issue-update-after-cycle -->
-- Run `python3 scripts/agent_work_cycle.py end <agent_ref>`. It checks the shared and role workcycle lists, plus their bootstrap lists in batch 1, handoffs and publication of owned changes. On failure, correct the reported problem in the same batch and retry `end`. Only successful closeout marks the agent inactive. <!-- item-id: workflow.finish-work-cycle -->
+- Run `python3 scripts/agent_work_cycle.py end <agent_ref>`. It checks the shared and task workcycle lists, plus their bootstrap lists in batch 1, handoffs and publication of owned changes. On failure, correct the reported problem in the same batch and retry `end`. Only successful closeout marks the agent inactive. <!-- item-id: workflow.finish-work-cycle -->
 
 The tool retains timestamps and suggested next steps locally. It also handles mailbox and checklist retention. The normal success signal is exit code zero. A blocked closeout is a separate recovery operation.
 

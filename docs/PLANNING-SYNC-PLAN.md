@@ -258,9 +258,9 @@ Use `scripts/check-plan-refresh.py` as the planning-refresh cadence checker.
 
 Ownership:
 
-- the active `doc` agent owns this check and must run it
-- `coding` agents do not run this script
-- instead, `coding` agents hand off sync-relevant implementation and issue-triage material through their registry mailbox so `doc` can collect it before the next planning-sync batch
+- `agent_work_cycle.py end` checks cadence after a documentation task or a batch with recorded paths
+- any agent can run `python3 scripts/check-plan-refresh.py` when planning a sync
+- review affected docs in the same change and leave a planning note if another agent must follow up
 - `sync doc` is due at 10 commits
 - `sync issue` is due at 10 commits
 - `sync web` is due at 20 commits
@@ -284,13 +284,13 @@ in the next planning-sync batch, even if no single change forced an update.
 For a meaningful implementation batch:
 
 1. land the code and tests
-2. if the work may affect planning surfaces, leave a mailbox handoff note for `doc`
+2. update affected docs and leave a note for any remaining planning work that someone else must pick up
 3. decide whether checklist status changed
 4. decide whether roadmap emphasis changed
 5. update GitHub Issues
 6. update `docs/PROGRESS.md`
 7. update `pages/progress.html`
-8. run the relevant verification checks; the plan-refresh cadence check remains doc-owned
+8. run the relevant verification checks and review the cadence result at closeout
 
 For a `sync plan` batch:
 

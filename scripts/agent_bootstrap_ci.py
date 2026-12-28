@@ -205,8 +205,8 @@ def _not_applicable_ci_result(
     }
 
 
-def lookup_latest_completed_ci(root_dir: Path, role: str) -> dict[str, Any] | None:
-    if role not in {"coding", "delivery"}:
+def lookup_latest_completed_ci(root_dir: Path, task: str) -> dict[str, Any] | None:
+    if task not in {"coding", "delivery"}:
         return None
     try:
         previous_push_head = _resolve_previous_push_head(root_dir)
@@ -381,13 +381,13 @@ def _delivery_ci_action(latest_ci: dict[str, Any] | None, *, locale: str | None)
 
 
 def next_ci_action(
-    role: str,
+    task: str,
     latest_ci: dict[str, Any] | None,
     *,
     locale: str | None = None,
 ) -> str | None:
-    if role == "coding":
+    if task == "coding":
         return _coding_ci_action(latest_ci, locale=locale)
-    if role == "delivery":
+    if task == "delivery":
         return _delivery_ci_action(latest_ci, locale=locale)
     return None

@@ -31,6 +31,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.root = Path(self.temp_dir.name)
         (self.root / "scripts").mkdir(parents=True, exist_ok=True)
         (self.root / ".agent-local").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / "scripts" / "agent_tasks.py", self.root / "scripts")
+        shutil.copy2(REPO_ROOT / "scripts" / "agent_bootstrap_ci.py", self.root / "scripts")
         shutil.copy2(SOURCE_WORK_CYCLE, self.root / "scripts" / "agent_work_cycle.py")
         shutil.copy2(SOURCE_REGISTRY, self.root / "scripts" / "agent_registry.py")
         shutil.copy2(SOURCE_TIMESTAMP, self.root / "scripts" / "agent_timestamp.py")
@@ -423,7 +425,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_begin_touches_agent_and_prints_before_work_line(self) -> None:
         self.write_agents_md()
-        self.write_role_checklist("doc")
+        self.write_role_checklist("agent")
         claim = self.run_registry("claim", "doc", "--scope", "timestamp-wrapper")
         agent_uid = claim["agent_uid"]
         self.run_registry("start", agent_uid)
@@ -436,17 +438,17 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertIn(f"workcycle_output: .agent-local/agents/{agent_uid}/checklists/AGENTS-workcycle-checklist-1.md", proc.stdout)
         self.assertIn(
-            f"role_workcycle_output: .agent-local/agents/{agent_uid}/checklists/ROLE-doc-workcycle-checklist-1.md",
+            f"role_workcycle_output: .agent-local/agents/{agent_uid}/checklists/ROLE-agent-workcycle-checklist-1.md",
             proc.stdout,
         )
         self.assertIn("batch_num: 1", proc.stdout)
         self.assertIn(f"closeout_command: python3 scripts/agent_work_cycle.py end {agent_uid}", proc.stdout)
         self.assertIn(f"agent_uid: {agent_uid}", proc.stdout)
         self.assertIn("current_status: active", proc.stdout)
-        self.assertIn(f"Before work | doc-1 ({agent_uid}) | timestamp-wrapper", proc.stdout)
+        self.assertIn(f"Before work | agent-1 ({agent_uid}) | timestamp-wrapper", proc.stdout)
         self.assertIn("- [-] Leave a mailbox handoff <!-- item-id: workflow.mailbox-handoff-each-cycle -->", checklist)
         self.assertTrue(
-            (self.root / f".agent-local/agents/{agent_uid}/checklists/ROLE-doc-workcycle-checklist-1.md").exists()
+            (self.root / f".agent-local/agents/{agent_uid}/checklists/ROLE-agent-workcycle-checklist-1.md").exists()
         )
 
     def test_begin_updates_registry_scope_when_scope_is_provided(self) -> None:
@@ -459,7 +461,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         status = self.run_registry("status", agent_uid)
 
         self.assertEqual(0, proc.returncode)
-        self.assertIn("Before work | doc-1", proc.stdout)
+        self.assertIn("Before work | agent-1", proc.stdout)
         self.assertEqual("updated-cycle-scope", status["agents"][0]["scope"])
 
     def test_record_paths_updates_latest_active_batch_owned_paths_snapshot(self) -> None:
@@ -493,7 +495,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertEqual(0, proc.returncode)
         self.assertIn("workcycle_output:", proc.stdout)
         self.assertIn(f"closeout_command: python3 scripts/agent_work_cycle.py end {agent_uid}", proc.stdout)
-        self.assertIn(f"Before work | doc-1 ({agent_uid}) | timestamp-wrapper", proc.stdout)
+        self.assertIn(f"Before work | agent-1 ({agent_uid}) | timestamp-wrapper", proc.stdout)
 
     def test_start_rejects_model_id_with_targeted_guidance(self) -> None:
         self.write_agents_md()
@@ -545,7 +547,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertEqual(0, proc.returncode)
         self.assertIn(f"agent_uid: {agent_uid}", proc.stdout)
         self.assertIn("current_status: inactive", proc.stdout)
-        self.assertIn(f"After work | doc-1 ({agent_uid}) | timestamp-wrapper", proc.stdout)
+        self.assertIn(f"After work | agent-1 ({agent_uid}) | timestamp-wrapper", proc.stdout)
         self.assertIn("bootstrap_batch: true", proc.stdout)
         self.assertIn("checklists_checked: 2", proc.stdout)
         self.assertIn("unchecked_items: 0", proc.stdout)
@@ -563,7 +565,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         proc = self.run_cli("begin", agent_uid, "--scope", "ci-triage")
 
-        self.assertIn(f"Before work | delivery-1 ({agent_uid}/gpt-5.4/medium) | ci-triage", proc.stdout)
+        self.assertIn(f"Before work | agent-1 ({agent_uid}/gpt-5.4/medium) | ci-triage", proc.stdout)
 
     def test_begin_omits_token_usage_when_available(self) -> None:
         self.write_agents_md()
@@ -585,7 +587,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         )
 
         self.assertIn(
-            f"Before work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper",
+            f"Before work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper",
             proc.stdout,
         )
         self.assertNotIn("last thread turn:", proc.stdout)
@@ -613,7 +615,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             extra_env={"CODEX_THREAD_ID": "019d23a1-c85f-7d53-a4bb-075ea6504302"},
         )
 
-        self.assertIn(f"Before work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper", proc.stdout)
+        self.assertIn(f"Before work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper", proc.stdout)
         self.assertNotIn("last thread turn:", proc.stdout)
         self.assertNotIn("500,000 tok", proc.stdout)
 
@@ -718,7 +720,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_role_items_block_finish_and_retry_uses_same_batch(self) -> None:
         self.write_agents_md()
-        self.write_role_checklist("doc")
+        self.write_role_checklist("agent")
         uid = self.run_registry("claim", "doc", "--scope", "role checks")["agent_uid"]
         start = self.run_registry("start", uid)
         self.mark_bootstrap_defaults(start["bootstrap_output"])
@@ -730,9 +732,9 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assert_pending(uid, failed)
         self.assertIn("checklists_checked: 4", failed.stdout)
         self.assertIn("unchecked_items: 2", failed.stdout)
-        self.set_checklist_state(start["role_bootstrap_output"], "doc.bootstrap.one", "X", "Role bootstrap")
-        cycle = f"{folder}/ROLE-doc-workcycle-checklist-1.md"
-        self.set_checklist_state(cycle, "doc.workflow.one", "X", "Role workflow")
+        self.set_checklist_state(start["role_bootstrap_output"], "agent.bootstrap.one", "X", "Role bootstrap")
+        cycle = f"{folder}/ROLE-agent-workcycle-checklist-1.md"
+        self.set_checklist_state(cycle, "agent.workflow.one", "X", "Role workflow")
         result = self.run_cli("end", uid)
         self.assertIn("current_status: inactive", result.stdout)
         self.assertEqual(1, result.stdout.count("After work |"))
@@ -740,9 +742,9 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_role_checklist_added_after_bootstrap_matches_current_batch(self) -> None:
         uid = self.prepare_completed_bootstrap_batch()
-        self.write_role_checklist("doc")
+        self.write_role_checklist("agent")
         self.run_cli("begin", uid)
-        path = self.root / f".agent-local/agents/{uid}/checklists/ROLE-doc-workcycle-checklist-2.md"
+        path = self.root / f".agent-local/agents/{uid}/checklists/ROLE-agent-workcycle-checklist-2.md"
         self.assertTrue(path.exists())
         path.unlink()
         failure = self.run_cli("end", uid, check=False)
@@ -843,6 +845,13 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             + "\n",
             encoding="utf-8",
         )
+        missing = self.run_cli("end", agent_uid, "--blocked-closeout", check=False)
+        self.assertEqual(2, missing.returncode)
+        self.assertIn("same_role_open_handoffs: 0", missing.stdout)
+        self.write_mailbox(agent_uid, "## Work Continuation Handoff\n- Status: open\n- Scope: previous\n")
+        stale = self.run_cli("end", agent_uid, "--blocked-closeout", check=False)
+        self.assertEqual(2, stale.returncode)
+        self.assertIn("blocked_handoff_pending:", stale.stdout)
         self.write_mailbox(
             agent_uid,
             (
@@ -909,7 +918,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertEqual(0, proc.returncode)
         self.assertIn(
-            f"After work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K",
+            f"After work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K",
             proc.stdout,
         )
         self.assertIn(
@@ -926,7 +935,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         )
         self.assertNotIn("next_work_items_paste_rule", proc.stdout)
         self.assertEqual(
-            {"compaction_detected": False, "role": "doc"},
+            {"compaction_detected": False, "role": "agent", "task": "doc"},
             self.load_next_work_items_spec(agent_uid, 1),
         )
         self.assertEqual(
@@ -1013,7 +1022,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertEqual(0, second_end.returncode)
         second_spec = self.load_next_work_items_spec(agent_uid, 2)
-        self.assertNotIn(
+        self.assertIn("sync_cadence: due", second_end.stdout)
+        self.assertIn(
             "sync cadence",
             " ".join(item["text"] for item in second_spec["items"]),
         )
@@ -1059,7 +1069,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         )
         self.assertEqual(0, first_end.returncode)
         self.assertIn(
-            f"After work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K",
+            f"After work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K",
             first_end.stdout,
         )
 
@@ -1081,7 +1091,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         )
         self.assertEqual(0, second_end.returncode)
         self.assertIn(
-            f"After work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K",
+            f"After work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K",
             second_end.stdout,
         )
         self.assertNotIn("98,000 tok", second_end.stdout)
@@ -1158,7 +1168,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                         ),
                     }
                 ],
-                "role": "coding",
+                "role": "agent", "task": "coding",
             },
             self.load_next_work_items_spec(agent_uid, 1),
         )
@@ -1216,7 +1226,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertEqual(0, proc.returncode)
         self.assertEqual(
-            {"compaction_detected": False, "locale": "zh-TW", "role": "doc"},
+            {"compaction_detected": False, "locale": "zh-TW", "role": "agent", "task": "doc"},
             self.load_next_work_items_spec(agent_uid, 1),
         )
         self.assertEqual(
@@ -1270,7 +1280,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertEqual(0, proc.returncode)
         self.assertEqual(
-            {"compaction_detected": False, "locale": "zh-TW", "role": "doc"},
+            {"compaction_detected": False, "locale": "zh-TW", "role": "agent", "task": "doc"},
             self.load_next_work_items_spec(agent_uid, 1),
         )
         self.assertEqual(
@@ -1352,7 +1362,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                     }
                 ],
                 "locale": "zh-TW",
-                "role": "coding",
+                "role": "agent", "task": "coding",
             },
             self.load_next_work_items_spec(agent_uid, 1),
         )
@@ -1440,7 +1450,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                     }
                 ],
                 "locale": "zh-TW",
-                "role": "coding",
+                "role": "agent", "task": "coding",
             },
             self.load_next_work_items_spec(agent_uid, 1),
         )
@@ -1515,7 +1525,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                     }
                 ],
                 "locale": "zh-TW",
-                "role": "coding",
+                "role": "agent", "task": "coding",
             },
             self.load_next_work_items_spec(agent_uid, 1),
         )
@@ -1562,7 +1572,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertEqual(0, proc.returncode)
         self.assertIn(
-            f"After work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K",
+            f"After work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K",
             proc.stdout,
         )
 
@@ -1607,7 +1617,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertTrue(after_line.endswith("| compaction detected"), after_line)
         self.assertIn("compact_context_detected_before_after_work: true", proc.stdout)
         self.assertEqual(
-            {"compaction_detected": True, "role": "doc"},
+            {"compaction_detected": True, "role": "agent", "task": "doc"},
             self.load_next_work_items_spec(agent_uid, 1),
         )
         self.assertNotIn("new chat", self.load_next_work_items_markdown(agent_uid, 1))
@@ -1655,7 +1665,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertEqual(0, proc.returncode)
         self.assertIn(
-            f"After work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K | pre-boot +60K | compaction detected",
+            f"After work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K | pre-boot +60K | compaction detected",
             proc.stdout,
         )
         self.assertIn("compact_context_detected_before_after_work: true", proc.stdout)
@@ -1665,7 +1675,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             proc.stdout,
         )
         self.assertEqual(
-            {"compaction_detected": True, "role": "doc"},
+            {"compaction_detected": True, "role": "agent", "task": "doc"},
             self.load_next_work_items_spec(agent_uid, 1),
         )
         self.assertEqual(
@@ -1728,7 +1738,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertEqual(0, proc.returncode)
         self.assertIn(
-            f"After work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K | pre-boot +60K | compaction detected",
+            f"After work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 45K/258K | pre-boot +60K | compaction detected",
             proc.stdout,
         )
         self.assertIn("compact_context_detected_before_after_work: true", proc.stdout)
@@ -1793,7 +1803,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertEqual(0, proc.returncode)
         self.assertIn(
-            f"After work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 150K/258K | +50K this cycle est.",
+            f"After work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 150K/258K | +50K this cycle est.",
             proc.stdout,
         )
 
@@ -1839,7 +1849,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
         self.assertEqual(0, proc.returncode)
         self.assertIn(
-            f"After work | doc-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 58K/258K | +8K this cycle est. | pre-boot +50K",
+            f"After work | agent-1 ({agent_uid}/gpt-5.4/medium) | timestamp-wrapper | usage 58K/258K | +8K this cycle est. | pre-boot +50K",
             proc.stdout,
         )
 
@@ -1873,27 +1883,44 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertIn("same_role_open_handoff_lines:", proc.stdout)
         self.assertIn("other_role_open_handoff_lines:", proc.stdout)
 
-    def test_end_returns_pending_when_non_bootstrap_batch_has_no_open_same_role_handoff(self) -> None:
-        agent_uid = self.prepare_second_batch(role="coding")
-        self.write_mailbox(
-            agent_uid,
-            """# Mailbox for agt_coding
-
-## Planning Sync Handoff
-
-- Status: open
-""",
-        )
-
-        proc = self.run_cli("end", agent_uid, "--scope", "timestamp-wrapper", check=False)
-
-        self.assertEqual(2, proc.returncode)
-        self.assertIn("unchecked_items: 0", proc.stdout)
+    def test_completed_work_can_close_with_only_a_planning_note(self) -> None:
+        uid = self.prepare_second_batch(role="coding")
+        self.write_mailbox(uid, "## Planning Sync Handoff\n\n- Status: open\n")
+        proc = self.run_cli("end", uid)
         self.assertIn("same_role_open_handoffs: 0", proc.stdout)
         self.assertIn("other_role_open_handoffs: 1", proc.stdout)
-        self.assert_pending(agent_uid, proc)
-        self.write_mailbox(agent_uid, "## Work Continuation Handoff\n\n- Status: open\n")
-        self.assertIn("current_status: inactive", self.run_cli("end", agent_uid).stdout)
+        self.assertIn("current_status: inactive", proc.stdout)
+
+    def test_task_change_keeps_uid_and_solo_cycle_needs_no_handoff(self) -> None:
+        uid = self.prepare_completed_bootstrap_batch(role="doc")
+        before = self.run_registry("status", uid)["agents"][0]
+        begin = self.run_cli("begin", uid, "--task", "delivery", "--scope", "triage")
+        self.assertIn("task: delivery", begin.stdout)
+        self.assertIn("latest_completed_ci:", begin.stdout)
+        after = self.run_registry("status", uid)["agents"][0]
+        self.assertEqual(after["task"], "delivery")
+        for field in ("agent_uid", "display_id", "mailbox"):
+            self.assertEqual(before[field], after[field])
+        self.mark_workcycle_defaults(
+            f".agent-local/agents/{uid}/checklists/AGENTS-workcycle-checklist-2.md",
+            mailbox_state="-", scrutinized_state="X",
+        )
+        rejected = self.run_cli("end", uid, "--task", "doc", check=False)
+        self.assertIn("--task is only valid for begin", rejected.stderr)
+        end = self.run_cli("end", uid)
+        self.assertIn("current_status: inactive", end.stdout)
+        self.assertEqual(self.load_next_work_items_spec(uid, 2)["task"], "delivery")
+        begin = self.run_cli("begin", uid, "--task", "doc")
+        self.assertNotIn("latest_completed_ci:", begin.stdout)
+
+    def test_duplicate_continuations_across_old_task_headings_block_end(self) -> None:
+        uid = self.prepare_second_batch()
+        self.write_mailbox(uid, "## Work Continuation Handoff\n- Status: open\n"
+                                "## Doc Continuation Note\n- Status: open\n")
+        proc = self.run_cli("end", uid, check=False)
+        self.assertEqual(2, proc.returncode)
+        self.assertIn("same_role_open_handoffs: 2", proc.stdout)
+        self.assert_pending(uid, proc)
 
     def test_end_allows_one_open_same_role_handoff_and_one_open_other_role_handoff(self) -> None:
         agent_uid = self.prepare_second_batch(role="coding")
@@ -2202,6 +2229,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def test_end_allows_source_change_cycle_after_push_to_origin_main(self) -> None:
         self.write_agents_md()
+        self.install_plan_refresh_checker()
+        self.write_plan_refresh_surfaces()
         self.init_git_repo()
         self.init_origin_main_remote()
         agent_uid = self.prepare_second_batch(role="coding")
@@ -2234,6 +2263,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         proc = self.run_cli("end", agent_uid, "--scope", "timestamp-wrapper", check=False)
 
         self.assertEqual(0, proc.returncode)
+        self.assertIn("sync_cadence: ok", proc.stdout)
         self.assertIn("source_push_required: true", proc.stdout)
         self.assertIn("source_push_ok: true", proc.stdout)
         self.assertIn("HEAD is reachable from origin/main", proc.stdout)

@@ -29,7 +29,7 @@ The likely reusable core is:
 The following are **not** part of that reusable core by default:
 
 - Mycel milestone or roadmap policy
-- Mycel role policy (`coding` / `doc` / `delivery`)
+- Mycel task policy (`coding` / `doc` / `delivery`)
 - Mycel planning-sync cadence
 - Mycel issue or Pages progress workflow
 - Mycel commit-message and push discipline specifics
@@ -43,13 +43,13 @@ strong OSS-core candidates.
 ### Core coordination scripts
 
 - `scripts/agent_registry.py`
-  Owns agent identity, role assignment, lifecycle state, recovery, takeover, and cleanup.
+  Owns agent identity, task selection, lifecycle state, recovery, takeover, and cleanup.
 - `scripts/agent_work_cycle.py`
   Wraps per-command begin/end transitions and centralizes work-cycle bookkeeping.
 - `scripts/agent_timestamp.py`
   Provides canonical timestamp lines without hand-written formatting drift.
 - `scripts/agent_bootstrap.py`
-  Likely reusable if it becomes config-driven instead of Mycel-role-driven.
+  Likely reusable if it becomes config-driven instead of tied to Mycel task names.
 - `scripts/mailbox_handoff.py`
   Encodes portable handoff templates and supersede-and-append behavior.
 - `scripts/mailbox_gc.py`
@@ -97,10 +97,9 @@ spun out.
   This is Mycel's shared working agreement, not a generic product guide.
 - `AGENTS-LOCAL.md`
   Explicitly local and user-specific by design.
-- `docs/ROLE-CHECKLISTS/coding.md`
-- `docs/ROLE-CHECKLISTS/doc.md`
-- `docs/ROLE-CHECKLISTS/delivery.md`
-  These capture Mycel role policy rather than reusable coordination primitives.
+- `docs/ROLE-CHECKLISTS/agent.md`
+- `scripts/agent_tasks.py`
+  These define the Mycel task checks and compatibility with legacy roles.
 
 ### Mycel operating-model and team-process docs
 
@@ -121,7 +120,7 @@ spun out.
 - `scripts/check-plan-refresh.sh`
   These are planning-sync policy tools, not generic coordination primitives.
 - `scripts/inactive_coding_handoffs.py`
-  Too tightly coupled to a specific Mycel role and handoff interpretation.
+  Too tightly coupled to Mycel continuation templates and historical role names.
 - `scripts/gh_issue_comment.py`
   Useful, but it belongs to Mycel's GitHub workflow layer, not the coordination core.
 - `scripts/agent_push.py`
@@ -143,14 +142,14 @@ generic mechanics from Mycel policy.
 
 Keep if it becomes:
 
-- config-driven role bootstrap
+- config-driven task selection
 - host-adapter-aware
 - optional CI baseline hooks
 - optional handoff-awareness hooks
 
 Keep in Mycel if it remains:
 
-- tightly bound to Mycel role names
+- tightly bound to Mycel task names
 - tightly bound to Mycel CI expectations
 - tightly bound to Mycel startup transcript style
 
@@ -189,7 +188,7 @@ Use a three-layer model instead:
 2. Host adapters
    Includes Codex-specific metadata, compaction detection, token snapshots, and any future Claude Code or other-host adapters.
 3. Mycel policy pack
-   Includes roles, planning-sync policy, GitHub workflow expectations, CI policy, roadmap and issue conventions, and local overlays.
+   Includes task selection, planning-sync policy, GitHub workflow expectations, CI policy, roadmap and issue conventions, and local overlays.
 
 ## Candidate First OSS Repository Contents
 
@@ -218,15 +217,15 @@ Excluded from first OSS cut:
 - issue-comment scripts
 - direct push helpers
 - Mycel roadmap and doc-process rules
-- Mycel role checklists
+- Mycel agent checklist
 
 ## Suggested Next Refactor Steps
 
 Before creating a separate repository, we should do these in Mycel first:
 
-1. Introduce an explicit config boundary for roles, templates, stale thresholds, and retention rules.
+1. Introduce an explicit config boundary for tasks, templates, stale thresholds, and retention rules.
 2. Move Codex-specific liveness evidence behind a host-adapter interface.
-3. Separate generic handoff templates from Mycel planning-sync or role-specific examples.
+3. Separate generic handoff templates from Mycel planning-sync or task-specific examples.
 4. Separate generic registry lifecycle docs from Mycel workflow policy.
 5. Rename Mycel-specific scripts or docs where their names currently imply portability they do not yet have.
 
@@ -244,4 +243,4 @@ Why:
 Short version:
 
 - OSS project candidate: registry + workcycle + handoff + checklist + reconcile
-- Keep in Mycel: roles + planning + CI/push policy + roadmap/issue/docs workflow
+- Keep in Mycel: task selection + planning + CI/push policy + roadmap/issue/docs workflow

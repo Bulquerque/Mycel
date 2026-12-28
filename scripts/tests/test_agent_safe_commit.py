@@ -29,6 +29,8 @@ class AgentSafeCommitCliTest(unittest.TestCase):
         guard.write_text(SOURCE_GUARD.read_text(encoding="utf-8"), encoding="utf-8")
         guard.chmod(0o755)
 
+        tasks = self.root / "scripts" / "agent_tasks.py"
+        tasks.write_bytes((REPO_ROOT / "scripts" / tasks.name).read_bytes())
         registry = scripts_dir / "agent_registry.py"
         registry.write_text(SOURCE_REGISTRY.read_text(encoding="utf-8"), encoding="utf-8")
         registry.chmod(0o755)

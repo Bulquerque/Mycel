@@ -19,6 +19,7 @@ class MailboxHandoffCliTest(unittest.TestCase):
         self.root = Path(self.temp_dir.name)
         (self.root / "scripts").mkdir(parents=True, exist_ok=True)
         (self.root / ".agent-local" / "mailboxes").mkdir(parents=True, exist_ok=True)
+        shutil.copy2(REPO_ROOT / "scripts" / "agent_tasks.py", self.root / "scripts")
         shutil.copy2(SOURCE_MAILBOX_HANDOFF, self.root / "scripts" / "mailbox_handoff.py")
         shutil.copy2(SOURCE_AGENT_REGISTRY, self.root / "scripts" / "agent_registry.py")
         shutil.copy2(SOURCE_ITEM_ID_CHECKLIST, self.root / "scripts" / "item_id_checklist.py")
@@ -97,6 +98,22 @@ class MailboxHandoffCliTest(unittest.TestCase):
             "recovery_of": None,
             "superseded_by": None,
         }
+
+    def test_agent_continuation_supersedes_legacy_note_and_keeps_planning(self) -> None:
+        entry = self.registry_entry(agent_uid="agt_any", role="agent", display_id="agent-7")
+        self.write_registry({"version": 2, "agent_count": 1, "agents": [entry]})
+        self.write_mailbox(entry["mailbox"], "## Delivery Continuation Note\n- Status: open\n"
+                           "## Planning Sync Handoff\n- Status: open\n")
+        proc = self.run_cli(
+            "create", "agent-7", "work-continuation", "--scope", "fix",
+            "--behavior-change", "change", "--current-state", "tested",
+            "--next-step", "publish", "--verification", "local checks", "--json",
+        )
+        self.assertEqual(1, json.loads(proc.stdout)["superseded_count"])
+        text = (self.root / entry["mailbox"]).read_text(encoding="utf-8")
+        self.assertIn("## Delivery Continuation Note\n- Status: superseded", text)
+        self.assertIn("## Planning Sync Handoff\n- Status: open", text)
+        self.assertEqual(2, text.count("- Status: open"))
 
     def test_create_work_continuation_supersedes_existing_open_entry(self) -> None:
         self.write_fake_codex_thread_metadata()

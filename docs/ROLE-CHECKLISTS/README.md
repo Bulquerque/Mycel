@@ -1,48 +1,17 @@
-# Role Checklists
+# Agent checklist
 
-Status: active checklist sources for role-specific work
+[AGENTS.md](../../AGENTS.md) defines the tracked workflow. [agent.md](agent.md) is the single task checklist. Multiple agents can use it concurrently. Each chat owns its own UID and selects checks with `--task`.
 
-This directory holds the tracked checklist sources for each agent role.
+| Task | Checks |
+| --- | --- |
+| `coding` (default) | Check completed CI, verify the change locally and update affected docs. |
+| `delivery` | Check completed CI, classify the failure and reproduce the relevant step. |
+| `doc` | Verify wording against landed work and check planning cadence. Skip CI for docs alone. |
 
-Use these files as the canonical source only:
+Bootstrap and `begin` generate private copies under `.agent-local/agents/<agent_uid>/checklists/`. Update those copies with `scripts/item_id_checklist_mark.py`. Keep tracked sources free of progress marks.
 
-- `coding.md`
-- `delivery.md`
-- `doc.md`
+- `AGENTS-bootstrap-checklist.md` and `ROLE-agent-bootstrap-checklist.md` apply to batch 1.
+- `AGENTS-workcycle-checklist-<n>.md` and `ROLE-agent-workcycle-checklist-<n>.md` belong to the current batch.
+- Mark conditional items `not-needed` only when they do not apply. Revisit bootstrap defaults if batch 1 includes implementation.
 
-Do not mark progress in these tracked files directly.
-
-Instead, each agent should materialize its own checklist copy under its own
-agent-local checklist directory using this standard path pattern:
-
-- `.agent-local/agents/<agent_uid>/checklists/ROLE-<role>-bootstrap-checklist.md`
-- `.agent-local/agents/<agent_uid>/checklists/ROLE-<role>-workcycle-checklist-<n>.md`
-
-Recommended workflow:
-
-1. Keep the role checklist source in this directory.
-2. Create a per-agent copy with `scripts/item_id_checklist.py`.
-3. Update only the per-agent copy while working.
-
-For tracked work, `begin` uses the same batch number for the shared and role lists.
-Complete both before `end`. Batch 1 also checks the shared and role bootstrap
-lists. Missing or unchecked lists keep the cycle active. Correct the current
-batch and retry `end`. The [workflow guide](../../AGENTS.md#choose-the-workflow)
-covers discussion and read-only review.
-
-Current section naming:
-
-- role checklist sources should use `New chat bootstrap` for startup items
-- role checklist sources should use `Work Cycle Workflow` for per-command cycle items
-- this keeps the role-specific checklist structure aligned with the main `AGENTS.md` flow
-
-The standard `AGENTS.md` bootstrap and work-cycle checklists are still generated
-automatically by the registry and work-cycle tools. Role checklist copies now
-follow the same bootstrap/work-cycle split under each agent-local checklist
-directory. These role checklists are an additional role-focused layer, not a
-replacement for the generated `AGENTS.md` checklists.
-
-Layering rule:
-
-- follow the shared document-layering rule in [`AGENTS.md`](../../AGENTS.md)
-- in this directory, keep only role-checklist system guidance and role-specific deltas
+An existing agent may finish its open batch using its original checklist files. Its next `begin` selects the common checklist. The old role filenames are pointers for existing links.

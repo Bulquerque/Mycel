@@ -88,7 +88,7 @@ Primary surfaces:
 - local chats or agent sessions
 - isolated worktrees where useful
 - direct code and test edits
-- role checklist sources in [`docs/ROLE-CHECKLISTS/`](./ROLE-CHECKLISTS/README.md) plus per-agent copies under `.agent-local/agents/<agent_uid>/checklists/`
+- the shared task checklist in [`docs/ROLE-CHECKLISTS/`](./ROLE-CHECKLISTS/README.md) plus per-agent copies under `.agent-local/agents/<agent_uid>/checklists/`
 
 Execution should follow:
 
@@ -136,11 +136,9 @@ This layer is derived. It must not invent new project state.
 
 ## 4. Recommended Agent Roles
 
-Mycel does not need magical built-in subagents to benefit from specialization.
+Use one `agent` identity per chat. The following examples describe ways to divide work by scope and files. A single agent can cover several areas. Select task checks with `--task coding`, `--task doc` or `--task delivery` under [AGENTS.md](../AGENTS.md).
 
-It can use explicit role lanes instead.
-
-### 4.1 Planning and Docs Agent
+### 4.1 Planning and Docs
 
 Best for:
 
@@ -161,7 +159,7 @@ Avoid:
 
 - protocol semantics changes hidden inside wording edits
 
-### 4.2 Parser and Strictness Agent
+### 4.2 Parser and Strictness
 
 Best for:
 
@@ -178,7 +176,7 @@ Avoid:
 
 - replay or store behavior unless the issue explicitly requires it
 
-### 4.3 Verification and Replay Agent
+### 4.3 Verification and Replay
 
 Best for:
 
@@ -196,7 +194,7 @@ Avoid:
 
 - broad CLI changes unless needed for verification surfaces
 
-### 4.4 Fixture and Simulator Agent
+### 4.4 Fixture and Simulator
 
 Best for:
 
@@ -214,7 +212,7 @@ Avoid:
 
 - widening protocol behavior without a matched core issue
 
-### 4.5 Public Host and Contributor-Flow Agent
+### 4.5 Public Host and Contributor-Flow
 
 Best for:
 
@@ -256,7 +254,7 @@ This keeps the task queue legible for both humans and agents.
 Task routing should answer two questions:
 
 1. should this work be done by an agent at all?
-2. if yes, which role lane should own it?
+2. if yes, which agent owns the scope and which checks apply?
 
 ### 6.1 Good Agent Tasks
 
@@ -366,7 +364,7 @@ The next useful maturity steps are:
 
 1. keep the `ai-ready` issue pool current
 2. keep planning sync cheap and regular
-3. make role-lane ownership more explicit in issue claims and handoffs
+3. make file and issue ownership more explicit in issue claims and handoffs
 4. tighten the distinction between human-only decisions and agent-friendly execution
 5. later, if needed, add more formal issue-to-agent delegation on top of the current model
 

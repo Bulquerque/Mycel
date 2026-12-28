@@ -25,9 +25,7 @@ CATEGORY_PATHS: dict[str, tuple[str, ...]] = {
         "docs/DEV-SETUP.md",
         "docs/AGENT-REGISTRY.md",
         "docs/ROLE-CHECKLISTS/README.md",
-        "docs/ROLE-CHECKLISTS/coding.md",
-        "docs/ROLE-CHECKLISTS/delivery.md",
-        "docs/ROLE-CHECKLISTS/doc.md",
+        "docs/ROLE-CHECKLISTS/agent.md",
     ),
     "templates": (
         ".agent-local/DEV-SETUP-STATUS.example.md",
@@ -39,8 +37,12 @@ CATEGORY_PATHS: dict[str, tuple[str, ...]] = {
     ),
     "scripts": (
         "scripts/agent_bootstrap.py",
+        "scripts/agent_bootstrap_ci.py",
+        "scripts/gh_cli_env.py",
+        "scripts/agent_tasks.py",
         "scripts/agent_workflow_bundle.py",
         "scripts/agent_work_cycle.py",
+        "scripts/agent_checklist_gc.py",
         "scripts/agent_registry.py",
         "scripts/agent_registry_reconcile.py",
         "scripts/agent_guard.py",
