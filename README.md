@@ -21,6 +21,10 @@ Browse [open issues tagged `ai-ready` and `well-scoped`](https://github.com/Myce
 
 ## Why Mycel
 
+> **What happens when people agree on the source but disagree on its meaning?**
+>
+> Mycel is designed to preserve the source and the different ways people interpret it.
+
 Most collaboration tools force one of two shapes:
 
 - centralized platforms with mutable state
@@ -31,6 +35,16 @@ Mycel takes a different path. It treats text history, accepted reading, and repl
 The result is a protocol stack for long-lived texts, commentary systems, governed reference corpora, and other text-first distributed workflows.
 
 It fills the gap between centralized collaboration platforms and global-consensus blockchains by providing verifiable history, rule-derived default reading, and decentralized replication without forcing the whole network into a single canonical truth.
+
+### Who could benefit from Mycel?
+
+- **Scholars of classical and religious texts** — Compare variant readings of the same passage across manuscripts and trace each reading to its source.
+- **Judges, lawyers, and legal researchers** — Check which version of a statute a ruling cited and compare interpretations of that wording.
+- **Historians and archivists** — Verify how a record changed as it passed between institutions.
+- **Translators and editors** — Publish parallel translations and link notes to the original passage.
+- **Standards organizations** — Maintain distinct editions of a shared standard and trace where they diverged.
+
+[Explore the canonical text profile](./docs/design-notes/DESIGN-NOTES.canonical-text-profile.en.md)
 
 ## What Makes It Different
 
