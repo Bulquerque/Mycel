@@ -68,14 +68,14 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 | 命令 | 預期欄位 | 判讀方式 |
 | --- | --- | --- |
 | `validate` | `status: "ok"`、`fixture_count: 1` | 指定的測試樣本通過驗證。 |
-| `sim run` | `result: "pass"`、`peer_count: 3` | 三個模擬節點的執行結果符合測試案例的預期。 |
+| `sim run` | `result: "pass"`、`peer_count: 3` | 三個節點的模擬回報通過。判讀各項結果時，仍須核對事件紀錄。詳見[模擬器審查](./docs/reviews/2026-12-28/code-review.md)。 |
 
 開啟第二份摘要中 `report_path` 指向的檔案，在 `events` 陣列中找出 `seed-advertise`，就能看到種子節點何時公告已驗證的物件。這個範例在單一程序中執行。本機多程序範例請見 [Rust 工作區](./RUST-WORKSPACE.md)。
 
 ## 目前狀態
 
 - 協定階段：`v0.1` 概念規格，並持續擴充 profile 與 design-note 層
-- 目前實作重點：收斂第一個客戶端的範圍、加強重播與驗證、收斂 shared canonical helper，以及補強具 ancestry 感知的 accepted-head/render proof coverage
+- `M3` 聚焦閱讀版本的選取依據與治理歷史索引，`M4` 聚焦節點同步與模擬結果的驗證。詳見[目前進度](./docs/PROGRESS.md)與[實作清單](./IMPLEMENTATION-CHECKLIST.zh-TW.md)。
 - 目前 CLI 邊界：適合在本 repo 內做驗證、物件檢視、物件驗證、accepted-head 檢視/render、報告檢視與模擬器執行
 - 尚未交付：正式可上線的節點行為、公開網路 wire sync、或完整的終端使用者客戶端
 
@@ -152,9 +152,9 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 
 ## 近期優先事項
 
-1. 完成窄版 first-client core，聚焦 verification、replay、storage、accepted-head inspection/render（含 human/debug 文字模式），以及最後幾個 shared-core canonicalization 缺口。
-2. 在擴大 protocol-core 範圍之前，先把成熟想法落成明確的 profiles、schemas、fixtures 與 tests。
-3. 採逐層上推的方式擴展：先 reader-first text reconstruction，再逐步加入選擇性的 app-layer 支援。
+1. 說明分數相同時的決勝依據，區分物件驗證與狀態重播。
+2. 驗證節點能一次補齊兩筆修訂，並確認每種選用訊息都需要對應的能力宣告。
+3. 要求模擬器依據實際觀察判定結果，再逐步擴充應用層支援。
 
 ## 授權
 

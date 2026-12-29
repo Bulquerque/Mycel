@@ -43,7 +43,7 @@ class ReportMatureToolReviewIssueTest(unittest.TestCase):
         self.assertIn("<!-- mature-tool-review-head: abc123def456 -->", body)
         self.assertIn("<!-- mature-tool-review-threshold: 400 -->", body)
         self.assertIn("Mature Tool Review (`abc123d`)", body)
-        self.assertIn("Review owner: `doc`", body)
+        self.assertIn("Review owner: `agent` (task `doc`)", body)
         self.assertIn("docs/MATURE-TOOL-REVIEW-FLOW.md", body)
         self.assertIn("--threshold 400", body)
 

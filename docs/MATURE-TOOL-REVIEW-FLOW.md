@@ -1,6 +1,6 @@
 # Mature Tool Review Flow
 
-Status: active recurring `doc`-role review for mature tool and module adoption
+The `agent` runs the mature tool and module review as a recurring `doc` task.
 
 This document defines the recurring review that asks whether Mycel should adopt
 an existing mature tool, module, or framework instead of extending repeated
@@ -14,9 +14,7 @@ Use this together with:
 
 ## Purpose
 
-The goal is not to force new dependencies on a schedule.
-
-The goal is to create one periodic checkpoint where `doc` reviews whether
+At each checkpoint, the agent checks whether
 recent Mycel work shows enough repeated friction that a mature tool, module, or
 framework would now reduce maintenance cost or clarify the design.
 
@@ -24,10 +22,9 @@ framework would now reduce maintenance cost or clarify the design.
 
 Run this review every `400` commits.
 
-At that point, `doc` should open one GitHub issue using the `Mature tool review`
-template.
-
-Use one issue per review window, not one issue per candidate.
+At the threshold the workflow closes the previous open review and creates a new issue.
+Use that issue for all candidates in the window. If a manual review is needed, check
+for an existing issue before using the `Mature tool review` template.
 
 The repo automation entrypoint for this checkpoint is:
 
@@ -35,18 +32,17 @@ The repo automation entrypoint for this checkpoint is:
 python3 scripts/report_mature_tool_review_issue.py --threshold 400 --title "Mature Tool Review" --label periodic-review
 ```
 
-The GitHub Actions workflow at [mature-tool-review.yml](/workspaces/Mycel/.github/workflows/mature-tool-review.yml)
+The GitHub Actions workflow at [mature-tool-review.yml](../.github/workflows/mature-tool-review.yml)
 runs the same command on pushes to `main`.
 
-## What `doc` Should Collect
+## Evidence to Collect
 
-Before opening the issue, `doc` should gather signals from:
+During the review, the agent gathers evidence from the following sources.
 
 - recent repeated implementation patterns in code or repo scripts
 - recent CI or workflow friction that suggests a mature process tool may help
 - recent roadmap, checklist, or progress notes that point to scaling pressure
-- recent mailbox handoffs from `coding` or `delivery` that mention repeated
-  maintenance pain
+- notes from recent `coding` or `delivery` tasks that mention repeated maintenance problems
 
 The review should stay grounded in concrete repo evidence, not generic
 "best practice" shopping.
@@ -62,12 +58,12 @@ Open a serious candidate only when one or more of these are true:
 
 ## Required Candidate Framing
 
-For every candidate listed in the issue, `doc` should record:
+For each candidate, the agent records the following details.
 
 - what concrete problem it solves now
 - why now is the right time to consider it
 - the main tradeoff of adoption
-- whether the next step belongs to `coding`, `delivery`, or remains `doc`
+- the task type for the next step (`coding`, `delivery` or `doc`)
 
 If a candidate cannot be framed that concretely, it should not be listed as a
 real recommendation.

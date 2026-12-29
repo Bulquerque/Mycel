@@ -7,7 +7,7 @@ body:
   - type: markdown
     attributes:
       value: |
-        Use this template for the recurring `doc`-role review that checks whether Mycel should adopt an existing mature tool, module, or framework instead of extending repeated custom maintenance.
+        The `agent` runs this recurring review as a `doc` task. Use this form to evaluate whether an existing tool, module, or framework could reduce repeated maintenance.
 
         Default trigger:
 

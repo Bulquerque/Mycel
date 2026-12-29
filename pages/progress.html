@@ -6,7 +6,7 @@
     <title>Mycel Progress</title>
     <meta
       name="description"
-      content="A visual summary of the Mycel roadmap and implementation checklist."
+      content="Track reader verification, governance history and peer sync in the Mycel roadmap and implementation checklist."
     >
     <meta name="theme-color" content="#0d6b57">
     <link rel="alternate" hreflang="zh-TW" href="https://mycellayer.github.io/Mycel/zh-TW/progress.html">
@@ -43,246 +43,195 @@
       </nav>
 
       <header class="panel hero">
-        <div class="eyebrow">Visual progress summary</div>
-        <h1>Roadmap order and implementation status in one view.</h1>
-        <p class="lead">
-          Mycel is still on the narrow first-client path. <code>M2</code> replay/storage/rebuild
-          remains closed at the current narrow scope, so the active lane centers on
-          <code>M3</code> / <code>M4</code>. <code>M3</code> now builds beyond persisted
-          relationship/current-governance summaries, store-index governance context, a
-          deduplicated policy catalog, point-to-point View diff, and copyable profile-reuse hints.
-          <code>M4</code> now also binds accepted Snapshot/View metadata to fetched objects and
-          applies document-scoped <code>HEADS replace=true</code> behavior on top of its existing
-          production-replication, sequencing, reachability, sender-validation, and negative/warning
-          proof set. Broader governance work and broader session/capability/error-path interop remain open.
-        </p>
+        <div class="eyebrow">Project progress · 2026-12-29</div>
+        <h1>Roadmap and implementation status</h1>
+        <p class="lead">Mycel can reconstruct stored text and select a reading. Work on <code>M3</code> and <code>M4</code> now focuses on explaining that choice and checking what actually happened during sync.</p>
         <ol class="lane-list">
-          <li>Keep <code>M2</code> closed at the current narrow replay/storage/rebuild scope now that the richer mixed content/metadata competing-branch rebuild/reporting proof is landed.</li>
-          <li>Expand <code>M3</code> carefully beyond the current accepted-head reader base, profile discovery/error feedback and reuse hints, governance inspect/list/publish/current workflows, persisted relationship/current-governance summaries, store-index governance context, deduplicated policy catalog, and point-to-point View diff.</li>
-          <li>Keep <code>M4</code> narrow while peer-store sync proof grows beyond the current production-replication, sequencing/root gating, advertised Snapshot/View metadata binding, document-scoped <code>HEADS replace=true</code>, reachability, sender-validation, and warning/error baseline.</li>
+          <li>Keep the <code>M1</code> checks and the agreed <code>M2</code> replay, storage and rebuild tests passing.</li>
+          <li><code>M3</code> readers need to see what decided a tie (<a href="https://github.com/MycelLayer/Mycel/issues/77">#77</a>) and whether the selected state was replayed (<a href="https://github.com/MycelLayer/Mycel/issues/78">#78</a>).</li>
+          <li><code>M4</code> needs a one-pass sync from depth 1 to 3 (<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>), separate checks for View and Snapshot capabilities (<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>) and evidence for each simulator match (<a href="https://github.com/MycelLayer/Mycel/issues/76">#76</a>).</li>
         </ol>
       </header>
 
       <section class="panel section-panel">
-        <h2>Milestone Timeline</h2>
-        <p>
-          The roadmap is sequential: each later phase assumes the earlier one is already stable.
-          Right now, the center of gravity is keeping <code>M2</code> closed at its current narrow
-          scope, the careful expansion of <code>M3</code>, and the remaining <code>M4</code>
-          interop proof.
-        </p>
+        <h2>Milestones</h2>
+        <p><code>M1</code> and the planned scope of <code>M2</code> are complete. <code>M3</code> and <code>M4</code> are in progress. <code>M5</code> depends on a stable foundation.</p>
         <div class="milestones">
           <article class="card">
-            <div class="stage">Minimal</div>
+            <div class="stage">Minimal client</div>
             <h3>M1</h3>
-            <div class="status mostly-done">Closed gate</div>
+            <div class="status mostly-done">Gate passed</div>
             <ul>
-              <li>Minimal-client proof retained as completed checklist history</li>
-              <li>Ready-to-build gate remains all green</li>
-              <li>Active work moved into <code>M2</code> / <code>M3</code> / <code>M4</code></li>
+              <li>Object types, canonical encoding, IDs and signatures are covered.</li>
+              <li>Keep the minimal-client tests passing.</li>
             </ul>
           </article>
           <article class="card">
-            <div class="stage">Minimal</div>
+            <div class="stage">Minimal client</div>
             <h3>M2</h3>
-            <div class="status mostly-done">Closed at current narrow scope</div>
+            <div class="status mostly-done">Agreed scope complete</div>
             <ul>
-              <li>Replay and <code>state_hash</code></li>
-              <li>Store rebuild, indexes, ancestry-aware render/store verification, and multi-document index-loss rebuild proof</li>
-              <li>Narrow write-path closure</li>
-              <li>Conservative merge authoring with broader structural coverage, newer manual-curation smoke proof, clearer metadata merge boundaries, richer mixed content/metadata competing-branch detail, and no remaining narrow-scope closure gaps</li>
+              <li>Replay checks <code>state_hash</code>. Local stores and indexes can be rebuilt.</li>
+              <li>Broader merge authoring remains outside this milestone.</li>
             </ul>
           </article>
           <article class="card">
-            <div class="stage">Reader-plus-governance</div>
+            <div class="stage">Reader and governance</div>
             <h3>M3</h3>
             <div class="status partial">Early partial</div>
             <ul>
-              <li>Accepted-head reader workflows</li>
-              <li>Bundle and store rendering with ancestry context</li>
-              <li>Named fixed-profile reading with clearer discovery/error feedback and copyable reuse hints</li>
-              <li>Editor-admission-aware inspect/render flows</li>
-              <li>Bounded viewer score surfaces in head inspection</li>
-              <li>Filtered governance inspect/list/publish/current workflows</li>
-              <li>Persisted governance reverse indexes</li>
-              <li>Persisted governance relationship summaries in <code>view inspect</code> / <code>view list</code></li>
-              <li>Per-document current-governance summaries in <code>view current</code></li>
-              <li>Store-index governance source labels and current-view context summaries in <code>store index</code></li>
-              <li>Deduplicated governance policy catalog in <code>view inspect</code> / <code>view current</code></li>
-              <li>Point-to-point governance comparison through <code>view diff</code></li>
-              <li>Remaining work: broader persistence beyond the catalog/summaries, richer history/range and policy-aware tooling, and further profile ergonomics</li>
+              <li>Readers can list profiles compactly and compare filtered View history using persisted indexes.</li>
+              <li>Show what broke a tie and which state checks ran.</li>
             </ul>
           </article>
           <article class="card">
-            <div class="stage">Full-stack</div>
+            <div class="stage">Full stack</div>
             <h3>M4</h3>
             <div class="status partial">Early partial</div>
             <ul>
-              <li>Wire validation and <code>OBJECT</code> body checks</li>
-              <li>Session reachability and store-backed bootstrap</li>
-              <li>Peer-store first-time and incremental sync proof</li>
-              <li>Capability-gated <code>SNAPSHOT_OFFER</code> / <code>VIEW_ANNOUNCE</code></li>
-              <li>Localhost multi-process, re-sync idempotency, depth-N catchup, and partial-doc selective sync proofs</li>
-              <li>Broader pre-<code>HELLO</code> / pre-root / pre-<code>MANIFEST</code> gating</li>
-              <li><code>HEADS</code>-before-<code>MANIFEST</code> setup and document-scoped <code>HEADS replace=true</code></li>
-              <li>Accepted Snapshot/View metadata bound to fetched objects before storage</li>
-              <li>Stale root/dependency, stale snapshot, and stale object <code>WANT</code> rejection</li>
-              <li>Unadvertised <code>WANT</code> and unrequested <code>OBJECT</code> rejection</li>
-              <li>Unknown-sender and HELLO sender-identity mismatch rejection</li>
-              <li><code>ERROR</code>-before-<code>HELLO</code> acceptance plus explicit <code>ERROR</code>-only and unreachable <code>WANT</code> rejection proof</li>
-              <li>Messages-after-<code>BYE</code> rejection plus missing-<code>BYE</code> warning proof</li>
-              <li>Remaining work: other root-set violations, unaffected-document in-flight provenance, and broader session/capability/error-path proof</li>
+              <li>Local peers can resync and fetch selected documents. The depth-3 fixture starts at depth 2.</li>
+              <li>Test a two-revision delta, optional capabilities and reported outcomes.</li>
             </ul>
           </article>
           <article class="card">
-            <div class="stage">Full-stack</div>
+            <div class="stage">Full stack</div>
             <h3>M5</h3>
             <div class="status later">Later</div>
             <ul>
-              <li>Selective app-layer growth</li>
-              <li>Profiles on stable core</li>
-              <li>Limited surface expansion</li>
+              <li>Expand application support selectively.</li>
+              <li>Wait for stable core and sync behavior.</li>
             </ul>
           </article>
         </div>
       </section>
 
       <section class="panel section-panel">
-        <h2>Implementation Matrix</h2>
-        <p>
-          This matrix compresses the checklist into section-level status so we can see what is
-          substantively done, what is only partial, and what still belongs to later phases.
-        </p>
+        <h2>Implementation by area</h2>
+        <p>The matrix describes each area across milestones. The minimal-client gate is complete. Later work can still be open in the same area.</p>
         <table>
           <thead>
             <tr>
-              <th>Area</th>
-              <th>Status</th>
-              <th>Milestone</th>
-              <th>Current read</th>
+              <th scope="col">Area</th>
+              <th scope="col">Status</th>
+              <th scope="col">Milestone</th>
+              <th scope="col">Current evidence</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td data-label="Area">1. Repo and Build Setup</td>
+              <td data-label="Area">1. Repo and build setup</td>
               <td data-label="Status">Done</td>
               <td data-label="Milestone">M1</td>
-              <td data-label="Current read">This is now part of the closed minimal-client gate; no active follow-up remains here.</td>
+              <td data-label="Current evidence">The Rust workspace builds and runs the CLI and simulator tests.</td>
             </tr>
             <tr>
-              <td data-label="Area">2. Object Types and IDs</td>
+              <td data-label="Area">2. Object types and IDs</td>
               <td data-label="Status">Done</td>
               <td data-label="Milestone">M1</td>
-              <td data-label="Current read">The required v0.1 families and minimal-client role modeling are now retained as closed gate proof, not active checklist debt.</td>
+              <td data-label="Current evidence">The minimal client checks the required v0.1 object families and IDs.</td>
             </tr>
             <tr>
-              <td data-label="Area">3. Canonical Serialization and Hashing</td>
+              <td data-label="Area">3. Canonical serialization and hashing</td>
               <td data-label="Status">Done</td>
               <td data-label="Milestone">M1</td>
-              <td data-label="Current read">Canonical rules and shared helper reuse needed for the minimal gate are closed; post-<code>M1</code> wire follow-up now belongs to the broader <code>M4</code> lane rather than this gate.</td>
+              <td data-label="Current evidence">Shared encoding and hashing helpers cover the minimal client.</td>
             </tr>
             <tr>
-              <td data-label="Area">4. Signature Verification</td>
+              <td data-label="Area">4. Signature verification</td>
               <td data-label="Status">Done</td>
               <td data-label="Milestone">M1 / M4</td>
-              <td data-label="Current read">Minimal object and wire signature verification are closed for the gate; broader interop/error-path follow-up remains in <code>M4</code>.</td>
+              <td data-label="Current evidence">Object and wire signatures are checked. Session rules are tracked separately.</td>
             </tr>
             <tr>
-              <td data-label="Area">5. Patch and Revision Engine</td>
+              <td data-label="Area">5. Patches and revisions</td>
               <td data-label="Status">Mostly done</td>
               <td data-label="Milestone">M2</td>
-              <td data-label="Current read">Replay and <code>state_hash</code> are in place; dependency verification, wrong-type and multi-hop ancestry proofs, sibling declared-ID determinism, and render-path ancestry context are stronger.</td>
+              <td data-label="Current evidence">Replay checks dependencies, ancestry and resulting state hashes within the agreed scope.</td>
             </tr>
             <tr>
-              <td data-label="Area">6. Local State and Storage</td>
+              <td data-label="Area">6. Local state and storage</td>
               <td data-label="Status">Mostly done</td>
               <td data-label="Milestone">M2</td>
-              <td data-label="Current read">Store ingest, rebuild, indexes, and explicit CLI proof that multi-document indexes recover after index loss from stored canonical objects all exist; local transport/safety policy now persists in a separate local policy file while rebuild smoke preserves both replicated indexes and local policy state.</td>
+              <td data-label="Current evidence">Ingest, rebuild and recovery tests include multiple documents and competing branches.</td>
             </tr>
             <tr>
-              <td data-label="Area">7. Wire Protocol</td>
+              <td data-label="Area">7. Wire protocol</td>
               <td data-label="Status">Partial</td>
               <td data-label="Milestone">M4</td>
-              <td data-label="Current read">Canonical wire-envelope parsing, field validation, sender checks, sequencing/head tracking, reachability gating, store-backed bootstrap, <code>OBJECT</code> verification, capability-gated optional messages, broader root gating, advertised Snapshot/View metadata binding, document-scoped <code>HEADS replace=true</code>, stale/unadvertised <code>WANT</code> and unrequested <code>OBJECT</code> rejection, sender-validation faults, explicit <code>ERROR</code> handling, messages-after-<code>BYE</code> rejection, missing-<code>BYE</code> warning proof, and a minimal peer-store sync driver now exist; broader session/capability/error-path proof remains open.</td>
+              <td data-label="Current evidence">Session order, sender, reachability and termination checks are covered. Test each optional message when only the other capability is present.</td>
             </tr>
             <tr>
-              <td data-label="Area">8. Sync Workflow</td>
+              <td data-label="Area">8. Sync workflow</td>
               <td data-label="Status">Partial</td>
               <td data-label="Milestone">M4</td>
-              <td data-label="Current read">Peer-store-driven first-time and incremental sync prove shared verify/store flows through <code>mycel-core</code>, the CLI, and simulator coverage, including Snapshot/View fetching, localhost and production-replication proofs, sequencing/root gating, advertised metadata binding before storage, document-scoped <code>HEADS replace=true</code>, stale/unadvertised <code>WANT</code> and unrequested <code>OBJECT</code> rejection, sender-validation and reachability faults, explicit <code>ERROR</code> handling, and messages-after-<code>BYE</code> plus missing-<code>BYE</code> handling; broader session/capability/error-path proof remains open.</td>
+              <td data-label="Current evidence">Scoped <code>HEADS</code> replacement retains pending dependencies for unaffected documents. Current tests cover depth 2 to 3. Depth 1 to 3 is open.</td>
             </tr>
             <tr>
-              <td data-label="Area">9. Views and Head Selection</td>
+              <td data-label="Area">9. Views and head selection</td>
               <td data-label="Status">Mostly done</td>
               <td data-label="Milestone">M3</td>
-              <td data-label="Current read">Deterministic selector core, named fixed-profile selection with clearer discovery/error feedback and reuse hints, separate editor/view admission-aware flows, bounded viewer score channels, persisted relationship/current-governance summaries, store-index governance context, a deduplicated policy catalog, point-to-point View diff, and direct selector regressions all exist; broader persistence beyond the catalog/summaries, richer history/range and policy-aware tooling, and further profile ergonomics remain open.</td>
+              <td data-label="Current evidence">The reader selects a head under a fixed profile. Its trace can misidentify the deciding field when positive scores tie.</td>
             </tr>
             <tr>
-              <td data-label="Area">10. Merge Generation</td>
+              <td data-label="Area">10. Merge generation</td>
               <td data-label="Status">Partial</td>
               <td data-label="Milestone">M2</td>
-              <td data-label="Current read">Replay verification and a conservative local merge-authoring profile exist, including structural move/reorder, new-parent reparenting, simple composed parent-chain coverage, a broader nested structural matrix, richer direct/anchor-based placement reasons, clearer metadata competing-branch boundaries, and richer mixed content/metadata competing-branch detail; the current narrow <code>M2</code> closure is now landed, so future follow-up can stay outside active <code>M2</code> debt.</td>
+              <td data-label="Current evidence">Local authoring uses a conservative merge profile. Broader generation is deferred.</td>
             </tr>
             <tr>
-              <td data-label="Area">11. CLI or API Surface</td>
+              <td data-label="Area">11. CLI and API</td>
               <td data-label="Status">Partial</td>
               <td data-label="Milestone">M2 / M3 / M4</td>
-              <td data-label="Current read">Verification and authoring, editor-admission-aware reader inspection/render, governance inspect/list/publish/current/diff with persisted policy and relationship summaries, transcript-backed <code>sync pull</code>, and internal <code>sync peer-store</code> all exist, including optional Snapshot/View flows, localhost and production-replication proofs, sequencing/root gating, advertised metadata binding, document-scoped <code>HEADS replace=true</code>, stale/unadvertised <code>WANT</code> and unrequested <code>OBJECT</code> rejection, sender-validation and reachability faults, explicit <code>ERROR</code> handling, and messages-after-<code>BYE</code> plus missing-<code>BYE</code> handling.</td>
+              <td data-label="Current evidence">History filters, policy comparisons and compact profile lists are available. Inspection should distinguish object checks from state replay.</td>
             </tr>
             <tr>
-              <td data-label="Area">12. Interop Test Minimum</td>
+              <td data-label="Area">12. Interoperability tests</td>
               <td data-label="Status">Partial</td>
               <td data-label="Milestone">M1 / M2 / M4</td>
-              <td data-label="Current read">Fixture isolation, reproducibility, parser/replay smoke coverage, direct wire-envelope/signature/session tests, peer-store and production-replication proofs, optional-message and localhost coverage, sequencing/root gating, advertised Snapshot/View metadata binding, document-scoped <code>HEADS replace=true</code>, stale/unadvertised <code>WANT</code> and unrequested <code>OBJECT</code> coverage, sender-validation and reachability faults, explicit <code>ERROR</code> handling, and messages-after-<code>BYE</code> plus missing-<code>BYE</code> coverage exist; broader session/capability/error-path cases remain open.</td>
+              <td data-label="Current evidence">Multi-process tests run locally. A passing simulator report alone does not prove that every required assertion ran.</td>
             </tr>
             <tr>
-              <td data-label="Area">13. Ready-to-Build Gate</td>
+              <td data-label="Area">13. Ready-to-build gate</td>
               <td data-label="Status">Done</td>
               <td data-label="Milestone">M1</td>
-              <td data-label="Current read">The minimal-client gate is closed; remaining work now lives in the post-<code>M1</code> follow-up checklist instead of this gate.</td>
+              <td data-label="Current evidence">All minimal-client criteria are checked. Public-network readiness is outside this gate.</td>
             </tr>
           </tbody>
         </table>
       </section>
 
       <section class="panel section-panel">
-        <h2>Source Files</h2>
-        <p>
-          This page is intentionally a summary. The authoritative wording still lives in the repo-level
-          planning documents below.
-        </p>
+        <h2>Planning and development</h2>
         <div class="sources">
           <article class="card">
-            <h3>Roadmap</h3>
-            <p>The repo-level build order, milestones, and phase transitions.</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/ROADMAP.md">Open ROADMAP.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/ROADMAP.md">Roadmap</a></h3>
+            <p>Milestone order and the work included in each phase.</p>
           </article>
           <article class="card">
-            <h3>Implementation Checklist</h3>
-            <p>The detailed v0.1 capability checklist for the minimal interoperable client.</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/IMPLEMENTATION-CHECKLIST.en.md">Open IMPLEMENTATION-CHECKLIST.en.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/IMPLEMENTATION-CHECKLIST.en.md">Implementation checklist</a></h3>
+            <p>Sections 15 and 16 link each remaining check to an issue.</p>
           </article>
           <article class="card">
-            <h3>Progress Source</h3>
-            <p>The Markdown summary that this visual page is based on.</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/PROGRESS.md">Open PROGRESS.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/PROGRESS.md">Progress summary</a></h3>
+            <p>The evidence behind these milestones and status labels.</p>
           </article>
           <article class="card">
-            <h3>GitHub Adoption</h3>
-            <p>The repo workflow and security-adoption plan, including the enabled CodeQL default setup and the already-fixed first workflow-permissions findings.</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/GITHUB-ADOPTION-PLAN.md">Open GITHUB-ADOPTION-PLAN.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/reviews/2026-12-28/code-review.md">Code review</a></h3>
+            <p>Reproduce the simulator, replay and score-tie findings.</p>
           </article>
           <article class="card">
-            <h3>Dev Setup</h3>
-            <p>The shortest path from a fresh checkout to a usable Mycel development environment.</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.md">Open DEV-SETUP.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/GITHUB-ADOPTION-PLAN.md">GitHub adoption</a></h3>
+            <p>Repository workflows and automated checks.</p>
+          </article>
+          <article class="card">
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.md">Development setup</a></h3>
+            <p>Build the CLI and run tests from a fresh checkout.</p>
           </article>
         </div>
       </section>
 
       <footer>
-        Public summary for roadmap order and checklist status. Authoritative planning still lives in the
-        source Markdown files.
+        The roadmap sets the build order. The implementation checklist records acceptance criteria.
       </footer>
     </div>
   </body>

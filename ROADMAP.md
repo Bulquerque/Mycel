@@ -1,6 +1,6 @@
 # Mycel Roadmap
 
-Status: major progress, refreshed after the implementation checklist was split into a closed `M1` minimal-client gate plus a live post-`M1` follow-up checklist; `M2` replay/storage/rebuild closure is now landed at the current narrow scope, so the active lane now centers on `M3` / `M4` with `M3` now moving past the landed final independent dual-role closure into broader governance persistence, richer governance tooling, reader-facing profile ergonomics, and the still-draft three-role viewer / editor-maintainer / view-maintainer checks-and-balances direction, plus the remaining peer interop session/capability/error-path proof that all still stay open after the current production replication sub-items were completed, the permanent messages-after-BYE rejection plus missing-BYE warning proof landed, the broader pre-`HELLO` / pre-root / pre-`MANIFEST` gating baseline landed, stale root/dependency plus stale snapshot and stale object `WANT` rejection after `HEADS replace=true` landed, unadvertised `WANT` and unrequested `OBJECT` rejection landed, unknown-sender and HELLO sender-identity mismatch rejection landed, `ERROR`-before-`HELLO` acceptance plus explicit `ERROR`-only and unreachable `WANT` fault proofs landed, and per-document current-governance summaries plus store-index governance source/context summaries were added to the current M3 baseline; the current open issue queue still matches those remaining `M3` / `M4` gaps
+Updated 2026-12-29 against [`7a5f618`](https://github.com/MycelLayer/Mycel/tree/7a5f618ef2b25a1f3a9d789c963f83f5f5eb3858). The `M1` gate and narrow `M2` replay, storage and rebuild scope are closed. `M3` and `M4` remain active. `M5` is deferred.
 
 This roadmap turns the current README priorities, implementation checklist, and design-note planning guidance into one repo-level build sequence.
 
@@ -20,7 +20,7 @@ The repository already has:
 - `mycel-core` support for early wire-envelope parsing, payload validation, generic wire-signature verification, sender mapping, inbound session sequencing/head-tracking, reachability gating, and store-backed session bootstrap for the minimal message set
 - a transcript-backed sync-pull core, peer-store sync driver, and CLI entry points with first-time and incremental verify/store coverage, including capability-gated `SNAPSHOT_OFFER` and `VIEW_ANNOUNCE` flows
 - more centralized canonical hash and signed-payload helpers reused across verification, replay `state_hash`, head/render pre-verification, authoring, and wire-object identity checks
-- early reader-plus-governance surfaces for accepted-head rendering, named fixed-profile selection, and editor-admission-aware inspect/render workflows
+- reader profiles, accepted-head inspection and rendering, and persisted governance history with policy-aware comparisons
 - broader parser / verify / CLI strictness-surface coverage for `document`, `block`, `patch`, `revision`, `view`, and `snapshot`, a materially wider `object inspect` warning surface, stronger signature-edge and replay/verification smoke coverage for merge and cross-document revision edges, clearer multi-hop ancestry context in replay-derived failures, and isolated validate-peer fixtures
 - a more maintainable CLI test base with `assert_cmd`, `predicates`, `tempfile`, and small `rstest` use on high-duplication strictness matrices
 - simulator fixtures, topologies, tests, and reports for regression coverage
@@ -29,25 +29,21 @@ The repository does not yet have:
 
 - a complete interoperable node implementation
 - a finished object-authoring and storage-write path
-- end-to-end wire sync
+- production sync between independent nodes on a public network
 - a production-ready public CLI or app
 
 ## Roadmap Summary
 
 ### Now
 
-The current lane is:
-
-1. keep `M2` closed at the current narrow replay/storage/rebuild scope now that the richer mixed content/metadata competing-branch rebuild-and-reporting proof is landed
-2. expand `M3` reader-plus-governance workflows without reopening the closed minimal-client gate, now that the final independent dual-role closure is landed, while keeping broader governance persistence, richer governance tooling, reader-facing profile ergonomics, and the draft three-role viewer / editor-maintainer / view-maintainer checks-and-balances direction explicit behind it
-3. advance `M4` from peer-store proof toward the remaining peer-interop session/capability/error-path coverage now that the currently tracked production replication sub-items are proved and the current negative/warning baseline includes permanent messages-after-BYE rejection plus missing-BYE warning handling, broader pre-`HELLO` / pre-root / pre-`MANIFEST` gating, `HEADS`-before-`MANIFEST` sync-root setup, stale root/dependency plus stale snapshot and stale object `WANT` rejection after `HEADS replace=true`, unadvertised `WANT`, unrequested `OBJECT`, sender-validation faults, `ERROR`-before-`HELLO` acceptance, explicit `ERROR`-only failure, and unreachable `WANT` rejection
+1. Preserve the existing `M1` and `M2` regression coverage.
+2. `M3` readers can list profiles compactly and query indexed View history. The next question is whether a reader can tell why a revision won and what has been verified.
+3. `M4` sync preserves pending work for unaffected documents. Check what the simulator actually observed and test the remaining session and incremental sync cases.
 
 ### Next
 
-After the narrow core is stable, the next lane is:
-
-1. the broader `M3` governance persistence, richer governance tooling, reader-facing profile ergonomics, and draft three-role checks-and-balances follow-up on top of the current `view inspect` / `view list` / `view publish`, persisted-relationship summaries, per-document current-governance summaries, and store-index governance source/context summary baseline
-2. the remaining `M4` session, capability, and error-path interop proof beyond the current positive-path and optional-message set
+1. In `M3`, distinguish object checks from replay of the selected state and explain ties using the deciding field.
+2. In `M4`, check reported outcomes against observations, separate the optional capabilities and prove a two-revision catch-up from depth 1 to 3.
 3. reader-facing text reconstruction and presentation refinements only after the current governance and interop baselines are more stable
 
 ### Later
@@ -135,7 +131,7 @@ Completion gate:
 
 Current read:
 
-Complete. All implementation checklist items are marked `[x]`. The shared parsing, converged canonical helper module, top-level core-version equality checks, path-preserving nested parser field errors, broad parser / verify / CLI strictness-surface coverage, broader inspect-surface parity, stronger replay dependency verification and sibling declared-ID determinism, direct CLI smoke coverage for invalid sibling/parent dependency IDs and signatures, clearer multi-hop ancestry failure context, isolated validate-peer fixtures, canonical reproducibility coverage, field-shape depth and semantic-edge closure for all object families, dual-role key closure with independent role-assignment validation, and canonical JSON reuse confirmed across all wire-validation paths now all exist.
+Complete. All items in Part A of the implementation checklist are marked `[x]`. The shared parsing, converged canonical helper module, top-level core-version equality checks, path-preserving nested parser field errors, broad parser / verify / CLI strictness-surface coverage, broader inspect-surface parity, stronger replay dependency verification and sibling declared-ID determinism, direct CLI smoke coverage for invalid sibling/parent dependency IDs and signatures, clearer multi-hop ancestry failure context, isolated validate-peer fixtures, canonical reproducibility coverage, field-shape depth and semantic-edge closure for all object families, dual-role key closure with independent role-assignment validation, and canonical JSON reuse confirmed across all wire-validation paths now all exist.
 
 Already complete in the repo:
 
@@ -151,7 +147,7 @@ Already complete in the repo:
 
 Main remaining gaps:
 
-None that block M1 exit. Phase 2 work (M2/M3) is substantially underway.
+No open item blocks the `M1` gate. The narrow `M2` work is also complete. See `M3` and `M4` for current work.
 
 Implementation anchors:
 
@@ -273,7 +269,7 @@ Goal: add a usable reader-oriented client layer with deterministic accepted-head
 
 ### Current Status
 
-Early partial progress, now with accepted-head rendering, named fixed-profile selection, clearer available-profile discovery, profile-error feedback, and copyable profile-reuse hints, editor-admission-aware inspect/render behavior, distinct human/debug text output modes for `head inspect` / `head render`, bounded viewer score surfaces in head inspection, persisted governance relationship and current-governance summaries, a deduplicated governance policy catalog, deterministic point-to-point `view diff` tooling, and direct core-level selector regressions that lock shared-key and mixed-role dual-role admission/weight/support behavior on top of the deterministic selector path; `M3` still remains open for broader governance persistence beyond the current catalog and summaries, richer governance tooling beyond the current inspect/list/publish/current/diff base, reader-facing profile ergonomics beyond this initial polish, and a clearer roadmap expression of the still-draft three-role viewer / editor-maintainer / view-maintainer checks-and-balances direction behind the current bounded viewer lane.
+Early partial. Readers can inspect a selection and render its text. The two commands perform different checks. See [the bridge cases](docs/reviews/2026-12-28/code-review.md) for examples where a reader needs a more precise explanation.
 
 Already in progress or partially implemented:
 
@@ -291,14 +287,16 @@ Already in progress or partially implemented:
 12. Deterministic point-to-point governance comparison through `view diff`, including JSON output and automation-friendly fail-on-diff behavior
 13. Early simulator workflows around peer and topology validation
 14. Bounded viewer score channels in head inspection, including typed signal summaries, anti-Sybil gating, challenge review/freeze pressure, and fixture-backed coverage
+15. Compact profile discovery through `head profile list --summary-only`
+16. A persisted history index for profile, document and combined queries, with a fallback for older stores
+17. Inclusive time ranges and policy-aware comparisons in `view history`
 
-Still missing or incomplete:
+Remaining work
 
-1. Broader governance-state persistence beyond selector, reverse view indexes, relationship/current summaries, and the deduplicated policy catalog
-2. Reader-facing profile ergonomics beyond the named fixed-profile surface and current copyable reuse hints
-3. Richer governance retrieval and publication surfaces beyond the filtered/sorted/projected `view` inspection/listing/publication/current/diff surface
-4. Stronger history/range and policy-aware governance-state tooling beyond the current point-to-point diff
-5. Clearer roadmap-level framing for the still-draft three-role viewer / editor-maintainer / view-maintainer checks-and-balances direction, including bounded viewer participation and explicit separation between proposal, ratification, and public objection without yet committing to every draft escalation or anti-Sybil mechanic
+1. Explain which comparison decided a selection, including positive score ties.
+2. Show which revision objects were checked and whether state replay succeeded.
+3. Evaluate further governance storage, publication and reader improvements against concrete use cases.
+4. Clearer roadmap-level framing for the still-draft three-role viewer / editor-maintainer / view-maintainer checks-and-balances direction, including bounded viewer participation and explicit separation between proposal, ratification, and public objection without yet committing to every draft escalation or anti-Sybil mechanic
 
 ### Milestones in This Phase
 
@@ -320,7 +318,7 @@ Completion gate:
 
 Current read:
 
-Early partial progress, now with accepted-head render support from persisted stores and explicit replay bundles, clearer available-profile discovery, profile-error feedback, and copyable profile-reuse hints, editor-admission-aware named-profile and store-backed flows, bounded viewer score surfaces in head inspection, persisted governance relationship and current-governance summaries, a deduplicated governance policy catalog, deterministic point-to-point `view diff` tooling, and direct core-level selector regressions for shared-key and mixed-role dual-role admission/weight/support behavior; broader governance persistence beyond the current catalog and summaries, richer governance tooling beyond the current inspect/list/publish/current/diff base, reader-facing profile ergonomics beyond this initial polish, and clearer roadmap framing for the still-draft three-role checks-and-balances direction remain.
+Early partial. Profile selection and governance history have direct CLI coverage. Completion still requires trustworthy explanations of the selected text and its verification.
 
 Already visible in the repo:
 
@@ -339,14 +337,16 @@ Already visible in the repo:
 13. deterministic point-to-point governance comparison through `view diff`, including JSON output and fail-on-diff behavior
 14. simulator and validation workflows around peer, topology, test, and report scopes
 15. bounded viewer score channels in head inspection, including typed signal summaries, anti-Sybil gating, challenge review/freeze pressure, and fixture-backed coverage
+16. `head profile list --summary-only` keeps profile IDs, counts and reuse guidance while omitting verbose entries.
+17. Rebuilds persist history by profile, document or both, ordered by timestamp then View ID. Older manifests synthesize the index and report a rebuild hint.
+18. `view history` filters before comparing adjacent Views. `--fail-on-change` detects semantic changes, and `--fail-on-policy-change` detects only a change in canonical governance profile. A timestamp change alone triggers neither.
 
-Main remaining gaps:
+Main remaining gaps
 
-1. broader governance-state persistence beyond the current reverse indexes, relationship/current summaries, and deduplicated policy catalog
-2. stronger dedicated governance inspection and publication surfaces beyond the current inspect/list/publish/current/diff workflow
-3. reader-facing profile ergonomics beyond the named fixed-profile surface and current copyable reuse hints
-4. richer history/range and policy-aware governance tooling that can later align with wire/sync transport
-5. clearer roadmap-level framing for the still-draft three-role viewer / editor-maintainer / view-maintainer checks-and-balances direction, including bounded viewer participation under profile rules, while keeping exact selector formulas, escalation thresholds, and anti-Sybil policy details in design-note status until they harden
+1. Report the decisive comparison after viewer filtering. Equal positive scores can currently be attributed to a score advantage.
+2. Distinguish object verification during inspection from successful state replay during rendering.
+3. Define a concrete query or publication need before expanding the governance schema or reader tooling.
+4. clearer roadmap-level framing for the still-draft three-role viewer / editor-maintainer / view-maintainer checks-and-balances direction, including bounded viewer participation under profile rules, while keeping exact selector formulas, escalation thresholds, and anti-Sybil policy details in design-note status until they harden
 
 Implementation anchors:
 
@@ -355,10 +355,14 @@ Implementation anchors:
    `apps/mycel-cli`
 2. Key files:
    `crates/mycel-core/src/head.rs`
+   `crates/mycel-core/src/store/governance_history.rs`
+   `apps/mycel-cli/src/view/history.rs`
    `apps/mycel-cli/src/head.rs`
    `apps/mycel-cli/tests/head_inspect_smoke.rs`
    `fixtures/head-inspect/README.md`
 3. Useful commands:
+   `cargo run -p mycel-cli -- head profile list --input minimal-head-selection --summary-only --json`
+   `cargo run -p mycel-cli -- view history --store-root <store> --doc-id <doc-id> --fail-on-policy-change --json`
    `cargo run -p mycel-cli -- head inspect <doc-id> --input <path-or-fixture> --json`
    `cargo run -p mycel-cli -- head render <doc-id> --input <path-or-fixture> --json`
    `cargo run -p mycel-cli -- view inspect <view-id> --store-root <store> --json`
@@ -389,7 +393,7 @@ Goal: extend from local verification and governed reading into interoperable rep
 
 ### Current Status
 
-Partially implemented, with `M4` substantially underway and selective app-layer expansion still deferred.
+Partial. Local tests cover sync between stores and processes. Public deployments and app runtimes remain outside the current proof.
 
 Already in progress or partially implemented:
 
@@ -397,12 +401,13 @@ Already in progress or partially implemented:
 2. CLI workflows for report inspection, listing, stats, and diffing
 3. A conservative local merge-authoring workflow that emits replayable patch operations for narrow resolved-state merges
 4. `mycel-core` wire-envelope parsing, payload validation, RFC 3339 timestamp checks, signature verification, sender identity checks, and inbound session sequencing for the minimal message set
-5. Verified object ingestion, peer-store-driven first-time and incremental sync, capability-gated snapshot/view flows, the three tracked production-replication proofs, and localhost multi-process transport coverage
+5. Verified ingestion, first and incremental sync, optional snapshot and View messages, local processes, repeated sync without new writes and selective document sync
+6. Document-scoped `HEADS replace=true` preserves pending roots and shared dependencies reachable from retained advertisements. Objects owned only by withdrawn roots become stale.
 
 Still missing or incomplete:
 
-1. Broader session, capability, and error-path interop proof beyond the current sequencing, sender-validation, reachability, advertisement-binding, and optional-message baseline
-2. Additional advertised-root/root-set and unaffected-document in-flight provenance proof beyond document-scoped `HEADS replace=true` advertisement handling
+1. Prove that optional messages require their own capability, including when only the other capability was advertised.
+2. Verify simulator outcomes against observations and demonstrate depth 1 to 3 in a single sync pass.
 3. App-layer runtime support
 
 ### Milestones in This Phase
@@ -425,7 +430,7 @@ Completion gate:
 
 Current read:
 
-Substantially underway. All M4 completion-gate items are now satisfied at the simulator level. Canonical envelope parsing, payload-shape validation, RFC 3339 timestamp enforcement, generic wire-signature verification, sender checks, inbound sequencing/head-tracking, reachability gating, store-backed session bootstrap, and `OBJECT` body-derived hash / `object_id` verification exist in `mycel-core`. A peer-store-driven sync path, CLI entry points, and 9 simulator scenarios now prove the full required coverage:
+Early partial. Local tests cover the following cases. The [test matrix](sim/tests/test-matrix.md) separates successful syncs, rejected messages and warning outcomes.
 
 1. First-time sync with multi-peer convergence (`three-peer-consistency`)
 2. Incremental HEADS-based sync for follow-up revisions (`incremental-sync`)
@@ -433,10 +438,12 @@ Substantially underway. All M4 completion-gate items are now satisfied at the si
 4. Negative: hash-mismatch rejection, signature-mismatch rejection
 5. Capability-gated `SNAPSHOT_OFFER` delivery (`snapshot-catchup`)
 6. Capability-gated `VIEW_ANNOUNCE` delivery for governance views (`view-sync`)
-7. Per-peer accepted-head comparison surfaced in report (`matching-accepted-heads` outcome)
-8. Localhost multi-process transport proof via `mycel sync stream | mycel sync pull --transcript -` (`localhost-multi-process`)
+7. Peer leaf-set comparison. Equal leaves alone do not establish that readers selected and rendered the same text.
+8. Local multi-process transport using `mycel sync stream --store <peer-store> --signing-key <file> --node-id <id> | mycel sync pull - --into <reader-store>`
+9. Advertised Snapshot and View metadata binding, rejected stale or unrequested deliveries, sender checks, `ERROR` handling, rejection after `BYE` and a warning for missing `BYE`
+10. Partial `HEADS` replacement preserves pending roots and transitive dependencies of unlisted documents, including dependencies shared with a replaced document.
 
-What is still missing is broader session/capability/error-path interop closure. Re-sync idempotency is now proved: running sync twice when already current produces zero new writes. Depth-N incremental catchup is now proved: a reader at revision depth 2 catches up to a depth-3 seed in a single HEADS/WANT pass, fetching only the delta. Partial-doc selective sync is now also proved: a reader can request only a subset of the seed's documents, maintain a stable partial store, and compute accepted heads only for the requested subset, matching PROTOCOL §8 partial replication support. The landed negative/warning proof set is also materially broader now: it covers missing-capability rejection for `SNAPSHOT_OFFER` / `VIEW_ANNOUNCE`, pre-`HELLO` rejection for `MANIFEST`, `HEADS`, `WANT`, `OBJECT`, `BYE`, `SNAPSHOT_OFFER`, and `VIEW_ANNOUNCE`, `ERROR`-before-`HELLO` acceptance when the rest of the transcript is valid, duplicate-`HELLO`, unknown-sender rejection, HELLO sender-identity mismatch rejection, explicit `ERROR`-only transcript failure, pre-root and pre-`MANIFEST` `WANT` rejection for generic, snapshot, and announced-view fetches, stale root/dependency plus stale snapshot and stale object `WANT` rejection after `HEADS replace=true`, unadvertised `WANT` revision/object rejection outside accepted sync roots, unrequested root/dependency `OBJECT` rejection after session establishment, unreachable `WANT` revision/object rejection outside accepted sync roots, immediate `OBJECT` rejection before accepted sync roots exist, permanent messages-after-`BYE` rejection, and missing-BYE warning-only partial completion. Accepted `SNAPSHOT_OFFER` root hashes and `VIEW_ANNOUNCE` maintainer/document maps are now also bound to the fetched objects before session state advances or storage occurs, and `HEADS replace=true` now replaces only listed documents while preserving unlisted document advertisements for later `WANT`. The remaining M4 gap is therefore the next broader set of session/capability/error-path interop faults, such as other advertised-root/root-set violations, unaffected-document in-flight dependency provenance beyond the landed advertisement behavior, and other post-`HELLO` protocol-state errors rather than the already-landed sequencing, sender-validation, reachability, advertisement-binding, and optional-message cases. The localhost proof also confirms the current wire flow works across real process boundaries instead of only inside transcript fixtures or in-process simulator hooks.
+The [catch-up fixture](fixtures/object-sets/depth-3-catchup/fixture.json) starts the reader with genesis and one follow-up. It proves **depth 2 to 3**, one missing revision. [#23](https://github.com/MycelLayer/Mycel/issues/23) requires a genesis-only reader to fetch both missing revisions in one pass. [#24](https://github.com/MycelLayer/Mycel/issues/24) covers the two crossed optional-capability cases. The [simulator review](docs/reviews/2026-12-28/code-review.md) also shows why a listed expectation needs independent evidence before it can count as a match.
 
 Implementation anchors:
 
@@ -501,8 +508,8 @@ These priorities apply across all phases:
 
 The highest-value near-term work is:
 
-1. keep expanding `M3` with narrow governance-persistence, governance-tooling, profile-ergonomics, and draft three-role checks-and-balances follow-up slices beyond the landed policy catalog, point-to-point View diff, and copyable profile-reuse hints without reopening the closed minimal-client gate
-2. keep strengthening `M4` with additional deterministic session, capability, and error-path interop proofs beyond the landed advertisement-to-object binding and document-scoped `HEADS replace=true` behavior
+1. `M3` should explain selection ties and separate object checks from replay. Further persistence, publication and profile work needs a specific use case. Three-role governance proposals remain drafts.
+2. `M4` should verify outcome reporting, the two-revision catch-up and capability isolation.
 3. continue strengthening interop fixtures and negative tests as each remaining rule or follow-up slice lands
 4. preserve the now-closed `M2` proof surface while future follow-up work lands around it
 

@@ -1,13 +1,13 @@
 # Mycel v0.1 Implementation Checklist
 
-Status: `M1` minimal-client gate closed and retained below as a completed checklist; a post-`M1` follow-up checklist now tracks the still-open `M3` / `M4` work while preserving the now-closed current narrow-scope `M2` follow-up section as a completed record, `M3` now explicitly treated as broader governance persistence and reader/governance follow-up beyond the current reverse-index, relationship summaries, current-governance summaries, store-index governance source/context summaries, deduplicated policy catalog, point-to-point View diff, and inspect/list/publish/current baseline, and `M4` now focused on the broader session/capability/error-path interop coverage that remains after the currently tracked production replication sub-items, broader pre-`HELLO` / pre-root / pre-`MANIFEST` gating, `HEADS`-before-`MANIFEST` sync-root setup, document-scoped `HEADS replace=true`, advertised Snapshot/View metadata binding, stale root/dependency plus stale snapshot and stale object `WANT` rejection, unadvertised `WANT`, unrequested `OBJECT`, sender-validation faults, `ERROR`-before-`HELLO` acceptance, explicit `ERROR`-only failure proof, unreachable `WANT` fault proofs, and missing-BYE warning handling landed; the current open issue queue still maps cleanly to those remaining checklist gaps
+Updated 2026-12-29. `M1` and the narrow scope of `M2` are closed. Sections 15 and 16 track the remaining `M3` and `M4` work.
 
 This checklist translates the v0.1 spec into an implementation-oriented build plan for a minimal interoperable client.
 
 It now has two roles:
 
 - Part A records the closed `M1` minimal-client gate and its completed proof points
-- Part B tracks the remaining follow-up work for `M2`, `M3`, and `M4`
+- Part B records the completed `M2` scope and tracks `M3` and `M4`.
 
 ## 0. Build Target
 
@@ -214,22 +214,25 @@ Use this section as the active implementation checklist for the still-open post-
 
 ## 15. `M3` Reader and Governance Follow-Up
 
-- [x] Close the remaining independent dual-role role-assignment follow-up that still remains after separate admission validation landed.
-- [ ] Add broader governance persistence beyond the current reverse-index, relationship summaries, current-governance summaries, deduplicated policy catalog, and inspect/list/publish/current surfaces.
-- [ ] Extend governance tooling past the current `view inspect` / `view list` / `view publish` / `view current` / point-to-point `view diff` workflows.
-- [ ] Keep improving reader profile ergonomics beyond the current available-profile summaries, profile-error feedback, and copyable profile-reuse hints.
+- [x] Verify the independent editor-maintainer and View-maintainer roles and their separate admission rules.
+- [x] Persist the profile, document and combined history indexes in timestamp and View ID order. Support older manifests and reject invalid references. [#27](https://github.com/MycelLayer/Mycel/issues/27)
+- [x] Query inclusive ranges with `view history`. Compare adjacent records after filtering with `--fail-on-change` and `--fail-on-policy-change`. [#43](https://github.com/MycelLayer/Mycel/issues/43)
+- [x] Keep ordered IDs, counts and reuse hints in `head profile list --summary-only`. Test text, JSON and help. [#44](https://github.com/MycelLayer/Mycel/issues/44)
+- [ ] Report which comparison decided a head selection after viewer filtering, including ties with a positive score. [#77](https://github.com/MycelLayer/Mycel/issues/77)
+- [ ] Distinguish revision object checks from successful state replay in reader output. [#78](https://github.com/MycelLayer/Mycel/issues/78)
 
 ## 16. `M4` Wire Sync and Peer Interop Follow-Up
 
-- [x] Broaden peer-interop proof beyond the current peer-store-driven first-time and incremental sync coverage.
-- [x] Add localhost multi-process or equivalent transport proof so the current sync path is not validated only through narrow transcript or simulator-controlled paths.
-- [x] Define and test the missing production replication behavior that still sits outside the current minimal sync proof. Scope: three specific sub-items below.
-  - [x] Re-sync idempotency: running sync twice when the reader is already current produces zero new stored objects, no errors, and stable accepted heads.
-  - [x] Depth-N incremental catchup: a reader at revision depth 1 catches up to a seed at depth ≥ 3 in a single HEADS/WANT pass, verifying that only the delta is fetched.
-  - [x] Partial-doc selective sync: a reader requests only a subset of the seed's documents, ends with a stable partial store, and accepted heads are correct for the requested subset only (PROTOCOL §8 states partial replication is supported).
-- [ ] Expand session, capability, and error-path interop coverage past the current positive-path, optional-message, broader pre-`HELLO` / pre-root / pre-`MANIFEST` gating, `HEADS`-before-`MANIFEST`, document-scoped `HEADS replace=true`, advertised Snapshot/View metadata binding, stale-root/dependency plus stale snapshot and stale object `WANT` rejection, unadvertised `WANT`, unrequested `OBJECT`, sender-validation, `ERROR`-before-`HELLO` acceptance, explicit `ERROR`-only, reachability, and messages-after-BYE / missing-BYE proof set.
+- [x] Exercise first and incremental sync between peer stores and across local processes.
+- [x] Verify that a repeated sync writes no new objects and that selective sync retains only requested documents.
+- [x] Fetch a single missing revision and its patch from depth 2 to 3. The [fixture](fixtures/object-sets/depth-3-catchup/fixture.json) starts with genesis and one follow-up.
+- [x] Check sender, message order, advertised Snapshot and View metadata, reachability, stale and unrequested objects, `ERROR` handling and missing or final `BYE`.
+- [x] On document-scoped `HEADS replace=true`, preserve pending roots and dependencies still reachable from unaffected documents. Reject dependencies owned only by withdrawn roots.
+- [ ] Start with genesis alone and fetch both missing revisions and their patches from a depth-3 peer in one pass. Prove which objects were transferred. [#23](https://github.com/MycelLayer/Mycel/issues/23)
+- [ ] Verify both crossed capability cases. A peer advertising only `snapshot-sync` among optional capabilities cannot send `VIEW_ANNOUNCE`, and `view-sync` alone cannot authorize `SNAPSHOT_OFFER`. [#24](https://github.com/MycelLayer/Mycel/issues/24)
+- [ ] Count only observed simulator outcomes as matched. An unchecked required assertion must prevent a passing result. [#76](https://github.com/MycelLayer/Mycel/issues/76)
 
 ## 17. Cross-Surface Closure Rules
 
-- [ ] Keep `ROADMAP.md`, `ROADMAP.zh-TW.md`, and `docs/PROGRESS.md` aligned whenever any post-`M1` checklist section changes status.
-- [x] Open or refresh narrowly-scoped GitHub Issues for durable follow-up gaps rather than leaving post-`M1` work only as summary prose.
+- [x] Align all three roadmap and checklist editions, [the progress summary](docs/PROGRESS.md) and all three public progress pages for this checkpoint.
+- [x] Close completed tasks and link each actionable follow-up to its own acceptance criteria. Repeat the [planning sync](docs/PLANNING-SYNC-PLAN.md) when status changes.

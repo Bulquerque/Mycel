@@ -6,7 +6,7 @@
     <title>Mycel 進度</title>
     <meta
       name="description"
-      content="Mycel roadmap 與 implementation checklist 的公開摘要頁。"
+      content="依據 Mycel 路線圖與實作清單，查看閱讀版本驗證、治理歷史及節點同步的進度。"
     >
     <meta name="theme-color" content="#0d6b57">
     <link rel="alternate" hreflang="en" href="https://mycellayer.github.io/Mycel/progress.html">
@@ -35,7 +35,7 @@
           <a href="https://mycellayer.github.io/Mycel/progress.html">English</a>
           <a href="https://mycellayer.github.io/Mycel/zh-CN/progress.html">简体中文</a>
           <a href="https://github.com/MycelLayer/Mycel">GitHub</a>
-          <a href="https://github.com/MycelLayer/Mycel/blob/main/README.zh-TW.md">README</a>
+          <a href="https://github.com/MycelLayer/Mycel/blob/main/README.zh-TW.md">專案簡介</a>
           <a href="/Mycel/zh-TW/blog/">部落格</a>
           <a href="/Mycel/zh-TW/progress.html" aria-current="page">進度</a>
           <a href="/Mycel/zh-TW/support.html">贊助</a>
@@ -43,242 +43,195 @@
       </nav>
 
       <header class="panel hero">
-        <div class="eyebrow">公開進度摘要</div>
-        <h1>用一頁快速看懂 Roadmap 順序與實作進度。</h1>
-        <p class="lead">
-          Mycel 目前仍在窄版 first-client 主線上。<code>M2</code> 在目前窄版
-          replay/storage/rebuild 範圍內維持關閉，因此 active lane 集中在
-          <code>M3</code> / <code>M4</code>。<code>M3</code> 現在以 persisted relationship/current-governance
-          summaries、store-index governance context、去重 policy catalog、point-to-point View diff
-          與可複用 profile 提示為基線繼續前進。<code>M4</code> 也已在既有 production-replication、
-          sequencing、reachability、sender-validation 與 negative/warning proof set 之上，補上 accepted
-          Snapshot/View metadata 與 fetched objects 的綁定，以及 document-scoped
-          <code>HEADS replace=true</code> behavior。更廣的 governance 工作與
-          session/capability/error-path interop 仍保持 open。
-        </p>
+        <div class="eyebrow">專案進度 · 2026-12-29</div>
+        <h1>路線圖與實作進度</h1>
+        <p class="lead">Mycel 已能從儲存的資料重建文本，並依規則選出閱讀版本。目前的 <code>M3</code> 與 <code>M4</code> 著重解釋選取依據，以及核對節點同步時實際發生的事。</p>
         <ol class="lane-list">
-          <li>維持 <code>M2</code> 在目前窄版 replay/storage/rebuild 範圍內的已關閉狀態，並以 richer mixed content/metadata competing-branch rebuild/reporting proof 作為基線。</li>
-          <li>以目前 accepted-head reader base、profile discovery/error feedback 與 reuse hints、governance inspect/list/publish/current workflows、persisted relationship/current-governance summaries、store-index governance context、去重 policy catalog 與 point-to-point View diff 為基線，謹慎擴張 <code>M3</code>。</li>
-          <li>讓 <code>M4</code> 維持窄版範圍，從目前 production-replication、sequencing/root gating、advertised Snapshot/View metadata binding、document-scoped <code>HEADS replace=true</code>、reachability、sender-validation 與 warning/error baseline 繼續收斂 peer-store sync proof。</li>
+          <li>保留 <code>M1</code> 的驗收測試，持續驗證 <code>M2</code> 已完成的重播、儲存與重建功能。</li>
+          <li><code>M3</code> 要讓讀者看出同分時由哪個條件決勝（<a href="https://github.com/MycelLayer/Mycel/issues/77">#77</a>），也要標明是否已重播所選版本的狀態（<a href="https://github.com/MycelLayer/Mycel/issues/78">#78</a>）。</li>
+          <li><code>M4</code> 要驗證一次同步能從深度 1 追到 3（<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>），分別檢查 View 與快照的能力宣告（<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>），並為模擬器判定符合預期的每一項結果提供證據（<a href="https://github.com/MycelLayer/Mycel/issues/76">#76</a>）。</li>
         </ol>
       </header>
 
       <section class="panel section-panel">
-        <h2>里程碑時間線</h2>
-        <p>
-          這份 roadmap 是序列式推進的：後面的 phase 都假設前面的 phase 已經穩定。現在的重心是維持
-          <code>M2</code> 在目前窄版範圍內的已關閉狀態、<code>M3</code> 的謹慎擴張，以及剩餘的
-          <code>M4</code> 互通性 proof。
-        </p>
+        <h2>里程碑</h2>
+        <p><code>M1</code> 與 <code>M2</code> 的既定工作已完成。<code>M3</code> 和 <code>M4</code> 進行中，<code>M5</code> 要等核心與同步功能穩定後再展開。</p>
         <div class="milestones">
           <article class="card">
-            <div class="stage">最小核心</div>
+            <div class="stage">最小客戶端</div>
             <h3>M1</h3>
-            <div class="status mostly-done">已關閉門檻</div>
+            <div class="status mostly-done">已通過驗收</div>
             <ul>
-              <li>minimal-client proof 已保留為已完成的 checklist 歷史</li>
-              <li>Ready-to-Build Gate 仍維持全綠</li>
-              <li>活躍工作已轉到 <code>M2</code> / <code>M3</code> / <code>M4</code></li>
+              <li>已涵蓋物件類型、標準編碼、識別碼與簽章。</li>
+              <li>持續執行最小客戶端的回歸測試。</li>
             </ul>
           </article>
           <article class="card">
-            <div class="stage">最小核心</div>
+            <div class="stage">最小客戶端</div>
             <h3>M2</h3>
-            <div class="status mostly-done">已在目前窄版範圍內關閉</div>
+            <div class="status mostly-done">既定範圍已完成</div>
             <ul>
-              <li>Replay 與 <code>state_hash</code></li>
-              <li>Store rebuild、indexes、保留 ancestry context 的 render/store verification，以及多文件 index-loss 後 rebuild proof</li>
-              <li>Narrow write-path closure</li>
-              <li>具更廣 structural coverage、較新 manual-curation smoke proof、更清楚 metadata merge 邊界、更完整 mixed content/metadata competing-branch 細節，且目前窄版範圍內已無剩餘收口缺口的 conservative merge authoring</li>
+              <li>重播時會核對 <code>state_hash</code>，也能重建本機儲存區與索引。</li>
+              <li>更廣泛的合併編輯功能留待後續。</li>
             </ul>
           </article>
           <article class="card">
-            <div class="stage">閱讀器加治理</div>
+            <div class="stage">閱讀與治理</div>
             <h3>M3</h3>
-            <div class="status partial">早期部分完成</div>
+            <div class="status partial">部分完成</div>
             <ul>
-              <li>Accepted-head reader 工作流程</li>
-              <li>Bundle 與 store rendering，並保留 ancestry context</li>
-              <li>具名 fixed-profile reading，並具備更清楚的 discovery/error feedback 與可複用提示</li>
-              <li>具備 editor-admission 感知的 inspect/render flows</li>
-              <li>head inspection 中的 bounded viewer score surfaces</li>
-              <li>Filtered governance inspect/list/publish/current 工作流程</li>
-              <li>Persisted governance reverse indexes</li>
-              <li>在 <code>view inspect</code> / <code>view list</code> 裡可見的 persisted governance relationship summaries</li>
-              <li>在 <code>view current</code> 裡提供的 per-document current-governance summaries</li>
-              <li>在 <code>store index</code> 輸出裡可見的 governance source labels 與 current-view context 摘要</li>
-              <li>在 <code>view inspect</code> / <code>view current</code> 裡可見的去重 governance policy catalog</li>
-              <li>透過 <code>view diff</code> 提供的 point-to-point governance comparison</li>
-              <li>剩餘工作：超出 catalog/summaries 的更廣 persistence、richer history/range 與 policy-aware tooling，以及進一步的 profile ergonomics</li>
+              <li>讀者可查看精簡的設定檔清單，並透過持久化索引篩選、比較 View 歷史。</li>
+              <li>說明同分時的決勝條件與實際執行的狀態檢查。</li>
             </ul>
           </article>
           <article class="card">
-            <div class="stage">全堆疊</div>
+            <div class="stage">完整系統</div>
             <h3>M4</h3>
-            <div class="status partial">早期部分完成</div>
+            <div class="status partial">部分完成</div>
             <ul>
-              <li>Wire validation 與 <code>OBJECT</code> body 檢查</li>
-              <li>Session reachability 與 store-backed bootstrap</li>
-              <li>Peer-store 的 first-time / incremental sync proof</li>
-              <li>Capability-gated 的 <code>SNAPSHOT_OFFER</code> / <code>VIEW_ANNOUNCE</code></li>
-              <li>localhost multi-process、re-sync idempotency、depth-N catchup 與 partial-doc selective sync proofs</li>
-              <li>更廣的 pre-<code>HELLO</code> / pre-root / pre-<code>MANIFEST</code> gating</li>
-              <li><code>HEADS</code> 先於 <code>MANIFEST</code> 的 setup，以及 document-scoped <code>HEADS replace=true</code></li>
-              <li>Accepted Snapshot/View metadata 在 storage 前綁定到 fetched objects</li>
-              <li>Stale root/dependency、stale snapshot 與 stale object <code>WANT</code> rejection</li>
-              <li>unadvertised <code>WANT</code> 與 unrequested <code>OBJECT</code> rejection</li>
-              <li>unknown-sender 與 HELLO sender-identity mismatch rejection</li>
-              <li><code>ERROR</code>-before-<code>HELLO</code> acceptance，以及 explicit <code>ERROR</code>-only 與 unreachable <code>WANT</code> rejection proof</li>
-              <li>messages-after-<code>BYE</code> rejection 與 missing-<code>BYE</code> warning proof</li>
-              <li>剩餘工作：其他 root-set violations、unaffected-document in-flight provenance，以及更廣的 session/capability/error-path proof</li>
+              <li>本機節點能重複同步或只取指定文件。現有深度 3 的測試從深度 2 開始。</li>
+              <li>驗證一次補齊兩筆修訂、選用能力的限制與模擬結果。</li>
             </ul>
           </article>
           <article class="card">
-            <div class="stage">全堆疊</div>
+            <div class="stage">完整系統</div>
             <h3>M5</h3>
-            <div class="status later">後續</div>
+            <div class="status later">留待後續</div>
             <ul>
-              <li>Selective app-layer growth</li>
-              <li>Profiles on stable core</li>
-              <li>Limited surface expansion</li>
+              <li>逐步增加特定應用的支援。</li>
+              <li>先讓核心與同步行為穩定。</li>
             </ul>
           </article>
         </div>
       </section>
 
       <section class="panel section-panel">
-        <h2>實作矩陣</h2>
-        <p>
-          這張表把 checklist 壓成 section-level 狀態，讓我們快速看到哪些區塊已大致完成、哪些仍屬 partial、哪些仍在後續階段。
-        </p>
+        <h2>各領域實作進度</h2>
+        <p>下表涵蓋各里程碑的工作。最小客戶端已通過驗收，同一領域仍可能有後續工作。</p>
         <table>
           <thead>
             <tr>
-              <th>領域</th>
-              <th>狀態</th>
-              <th>里程碑</th>
-              <th>目前判讀</th>
+              <th scope="col">領域</th>
+              <th scope="col">狀態</th>
+              <th scope="col">里程碑</th>
+              <th scope="col">驗證現況</th>
             </tr>
           </thead>
           <tbody>
             <tr>
-              <td data-label="領域">1. Repo and Build Setup</td>
-              <td data-label="狀態">完成</td>
+              <td data-label="領域">1. 儲存庫與建置</td>
+              <td data-label="狀態">已完成</td>
               <td data-label="里程碑">M1</td>
-              <td data-label="目前判讀">這一區現在屬於已關閉的 minimal-client gate；這裡已沒有活的 follow-up。</td>
+              <td data-label="驗證現況">Rust 工作區可建置並執行命令列工具與模擬器測試。</td>
             </tr>
             <tr>
-              <td data-label="領域">2. Object Types and IDs</td>
-              <td data-label="狀態">完成</td>
+              <td data-label="領域">2. 物件類型與識別碼</td>
+              <td data-label="狀態">已完成</td>
               <td data-label="里程碑">M1</td>
-              <td data-label="目前判讀">必要的 v0.1 families 與 minimal-client role modeling 現在都保留為已關閉 gate 的 proof，不再是活的 checklist debt。</td>
+              <td data-label="驗證現況">最小客戶端會檢查 v0.1 必要物件類型與識別碼。</td>
             </tr>
             <tr>
-              <td data-label="領域">3. Canonical Serialization and Hashing</td>
-              <td data-label="狀態">完成</td>
+              <td data-label="領域">3. 標準序列化與雜湊</td>
+              <td data-label="狀態">已完成</td>
               <td data-label="里程碑">M1</td>
-              <td data-label="目前判讀">minimal gate 需要的 canonical rules 與 shared helper reuse 已關閉；post-<code>M1</code> 的 wire follow-up 現在屬於更廣的 <code>M4</code> lane。</td>
+              <td data-label="驗證現況">最小客戶端共用標準編碼與雜湊函式。</td>
             </tr>
             <tr>
-              <td data-label="領域">4. Signature Verification</td>
-              <td data-label="狀態">完成</td>
+              <td data-label="領域">4. 簽章驗證</td>
+              <td data-label="狀態">已完成</td>
               <td data-label="里程碑">M1 / M4</td>
-              <td data-label="目前判讀">minimal gate 所需的 object 與 wire signature verification 已關閉；更廣的 interop/error-path follow-up 仍在 <code>M4</code>。</td>
+              <td data-label="驗證現況">已檢查物件與通訊訊息的簽章，連線規則另列。</td>
             </tr>
             <tr>
-              <td data-label="領域">5. Patch and Revision Engine</td>
+              <td data-label="領域">5. 修補與修訂</td>
               <td data-label="狀態">大致完成</td>
               <td data-label="里程碑">M2</td>
-              <td data-label="目前判讀">Replay 與 <code>state_hash</code> 已到位；dependency verification、wrong-type 與 multi-hop ancestry proofs、sibling declared-ID determinism，以及 render-path ancestry context 都更完整。</td>
+              <td data-label="驗證現況">既定範圍內的重播會檢查相依關係、修訂歷史與結果的狀態雜湊。</td>
             </tr>
             <tr>
-              <td data-label="領域">6. Local State and Storage</td>
+              <td data-label="領域">6. 本機狀態與儲存</td>
               <td data-label="狀態">大致完成</td>
               <td data-label="里程碑">M2</td>
-              <td data-label="目前判讀">Store ingest、rebuild、indexes，以及可直接證明多文件 indexes 能在 index loss 後只靠 stored canonical objects 重建的 CLI proof 都已存在；local transport/safety policy 現在也會保存在獨立的 local policy file，而 rebuild smoke 會同時保留 replicated indexes 與 local policy state。</td>
+              <td data-label="驗證現況">已測試多份文件與競爭分支的寫入、重建與復原。</td>
             </tr>
             <tr>
-              <td data-label="領域">7. Wire Protocol</td>
+              <td data-label="領域">7. 通訊協定</td>
               <td data-label="狀態">部分完成</td>
               <td data-label="里程碑">M4</td>
-              <td data-label="目前判讀">Canonical wire-envelope parsing、field validation、sender checks、sequencing/head tracking、reachability gating、store-backed bootstrap、<code>OBJECT</code> verification、capability-gated optional messages、更廣的 root gating、advertised Snapshot/View metadata binding、document-scoped <code>HEADS replace=true</code>、stale/unadvertised <code>WANT</code> 與 unrequested <code>OBJECT</code> rejection、sender-validation faults、explicit <code>ERROR</code> handling、messages-after-<code>BYE</code> rejection、missing-<code>BYE</code> warning proof，以及最小 peer-store sync driver 都已存在；更廣的 session/capability/error-path proof 仍保持 open。</td>
+              <td data-label="驗證現況">已檢查訊息順序、傳送者、可達性與連線結束。仍要測試只宣告另一種能力時是否拒絕選用訊息。</td>
             </tr>
             <tr>
-              <td data-label="領域">8. Sync Workflow</td>
+              <td data-label="領域">8. 同步流程</td>
               <td data-label="狀態">部分完成</td>
               <td data-label="里程碑">M4</td>
-              <td data-label="目前判讀">Peer-store 驅動的 first-time 與 incremental sync 已透過 <code>mycel-core</code>、CLI 與 simulator coverage 證明 shared verify/store flow，並涵蓋 Snapshot/View fetching、localhost 與 production-replication proofs、sequencing/root gating、storage 前的 advertised metadata binding、document-scoped <code>HEADS replace=true</code>、stale/unadvertised <code>WANT</code> 與 unrequested <code>OBJECT</code> rejection、sender-validation 與 reachability faults、explicit <code>ERROR</code> handling，以及 messages-after-<code>BYE</code> / missing-<code>BYE</code> handling；更廣的 session/capability/error-path proof 仍保持 open。</td>
+              <td data-label="驗證現況">局部替換 <code>HEADS</code> 會保留未受影響文件仍需取得的相依物件。已測試深度 2 追到 3，從深度 1 追到 3 仍待驗證。</td>
             </tr>
             <tr>
-              <td data-label="領域">9. Views and Head Selection</td>
+              <td data-label="領域">9. View 與版本選取</td>
               <td data-label="狀態">大致完成</td>
               <td data-label="里程碑">M3</td>
-              <td data-label="目前判讀">Deterministic selector core、具名 fixed-profile selection 與較清楚的 discovery/error feedback 和 reuse hints、分開的 editor/view admission-aware flows、bounded viewer score channels、persisted relationship/current-governance summaries、store-index governance context、去重 policy catalog、point-to-point View diff，以及 direct selector regressions 都已存在；超出 catalog/summaries 的更廣 persistence、richer history/range 與 policy-aware tooling，以及進一步的 profile ergonomics 仍保持 open。</td>
+              <td data-label="驗證現況">讀者依固定設定檔選出版本。正分平手時，決策紀錄可能誤判勝出原因。</td>
             </tr>
             <tr>
-              <td data-label="領域">10. Merge Generation</td>
+              <td data-label="領域">10. 產生合併修訂</td>
               <td data-label="狀態">部分完成</td>
               <td data-label="里程碑">M2</td>
-              <td data-label="目前判讀">Replay verification 與保守型 local merge-authoring profile 已存在，涵蓋 structural move/reorder、新 parent reparenting、簡單 composed parent-chain coverage、更廣的 nested structural matrix、更細的 direct/anchor-based placement reasons、更清楚的 metadata competing-branch 邊界，以及 richer mixed content/metadata competing-branch 細節；目前窄版 <code>M2</code> 的收口已完成，因此後續工作可留在 active <code>M2</code> 債務之外。</td>
+              <td data-label="驗證現況">本機編輯採用保守的合併規則，其他合併方式留待後續。</td>
             </tr>
             <tr>
-              <td data-label="領域">11. CLI or API Surface</td>
+              <td data-label="領域">11. 命令列與應用介面</td>
               <td data-label="狀態">部分完成</td>
               <td data-label="里程碑">M2 / M3 / M4</td>
-              <td data-label="目前判讀">Verification 與 authoring、editor-admission-aware reader inspection/render、具 persisted policy 與 relationship summaries 的 governance inspect/list/publish/current/diff、transcript-backed <code>sync pull</code>，以及內部 <code>sync peer-store</code> 都已存在，並涵蓋 optional Snapshot/View flows、localhost 與 production-replication proofs、sequencing/root gating、advertised metadata binding、document-scoped <code>HEADS replace=true</code>、stale/unadvertised <code>WANT</code> 與 unrequested <code>OBJECT</code> rejection、sender-validation 與 reachability faults、explicit <code>ERROR</code> handling，以及 messages-after-<code>BYE</code> / missing-<code>BYE</code> handling。</td>
+              <td data-label="驗證現況">已支援篩選歷史、比較治理政策與精簡列出設定檔。檢視結果仍須區分物件檢查與狀態重播。</td>
             </tr>
             <tr>
-              <td data-label="領域">12. Interop Test Minimum</td>
+              <td data-label="領域">12. 互通性測試</td>
               <td data-label="狀態">部分完成</td>
               <td data-label="里程碑">M1 / M2 / M4</td>
-              <td data-label="目前判讀">Fixture isolation、reproducibility、parser/replay smoke coverage、直接的 wire-envelope/signature/session tests、peer-store 與 production-replication proofs、optional-message 與 localhost coverage、sequencing/root gating、advertised Snapshot/View metadata binding、document-scoped <code>HEADS replace=true</code>、stale/unadvertised <code>WANT</code> 與 unrequested <code>OBJECT</code> coverage、sender-validation 與 reachability faults、explicit <code>ERROR</code> handling，以及 messages-after-<code>BYE</code> / missing-<code>BYE</code> coverage 都已存在；更廣的 session/capability/error-path cases 仍保持 open。</td>
+              <td data-label="驗證現況">本機可執行跨程序測試。即使模擬器回報通過，仍要核對每項必要斷言是否執行。</td>
             </tr>
             <tr>
-              <td data-label="領域">13. Ready-to-Build Gate</td>
-              <td data-label="狀態">完成</td>
+              <td data-label="領域">13. 建置驗收</td>
+              <td data-label="狀態">已完成</td>
               <td data-label="里程碑">M1</td>
-              <td data-label="目前判讀">minimal-client gate 已關閉；剩餘工作現在都改由 post-<code>M1</code> follow-up checklist 追蹤，而不是留在這個 gate。</td>
+              <td data-label="驗證現況">最小客戶端已通過全部驗收項目。公開網路部署另行評估。</td>
             </tr>
           </tbody>
         </table>
       </section>
 
       <section class="panel section-panel">
-        <h2>來源檔案</h2>
-        <p>
-          這頁刻意只做摘要。真正的權威 wording 仍然在 repo 層級的 planning files 中。
-        </p>
+        <h2>規劃與開發文件</h2>
         <div class="sources">
           <article class="card">
-            <h3>Roadmap</h3>
-            <p>Repo 層級的 build order、milestones 與 phase transitions。</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/ROADMAP.zh-TW.md">Open ROADMAP.zh-TW.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/ROADMAP.zh-TW.md">路線圖</a></h3>
+            <p>各階段的順序、工作範圍及完成條件。</p>
           </article>
           <article class="card">
-            <h3>Implementation Checklist</h3>
-            <p>窄版可互通 client 的詳細 v0.1 capability checklist。</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/IMPLEMENTATION-CHECKLIST.zh-TW.md">Open IMPLEMENTATION-CHECKLIST.zh-TW.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/IMPLEMENTATION-CHECKLIST.zh-TW.md">實作清單</a></h3>
+            <p>第 15、16 節列出待驗收項目及其對應任務。</p>
           </article>
           <article class="card">
-            <h3>Progress Source</h3>
-            <p>這個公開頁面所依據的 Markdown 摘要來源。</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/PROGRESS.md">Open PROGRESS.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/PROGRESS.md">進度摘要（英文）</a></h3>
+            <p>里程碑和進度的判定依據。</p>
           </article>
           <article class="card">
-            <h3>GitHub Adoption</h3>
-            <p>Repo workflow 與 security adoption 的規劃文件，包含已啟用的 CodeQL default setup，以及已修復的第一批 workflow-permissions findings。</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/GITHUB-ADOPTION-PLAN.md">Open GITHUB-ADOPTION-PLAN.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/reviews/2026-12-28/code-review.md">程式碼審查（英文）</a></h3>
+            <p>重現模擬器、狀態重播與分數平手的問題。</p>
           </article>
           <article class="card">
-            <h3>Dev Setup</h3>
-            <p>從全新 checkout 到可用 Mycel 開發環境的最短路徑。</p>
-            <p><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.zh-TW.md">Open DEV-SETUP.zh-TW.md</a></p>
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/GITHUB-ADOPTION-PLAN.md">GitHub 導入計畫（英文）</a></h3>
+            <p>儲存庫的工作流程與自動檢查。</p>
+          </article>
+          <article class="card">
+            <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.zh-TW.md">開發環境</a></h3>
+            <p>從取得原始碼到建置命令列工具與執行測試。</p>
           </article>
         </div>
       </section>
 
       <footer>
-        這是 roadmap 與 checklist 狀態的公開摘要。權威 planning 狀態仍在 source Markdown files 中。
+        開發順序以路線圖為準，驗收條件記錄在實作清單中。
       </footer>
     </div>
   </body>

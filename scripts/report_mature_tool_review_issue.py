@@ -192,7 +192,7 @@ def build_issue_body(*, head_rev: str, threshold: int) -> str:
             "## Snapshot",
             f"- Reported `HEAD`: `{head_rev}`",
             f"- Refresh threshold: `{threshold}` commits",
-            "- Review owner: `doc`",
+            "- Review owner: `agent` (task `doc`)",
             "- Issue form: `.github/ISSUE_TEMPLATE/mature_tool_review.yml`",
             "- Runbook: `docs/MATURE-TOOL-REVIEW-FLOW.md`",
             "",

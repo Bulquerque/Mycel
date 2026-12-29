@@ -68,14 +68,14 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 | 命令 | 预期字段 | 如何解读 |
 | --- | --- | --- |
 | `validate` | `status: "ok"`、`fixture_count: 1` | 指定的测试样例通过验证。 |
-| `sim run` | `result: "pass"`、`peer_count: 3` | 三个模拟节点的运行结果符合测试用例的预期。 |
+| `sim run` | `result: "pass"`、`peer_count: 3` | 三个节点的模拟回报通过。判读各项结果时，仍须核对事件记录。详见[模拟器审查](./docs/reviews/2026-12-28/code-review.md)。 |
 
 打开第二份摘要中 `report_path` 指向的文件，在 `events` 数组中查找 `seed-advertise`，就能看到种子节点何时公布已验证的对象。这个示例在单个进程中运行。本地多进程示例请参阅 [Rust 工作区](./RUST-WORKSPACE.md)。
 
 ## 当前状态
 
 - 协议阶段：`v0.1` 概念规格，并持续补充 profile 和 design-note 层
-- 当前实现重点：收敛第一个客户端的边界、加强 replay 和 verification、稳定确定性的模拟器工作流
+- `M3` 聚焦阅读版本的选取依据与治理历史索引，`M4` 聚焦节点同步与模拟结果的验证。详见[当前进度](./docs/PROGRESS.md)与[实现清单](./IMPLEMENTATION-CHECKLIST.zh-CN.md)。
 - 当前 CLI 边界：适合在本仓库内做验证、对象检查、对象校验、accepted-head 检查、报告检查和模拟器运行
 - 尚未交付：正式可上线的节点行为、公开网络 wire sync，或完整的终端用户客户端
 
@@ -111,6 +111,12 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 - <https://github.com/MycelLayer/Mycel/issues>
 
 如果你想看更结构化的任务入口，请优先找带有 `ai-ready` 和 `well-scoped` 标签的 issues。
+
+## 近期优先事项
+
+1. 说明分数相同时的决胜依据，区分对象验证与状态重播。
+2. 验证节点能一次补齐两笔修订，并确认每种选用消息都需要对应的能力宣告。
+3. 要求模拟器依据实际观察判定结果，再逐步扩充应用层支持。
 
 ## 第一批简体中文支持包含什么
 

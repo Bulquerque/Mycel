@@ -92,12 +92,7 @@
         <div class="panel hero-card">
           <div class="status-card">
             <strong>当前状态</strong>
-            <p>
-              `v0.1` 仍然是以规格为先的项目。当前工作是在维持窄版 <code>M2</code> 已关闭状态的同时，
-              先收掉 <code>M3</code> 剩余的最终独立 dual-role 切片，再往更广的 governance
-              persistence、governance tooling 与 reader profile ergonomics 推进，
-              以及补上剩余的 <code>M4</code> session/capability/error-path interop proof。
-            </p>
+            <p><code>M1</code> 已通过验收，<code>M2</code> 已完成预定的重播、存储与重建工作。<code>M3</code> 聚焦如何解释阅读版本的选取，<code>M4</code> 著重验证节点同步与模拟报告的依据。</p>
           </div>
           <div class="status-card">
             <strong>它不是什么</strong>
@@ -143,19 +138,19 @@
         </p>
         <p>
           如果你是从全新环境开始，请先看
-          <a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.zh-CN.md">Dev Setup</a>。
+          <a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.zh-CN.md">开发环境</a>。
         </p>
         <div class="grid">
           <div class="card">
-            <strong>检查 Workspace</strong>
+            <strong>检查工作区</strong>
             <p><code>cargo run -p mycel-cli -- info</code></p>
           </div>
           <div class="card">
-            <strong>验证 Fixtures</strong>
+            <strong>验证测试数据</strong>
             <p><code>cargo run -p mycel-cli -- validate fixtures/object-sets/minimal-valid/fixture.json --json</code></p>
           </div>
           <div class="card">
-            <strong>运行 Simulator</strong>
+            <strong>执行模拟器</strong>
             <p><code>cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json --json</code></p>
           </div>
         </div>
@@ -163,36 +158,38 @@
 
       <section class="panel section-panel">
         <h2>从这里开始参与贡献</h2>
-        <p>
-          如果你想用最快的方式进入项目，建议先看当前的 build lane 与 setup 说明，再按兴趣进入实现或设计参考资料。
-        </p>
+        <p>每张任务单都附有验收条件与测试命令。 <a href="https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue%20is%3Aopen%20label%3Aai-ready%20label%3Awell-scoped">查看所有范围明确的待办任务</a></p>
         <div class="grid">
           <div class="card">
-            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.zh-CN.md">Dev Setup</a></strong>
-            <p>先把全新 workspace 准备成可用状态，再接任何实现或文档切片。</p>
+            <strong><a href="https://github.com/MycelLayer/Mycel/issues/77">M3 · #77 · 解释同分时的决胜条件</a></strong>
+            <p>两笔合格修订同为正分且分数相等时，验证系统能否正确解释较新版本胜出的原因。</p>
           </div>
           <div class="card">
-            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/ROADMAP.zh-CN.md">ROADMAP.zh-CN.md</a></strong>
-            <p>查看当前活跃的 <code>M2</code> / <code>M3</code> / <code>M4</code> lane、下一步顺序，以及刻意保留未收敛的缺口。</p>
+            <strong><a href="https://github.com/MycelLayer/Mycel/issues/24">M4 · #24 · 测试选用能力</a></strong>
+            <p>验证只宣告 View 同步能力时不能传送快照提议，反向情况也要拒绝。</p>
+          </div>
+          <div class="card">
+            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/ROADMAP.zh-CN.md">路线图</a></strong>
+            <p>查看 <code>M3</code> 和 <code>M4</code> 的工作范围及后续规划。</p>
           </div>
           <div class="card">
             <strong><a href="/Mycel/zh-CN/progress.html">进度</a></strong>
-            <p>如果你想先快速掌握 milestone 状态，再回头读仓库细节，先看公开摘要页会更省时间。</p>
+            <p>查看已完成的里程碑与待验收项目。</p>
           </div>
           <div class="card">
-            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/README.zh-CN.md">README</a></strong>
-            <p>如果你还想先补整体脉络，再决定要看 code、docs 还是 design，这里是最通用的入口。</p>
+            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.zh-CN.md">开发环境</a></strong>
+            <p>建置工作区并执行测试。</p>
+          </div>
+          <div class="card">
+            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/README.zh-CN.md">项目简介</a></strong>
+            <p>了解项目目标、命令列操作与设计文件。</p>
           </div>
         </div>
       </section>
 
       <section class="panel section-panel">
         <h2>支持或一起推进 Mycel</h2>
-        <p>
-          我们希望和正在处理受治理文本系统、评注层或长期参考文本集合的设计伙伴、
-          资助计划与早期协作者合作。现在的支持会直接帮助我们完成第一个可互操作客户端的核心：
-          验证、重放、可重建存储，以及按规则导出的默认阅读结果。
-        </p>
+        <p>我们希望与保存历史文本及评注的典藏单位、编辑和资助者合作。支持将协助我们解释读者为何看到特定版本，并验证节点能否补齐缺少的修订。</p>
         <div class="actions">
           <a class="button primary" href="/Mycel/zh-CN/support.html">支持 Mycel</a>
           <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/README.zh-CN.md">阅读项目简介</a>

@@ -257,8 +257,10 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         for relative_path in (
             "ROADMAP.md",
             "ROADMAP.zh-TW.md",
+            "ROADMAP.zh-CN.md",
             "IMPLEMENTATION-CHECKLIST.en.md",
             "IMPLEMENTATION-CHECKLIST.zh-TW.md",
+            "IMPLEMENTATION-CHECKLIST.zh-CN.md",
         ):
             (self.root / relative_path).write_text(f"# {relative_path}\n", encoding="utf-8")
 
@@ -946,6 +948,29 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             "2. check whether planning-sync or issue-sync follow-up is due before writing the next doc update "
             "Tradeoff: helps avoid drift in planning surfaces, but it may defer narrower writing work briefly\n",
             self.load_next_work_items_markdown(agent_uid, 1),
+        )
+
+    def test_plan_refresh_detects_stale_simplified_chinese_editions(self) -> None:
+        self.install_plan_refresh_checker()
+        self.write_plan_refresh_surfaces()
+        self.init_git_repo()
+        for edition in self.root.glob("*.md"):
+            if not edition.name.endswith(".zh-CN.md"):
+                edition.write_text("Updated\n", encoding="utf-8")
+        self.run_git("commit", "-am", "refresh only English and Traditional Chinese")
+
+        result = subprocess.run(
+            [sys.executable, "scripts/check-plan-refresh.py", "--json", "--doc-threshold", "1"],
+            cwd=self.root,
+            capture_output=True,
+            text=True,
+        )
+        self.assertEqual(1, result.returncode, result.stderr)
+        report = json.loads(result.stdout)
+        self.assertEqual(["doc"], report["due_surfaces"])
+        self.assertEqual(
+            {"ROADMAP.zh-CN.md", "IMPLEMENTATION-CHECKLIST.zh-CN.md"},
+            {check["file"] for check in report["checks"] if check["commit_count"] == 1},
         )
 
     def test_doc_bootstrap_batch_reports_current_sync_cadence_in_next_work_items(self) -> None:

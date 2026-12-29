@@ -1,13 +1,13 @@
 # Mycel v0.1 實作檢查清單
 
-狀態：`M1` minimal-client gate 已關閉，並在下方保留為已完成清單；新的 post-`M1` follow-up checklist 現在用來追蹤仍未完成的 `M3` / `M4` 工作，同時把目前窄版範圍已收口的 `M2` follow-up 區段保留為已完成記錄；`M3` 現在明確指向超出目前 reverse-index、relationship summaries、current-governance summaries、store index governance source/context 摘要、去重 policy catalog、point-to-point View diff，以及 inspect/list/publish/current baseline 的 broader governance persistence 與 reader/governance 後續工作，而 `M4` 則轉向目前 production replication 子項、更廣的 pre-`HELLO` / pre-root / pre-`MANIFEST` gating、`HEADS` 先於 `MANIFEST` 的 sync-root setup、document-scoped `HEADS replace=true`、advertised Snapshot/View metadata binding、stale root/dependency、stale snapshot 與 stale object `WANT` rejection、unadvertised `WANT`、unrequested `OBJECT`、sender-validation faults、`ERROR`-before-`HELLO` acceptance、explicit `ERROR`-only failure proof、unreachable `WANT` fault proofs，以及 missing-BYE warning handling 落地後仍未補齊的 broader session/capability/error-path interop coverage；目前 open issue queue 也仍和這些剩餘 checklist 缺口對齊
+2026-12-29 更新。`M1` 已通過，`M2` 已完成既定範圍。第 15、16 節追蹤 `M3` 和 `M4` 的待辦工作。
 
 這份清單把 v0.1 規格轉成偏實作導向的建置計畫，目標是一個最小但可互通的客戶端。
 
 它現在分成兩個角色：
 
 - Part A 保留已關閉的 `M1` minimal-client gate 與其完成 proof points
-- Part B 追蹤 `M2`、`M3`、`M4` 仍未完成的 follow-up work
+- Part B 記錄 `M2` 已完成的範圍，並追蹤 `M3` 和 `M4`。
 
 ## 0. 建置目標
 
@@ -214,22 +214,25 @@
 
 ## 15. `M3` Reader 與 Governance Follow-Up
 
-- [x] 收掉 separate admission validation 已落地後，仍然存在的 independent dual-role role-assignment follow-up。
-- [ ] 補上超出目前 reverse-index、relationship summaries、current-governance summaries、去重 policy catalog 與 inspect/list/publish/current surfaces 的 broader governance persistence。
-- [ ] 把 governance tooling 擴展到目前 `view inspect` / `view list` / `view publish` / `view current` / point-to-point `view diff` workflows 之外。
-- [ ] 持續改善 reader profile ergonomics，超出目前 available-profile summaries、profile-error feedback 與可複用 profile 提示。
+- [x] 分別驗證編輯維護者與 View 維護者的角色指派及准入規則。
+- [x] 按時間戳記及 View ID 排序，儲存依設定檔、文件或兩者組合查詢的歷史索引。支援舊版清單並拒絕無效參照。[#27](https://github.com/MycelLayer/Mycel/issues/27)
+- [x] 用 `view history` 查詢含首尾的時間區間，篩選後用 `--fail-on-change` 和 `--fail-on-policy-change` 比對相鄰紀錄。[#43](https://github.com/MycelLayer/Mycel/issues/43)
+- [x] `head profile list --summary-only` 保留有序 ID、數量及重用提示，覆蓋文字、JSON 與說明輸出。[#44](https://github.com/MycelLayer/Mycel/issues/44)
+- [ ] 套用讀者限制後，說明決定入選版本的比較條件，涵蓋正分同分的情況。[#77](https://github.com/MycelLayer/Mycel/issues/77)
+- [ ] 在閱讀器輸出中區分修訂物件檢查與成功的狀態重播。[#78](https://github.com/MycelLayer/Mycel/issues/78)
 
 ## 16. `M4` Wire Sync 與 Peer Interop Follow-Up
 
-- [x] 把 peer-interop proof 擴展到目前 peer-store-driven first-time 與 incremental sync coverage 之外。
-- [x] 補上 localhost multi-process 或等價 transport proof，避免目前 sync path 只在窄版 transcript 或 simulator-controlled paths 下被驗證。
-- [x] 定義並測試目前 minimal sync proof 之外仍未完成的 production replication behavior。範圍：下列三個子項目。
-  - [x] Re-sync 冪等性：reader 已是最新狀態時，再次執行 sync 應產生零次新寫入、無錯誤、accepted heads 不變。
-  - [x] Depth-N 增量追趕：位於 revision depth 1 的 reader 透過一次 HEADS/WANT 追上 depth ≥ 3 的 seed，且只抓取差異部分。
-  - [x] 部分文件選擇性 sync：reader 只請求 seed 部分文件，最終 store 穩定在所請求的子集，且 accepted heads 僅針對請求文件正確計算（PROTOCOL §8 明訂支援 partial replication）。
-- [ ] 擴大 session、capability 與 error-path interop coverage，超出目前 positive-path、optional-message、更廣的 pre-`HELLO` / pre-root / pre-`MANIFEST` gating、`HEADS` 先於 `MANIFEST`、document-scoped `HEADS replace=true`、advertised Snapshot/View metadata binding、stale root/dependency、stale snapshot 與 stale object `WANT` rejection、unadvertised `WANT`、unrequested `OBJECT`、sender-validation、`ERROR`-before-`HELLO` acceptance、explicit `ERROR`-only、reachability，以及 messages-after-BYE / missing-BYE proof set。
+- [x] 驗證節點儲存庫之間與本機跨程序的首次及增量同步。
+- [x] 驗證重複同步時不會新增寫入，選擇性同步只保留指定的文件。
+- [x] 從深度 2 追到 3，僅補取一筆修訂及對應補丁。[測試資料](fixtures/object-sets/depth-3-catchup/fixture.json) 已包含初始修訂與一次後續修訂。
+- [x] 驗證傳送者、訊息順序、快照與 View 公告內容、可達性、過期及未請求物件、`ERROR` 處理，以及缺少 `BYE` 或結束後又收到訊息的情況。
+- [x] 局部替換 `HEADS replace=true` 時，保留未受影響文件仍可到達的待取根物件及相依物件，拒絕只屬於已撤回根物件的資料。
+- [ ] 從初始修訂開始，單次同步取回深度 3 節點上的兩筆後續修訂及對應補丁，並核對實際傳輸的物件。[#23](https://github.com/MycelLayer/Mycel/issues/23)
+- [ ] 交叉測試兩種選用能力。只宣告 `snapshot-sync` 時須拒絕 `VIEW_ANNOUNCE`，只宣告 `view-sync` 時須拒絕 `SNAPSHOT_OFFER`。[#24](https://github.com/MycelLayer/Mycel/issues/24)
+- [ ] 模擬器只把實際觀察到的結果列為符合預期。必要斷言若未執行，測試就不可通過。[#76](https://github.com/MycelLayer/Mycel/issues/76)
 
 ## 17. Cross-Surface Closure Rules
 
-- [ ] 當任何 post-`M1` checklist section 狀態改變時，同步保持 `ROADMAP.md`、`ROADMAP.zh-TW.md` 與 `docs/PROGRESS.md` 一致。
-- [x] 對 durable 的 follow-up gaps 開立或更新 narrowly-scoped GitHub Issues，而不是只把 post-`M1` work 留在摘要文字裡。
+- [x] 本次已同步三語路線圖、實作清單、[進度摘要](docs/PROGRESS.md)及三語公開進度頁。
+- [x] 已結束完成的任務，並為每個可執行的後續議題列出驗收條件。狀態改變時再次進行[規劃同步](docs/PLANNING-SYNC-PLAN.md)。

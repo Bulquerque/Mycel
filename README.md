@@ -68,14 +68,14 @@ Use `info` to confirm the workspace paths. Then check the two JSON summaries sep
 | Command | Expected fields | What they tell you |
 | --- | --- | --- |
 | `validate` | `status: "ok"`, `fixture_count: 1` | The selected fixture passed validation. |
-| `sim run` | `result: "pass"`, `peer_count: 3` | The three simulated peers met the test case’s expectations. |
+| `sim run` | `result: "pass"`, `peer_count: 3` | The three-peer run reported a pass. Check the event log before relying on individual outcomes. See the [simulator review](./docs/reviews/2026-12-28/code-review.md). |
 
 Open the file named by `report_path` in the second summary. Look for `seed-advertise` in the `events` array to see when the seed announced its verified objects. This example runs in one process. See [Rust Workspace](./RUST-WORKSPACE.md) for the local multi-process example.
 
 ## Current Status
 
 - Protocol stage: `v0.1` conceptual specification with growing profile and design-note layers
-- Current implementation focus: first-client scoping, replay/verification hardening, shared canonical-helper convergence, and ancestry-aware accepted-head/render proof coverage
+- `M3` covers reader decisions and indexed governance history. `M4` covers peer sync and evidence from simulator runs. See [current progress](./docs/PROGRESS.md) and the [implementation checklist](./IMPLEMENTATION-CHECKLIST.en.md).
 - Current CLI boundary: suitable for internal validation, object inspection, object verification, accepted-head inspection/render with human/debug text modes plus JSON detail, report inspection, and simulator runs inside this repository
 - Not yet delivered: production node behavior, public-network wire sync, or a finished end-user client
 
@@ -155,9 +155,9 @@ If you want the design layer behind current decisions:
 
 ## Near-Term Priorities
 
-1. Finish the narrow first-client core around verification, replay, storage, accepted-head inspection/render, and the last shared-core canonicalization gaps.
-2. Move mature ideas into explicit profiles, schemas, fixtures, and tests before widening protocol-core scope.
-3. Expand upward one layer at a time: reader-first text reconstruction first, then selective app-layer support.
+1. Explain the decisive comparison when scores tie and distinguish object checks from state replay.
+2. Prove that a peer can fetch two missing revisions in one pass and that each optional message requires its own capability.
+3. Require evidence for reported simulator outcomes before extending application support.
 
 ## License
 

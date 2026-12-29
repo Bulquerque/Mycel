@@ -17,7 +17,7 @@
 - `sync doc`：只同步 Markdown。包含 `ROADMAP.*`、`IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md`，以及相關 README 文案。
 - `sync web`：只同步 GitHub Pages。包含 `pages/progress.html` 與各語系 landing pages 中不屬於 issue 入口的 HTML 摘要文案。
 - `sync issue`：只同步 GitHub Issues。
-- `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue`。
+- `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue`。所有涉及的多語版本須在同一批次更新。
 
 ## 1. 適用範圍
 
@@ -25,10 +25,14 @@
 
 - [`ROADMAP.md`](../ROADMAP.md)
 - [`ROADMAP.zh-TW.md`](../ROADMAP.zh-TW.md)
+- [`ROADMAP.zh-CN.md`](../ROADMAP.zh-CN.md)
 - [`IMPLEMENTATION-CHECKLIST.en.md`](../IMPLEMENTATION-CHECKLIST.en.md)
 - [`IMPLEMENTATION-CHECKLIST.zh-TW.md`](../IMPLEMENTATION-CHECKLIST.zh-TW.md)
+- [`IMPLEMENTATION-CHECKLIST.zh-CN.md`](../IMPLEMENTATION-CHECKLIST.zh-CN.md)
 - [`docs/PROGRESS.md`](./PROGRESS.md)
 - [`pages/progress.html`](../pages/progress.html)
+- [`pages/zh-TW/progress.html`](../pages/zh-TW/progress.html)
+- [`pages/zh-CN/progress.html`](../pages/zh-CN/progress.html)
 - GitHub Issues，尤其是 `ai-ready` 類任務
 
 這份計畫不適用於：
@@ -49,7 +53,7 @@
 6. landing page 或 support page 上的摘要說法
 解讀方式：
 
-- `ROADMAP.md` 與 `ROADMAP.zh-TW.md` 共同擁有 milestone 順序、phase 邊界、以及 build sequence 的權威性。
+- `ROADMAP.md` 與 `ROADMAP.zh-TW.md` 共同決定里程碑的順序、階段範圍與建置順序。簡中版應同步反映兩者的內容。
 - `IMPLEMENTATION-CHECKLIST.*` 擁有 section-level closure 狀態與 readiness gate 的權威性。
 - GitHub Issues 代表剩餘缺口的可執行切片。
 - `docs/PROGRESS.md` 與 `pages/progress.html` 是衍生摘要，不得自行發明專案狀態。
@@ -112,10 +116,10 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 依這個順序更新：
 
-1. `ROADMAP.md`
-2. `IMPLEMENTATION-CHECKLIST.*`
+1. 三個語言版本的 `ROADMAP.*`
+2. 三個語言版本的 `IMPLEMENTATION-CHECKLIST.*`
 3. `docs/PROGRESS.md`
-4. `pages/progress.html`
+4. `pages/progress.html` 及其繁、簡中文版本
 5. 關閉或新增相關 GitHub Issues
 
 例子：
@@ -225,14 +229,14 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 - 在 checklist 沒有對應依據時把某個區塊標成完成
 - 推測 roadmap 尚未定義的未來 phase
 
-### 6.2 `pages/progress.html`
+### 6.2 `pages/progress.html` 與各語言版本
 
 這個檔案應被視為 `docs/PROGRESS.md` 的展示層。
 
 當 planning 狀態改變時：
 
 - 先更新 `docs/PROGRESS.md`
-- 再更新 `pages/progress.html`
+- 在同一批次更新英文、繁中、簡中的進度頁，檢查標題、階段名稱與狀態標籤是否已翻譯。
 
 若兩者不一致，應該把 HTML 修回和 Markdown 摘要一致，而不是反過來。
 
@@ -251,8 +255,10 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 使用：
 
 ```bash
-`scripts/check-plan-refresh.py`
+python3 scripts/check-plan-refresh.py
 ```
+
+工具逐一計算三種語言的路線圖與實作清單共六份文件自上次更新以來的提交數，依其中最大的數字判斷是否該同步。
 
 補充規則：
 
@@ -264,9 +270,10 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 - `ROADMAP.md`
 - `ROADMAP.zh-TW.md`
+- `ROADMAP.zh-CN.md`
 - `IMPLEMENTATION-CHECKLIST.en.md`
 - `IMPLEMENTATION-CHECKLIST.zh-TW.md`
-- 對齊的 GitHub Issues
+- `IMPLEMENTATION-CHECKLIST.zh-CN.md`
 - 屬於 Markdown 的 planning 摘要層，例如 `docs/PROGRESS.md`，在 `sync doc` 到門檻時更新
 - 對齊的 GitHub Issues，在 `sync issue` 到門檻時更新
 - GitHub Pages 上的 HTML 摘要層，例如 `pages/progress.html` 與各語系 landing pages 的非 issue 文案，在 `sync web` 到門檻時更新
@@ -282,7 +289,7 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 3. 判斷 roadmap 重心是否改變
 4. 更新 GitHub Issues
 5. 更新 `docs/PROGRESS.md`
-6. 更新 `pages/progress.html`
+6. 同步更新三種語言的進度頁
 7. 跑相關驗證與 plan-refresh 檢查
 
 對一個 `sync plan` 批次：
@@ -293,8 +300,8 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
    接著掃 registry 中最近 `inactive`、但可能仍有 unresolved planning notes 的 mailbox paths
    最後才掃 `.agent-local/coding-to-doc.md`、`.agent-local/doc-to-coding.md` 這類 fallback shared mailboxes（若存在）
 2. 除非目前 mailbox 明確指向 archive 裡仍未解決的條目，否則不要回頭掃 archived mailboxes
-3. `doc` 必須執行 planning-refresh cadence checker（規劃同步節奏檢查工具）
-4. 若 `sync doc` 到門檻，refresh `ROADMAP.md`、`IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
+3. 執行 `python3 scripts/check-plan-refresh.py` 檢查是否到達更新門檻
+4. 若 `sync doc` 到門檻，refresh `ROADMAP.*`、`IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
 5. 若 `sync issue` 到門檻，對齊 GitHub Issues
 6. 若 `sync web` 到門檻，再更新 `pages/progress.html` 與各語系 landing pages 的非 issue HTML 摘要
 7. 確認 GitHub Pages 上的 planning 摘要與刷新後的 roadmap/checklist/issues 狀態一致
@@ -307,8 +314,8 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
    接著掃 registry 中最近 `inactive`、但可能仍有 unresolved planning notes 的 mailbox paths
    最後才掃 `.agent-local/coding-to-doc.md`、`.agent-local/doc-to-coding.md` 這類 fallback shared mailboxes（若存在）
 2. 除非目前 mailbox 明確指向 archive 裡仍未解決的條目，否則不要回頭掃 archived mailboxes
-3. `doc` 必須執行 planning-refresh cadence checker（規劃同步節奏檢查工具）
-4. refresh `ROADMAP.md`、`IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
+3. 執行 `python3 scripts/check-plan-refresh.py` 檢查是否到達更新門檻
+4. refresh `ROADMAP.*`、`IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
 
 對一個 `sync web` 批次：
 
@@ -318,7 +325,7 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
    接著掃 registry 中最近 `inactive`、但可能仍有 unresolved planning notes 的 mailbox paths
    最後才掃 `.agent-local/coding-to-doc.md`、`.agent-local/doc-to-coding.md` 這類 fallback shared mailboxes（若存在）
 2. 除非目前 mailbox 明確指向 archive 裡仍未解決的條目，否則不要回頭掃 archived mailboxes
-3. `doc` 必須執行 planning-refresh cadence checker（規劃同步節奏檢查工具）
+3. 執行 `python3 scripts/check-plan-refresh.py` 檢查是否到達更新門檻
 4. 更新 `pages/progress.html` 與各語系 landing pages 的非 issue HTML 摘要
 
 ## 9. Anti-Drift 規則
@@ -347,7 +354,7 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 目前請採用以下具體規則：
 
-1. 把 `ROADMAP.md` 當成 milestone 與 lane 的權威來源
+1. 依據 `ROADMAP.md` 和 `ROADMAP.zh-TW.md` 確認里程碑和目前的工作重點
 2. 把 `IMPLEMENTATION-CHECKLIST.*` 當成 closure 狀態的權威來源
 3. 把 open 的 `ai-ready` issues 視為 checklist gaps 的窄執行切片
 4. 把 `docs/PROGRESS.md` 與 `pages/progress.html` 視為公開摘要層

@@ -1,6 +1,6 @@
 # Mycel Roadmap
 
-狀態：整體進度已有明顯推進；implementation checklist 已拆成已關閉的 `M1` minimal-client gate 與持續追蹤中的 post-`M1` 後續清單。`M2` 在目前窄版 replay/storage/rebuild 範圍內已完成收口，因此現在的主線更明確地轉到 `M3` / `M4`；`M3` 也已越過最終獨立 dual-role 收尾，接下來會直接聚焦在更完整的治理狀態持久化、更完整的治理工具面、reader-facing profile ergonomics，以及仍處於 design draft 的 viewer / editor-maintainer / view-maintainer 三角色 checks-and-balances 方向，而 `M4` 尚未補齊的 peer interop session/capability/error-path proof 也仍保持開放；原先規劃的 production replication 子項則都已補上，常設的 messages-after-BYE rejection 與 missing-BYE warning proof 也已補上，更廣的 pre-`HELLO` / pre-root / pre-`MANIFEST` gating 基線也已落地，`HEADS replace=true` 後 stale root/dependency、stale snapshot 與 stale object `WANT` rejection 已補齊，unadvertised `WANT` 與 unrequested `OBJECT` rejection 已補齊，unknown-sender 與 HELLO sender-identity mismatch rejection 已補齊，`ERROR`-before-`HELLO` acceptance 與 explicit `ERROR`-only、unreachable `WANT` fault proofs 也已落地，同時也把 per-document current-governance summaries 與 store index governance source/context 摘要納入目前的 `M3` 基線；目前 open issue queue 也仍和這些剩餘的 `M3` / `M4` 缺口對齊
+2026-12-29 依 [`7a5f618`](https://github.com/MycelLayer/Mycel/tree/7a5f618ef2b25a1f3a9d789c963f83f5f5eb3858) 更新。`M1` 已通過，`M2` 的重播、儲存與重建已完成既定範圍。目前推進 `M3` 和 `M4`，`M5` 留待後續。
 
 這份 roadmap 將目前 README 的優先順序、implementation checklist，以及 design-note 的 planning 指引，整理成 repo 層級的實作推進順序。
 
@@ -20,7 +20,7 @@
 - `mycel-core` 對早期 wire-envelope parsing、payload validation、通用 wire signature verification、sender mapping、minimal message set 的 inbound session sequencing/head-tracking、reachability gating，以及 store-backed session bootstrap 的支援
 - transcript-backed sync-pull core、peer-store sync driver 與 CLI entry points，已具備 first-time 與 incremental verify/store coverage，並包含 capability-gated `SNAPSHOT_OFFER` 與 `VIEW_ANNOUNCE` flows
 - 更集中化的 canonical hash 與 signed-payload helpers，已在 verification、replay `state_hash`、head/render 預先驗證、authoring，以及 wire-object identity checks 之間重用
-- 早期 reader-plus-governance surfaces，涵蓋 accepted-head rendering、具名 fixed-profile selection，以及具備 editor-admission 感知的 inspect/render workflows
+- 具名閱讀設定、版本選取與文字呈現，以及可依治理政策比對的歷史索引
 - `document`、`block`、`patch`、`revision`、`view`、`snapshot` 在 parser / verify / CLI 路徑更廣的 strictness-surface coverage、更完整的 `object inspect` warning surface、對 merge 與 cross-document revision edge 更強的 signature-edge 與 replay/verification smoke coverage、更清楚的 multi-hop ancestry replay failure context，以及 isolate 過的 validate-peer fixtures
 - 以 `assert_cmd`、`predicates`、`tempfile` 與小範圍 `rstest` 建立的較可維護 CLI test base
 - simulator fixtures、topologies、tests 與 reports，作為 regression coverage
@@ -29,25 +29,21 @@
 
 - 完整可互通的節點實作
 - 完成的 object-authoring 與 storage-write path
-- 端到端 wire sync
+- 在公開網路上獨立運作的正式節點間同步
 - 正式可上線的公開 CLI 或 app
 
 ## Roadmap 摘要
 
 ### 現在
 
-目前主線是：
-
-1. 維持 `M2` 在目前窄版 replay/storage/rebuild 範圍內的已關閉狀態，並以已落地的 richer mixed content/metadata competing-branch rebuild/reporting proof 作為基線
-2. 擴展 `M3` 的 reader-plus-governance 工作流程，但不要重新打開已經關閉的 minimal-client gate；既然最終獨立 dual-role 收尾已落地，接下來就把更廣的 governance persistence、更完整的 governance tooling、reader-facing profile ergonomics，以及仍屬 design draft 的 viewer / editor-maintainer / view-maintainer 三角色 checks-and-balances 方向明確保留下來
-3. 在目前規劃中的 production replication 子項都已補齊，且目前負向／warning 基線已包含常設的 messages-after-BYE rejection 與 missing-BYE warning handling、更廣的 pre-`HELLO` / pre-root / pre-`MANIFEST` gating、`HEADS` 先於 `MANIFEST` 的 sync-root setup、`HEADS replace=true` 後的 stale root/dependency、stale snapshot 與 stale object `WANT` rejection、unadvertised `WANT`、unrequested `OBJECT`、sender-validation faults、`ERROR`-before-`HELLO` acceptance、explicit `ERROR`-only failure，以及 unreachable `WANT` rejection 後，讓 `M4` 從 peer-store proof 繼續往剩餘的 peer interop session/capability/error-path coverage 推進
+1. 保留 `M1` 與 `M2` 的回歸測試。
+2. `M3` 已可精簡列出閱讀設定，並依索引查詢治理歷史。接下來要讓讀者看懂選取原因與驗證範圍。
+3. `M4` 已能保留其他文件傳輸中的相依物件。下一步要核對模擬器實際觀察到的結果，並補齊能力宣告與增量同步測試。
 
 ### 下一步
 
-等窄版 core 穩定後，下一條主線會是：
-
-1. 在目前 `view inspect` / `view list` / `view publish`、persisted relationship summaries、per-document current-governance summaries，以及 store index governance source/context 摘要的 baseline 之上，補上更廣的 `M3` governance persistence、更完整的 governance tooling、reader-facing profile ergonomics，以及仍屬 design draft 的三角色 checks-and-balances 後續規劃
-2. 補上超出目前 positive-path 與 optional-message proof set 的剩餘 `M4` session、capability 與 error-path interop proof
+1. `M3` 要區分物件驗證與重播驗證，並說明同分時由哪個欄位決勝。
+2. `M4` 要讓報告只列出有證據支持的結果，確認兩種選用能力各自獨立，並證明單次同步可從深度 1 追到 3。
 3. 等目前的 governance 與 interop baseline 更穩定後，再補 reader-facing 的 text reconstruction 與 presentation 打磨
 
 ### 之後
@@ -151,7 +147,7 @@ Complete。shared parsing、更收斂的 canonical helper module、top-level cor
 
 主要剩餘缺口：
 
-沒有會阻擋 `M1` exit 的缺口。接下來的活躍工作重點已經轉到 `M2` / `M3`。
+`M1` 已通過，`M2` 也已完成既定範圍。目前的工作見 `M3` 與 `M4`。
 
 Implementation anchors：
 
@@ -273,7 +269,18 @@ Implementation anchors：
 
 ### Current Status
 
-屬早期 partial progress，現在已在 deterministic selector path 之上具備 accepted-head rendering、具名 fixed-profile selection、更清楚的可用 profile 探索、profile 錯誤回饋與可複用的 profile 選擇提示、具備 editor-admission 感知的 inspect/render behavior、`head inspect` / `head render` 的 `human` / `debug` 文字輸出模式、head inspection 裡的 bounded viewer score surfaces、persisted governance relationship 與 current-governance summaries、去重後持久化的 governance policy catalog、deterministic point-to-point `view diff` tooling，以及直接把 shared-key / mixed-role dual-role admission、weight 與 support 關係鎖進 `mycel-core` 的 selector regressions；`M3` 仍未完成，主要剩下超出目前 catalog 與 summaries 的更廣泛 governance persistence、超出目前 inspect/list/publish/current/diff base 的 governance tooling、超出這一輪初步打磨的 reader-facing profile ergonomics，以及把仍屬 design draft 的 viewer / editor-maintainer / view-maintainer 三角色 checks-and-balances 方向更清楚地反映到 roadmap 上。
+部分完成。讀者可以檢視版本選擇，也可以重播並呈現文字。兩個操作的驗證範圍不同，詳見[橋名案例](docs/reviews/2026-12-28/code-review.md)。
+
+### 本階段的里程碑
+
+#### M3: Reader and Governance Surface
+
+完成條件
+
+1. 固定閱讀設定與輸入後，可重複選出相同的版本。
+2. 治理資料與本機自行決定的政策分開保存及使用。
+3. 讀者可從已儲存的物件重建及檢視接受的文字。
+4. 命令列或 API 可穩定供內部重複使用。
 
 已在進行中或部分完成：
 
@@ -292,14 +299,16 @@ Implementation anchors：
 13. 具備 JSON output 與 automation-friendly fail-on-diff behavior 的 deterministic point-to-point `view diff`
 14. simulator 與 validation workflows，涵蓋 peer、topology、test 與 report 範圍
 15. head inspection 中的 bounded viewer score channels，包括 typed signal summaries、anti-Sybil gating、challenge review/freeze pressure，以及 fixture-backed coverage
+16. `head profile list --summary-only` 會保留設定檔數量、有序 ID 與重用提示，省略逐筆細節。
+17. 重建時會依設定檔、文件或兩者的組合保存歷史索引。排序先看時間戳記，再看 View ID。舊版清單可在記憶體中產生索引，並提示重建。
+18. `view history` 先依範圍篩選，時間上下限均包含在內，再比對相鄰的 View。`--fail-on-change` 檢查維護者、政策或文件對應的變動，`--fail-on-policy-change` 只檢查政策識別碼。單純的時間差不會觸發任一檢查。
 
-主要剩餘缺口：
+主要剩餘工作
 
-1. 超出 selector、reverse view indexes、relationship/current summaries 與去重 policy catalog 的更廣泛 governance-state persistence
-2. 超出目前 filtered / sorted / projected `view` inspection / listing / publication / current / diff workflow 的專用 governance surfaces
-3. 超出具名 fixed-profile surface 與目前可複用提示的 reader-facing profile ergonomics
-4. 超出目前 point-to-point diff、後續可與 wire / sync 對齊的 richer history/range 與 policy-aware governance-state tooling
-5. 在 roadmap 層級更清楚表達仍屬 design draft 的 viewer / editor-maintainer / view-maintainer 三角色 checks-and-balances 方向，包括 bounded viewer participation 與 proposal / ratification / public objection 的明確分離，但暫不把所有 draft 中的 escalation 或 anti-Sybil 細節直接升格成 roadmap 承諾
+1. 套用讀者限制後，說明決定入選版本的比較欄位。正分同分時，現有說明可能誤稱分數較高。
+2. 區分檢視時的物件驗證與呈現時的狀態重播。
+3. 以具體查詢、發布或閱讀需求決定後續工具和持久化工作。
+4. 讀者、編輯維護者及 View 維護者的三方制衡仍是設計草案。計分公式、升級門檻和防女巫攻擊政策仍待確認。
 
 Implementation anchors：
 
@@ -308,10 +317,14 @@ Implementation anchors：
    `apps/mycel-cli`
 2. Key files:
    `crates/mycel-core/src/head.rs`
+   `crates/mycel-core/src/store/governance_history.rs`
+   `apps/mycel-cli/src/view/history.rs`
    `apps/mycel-cli/src/head.rs`
    `apps/mycel-cli/tests/head_inspect_smoke.rs`
    `fixtures/head-inspect/README.md`
 3. Useful commands:
+   `cargo run -p mycel-cli -- head profile list --input minimal-head-selection --summary-only --json`
+   `cargo run -p mycel-cli -- view history --store-root <store> --doc-id <doc-id> --fail-on-policy-change --json`
    `cargo run -p mycel-cli -- head inspect <doc-id> --input <path-or-fixture> --json`
    `cargo run -p mycel-cli -- head render <doc-id> --input <path-or-fixture> --json`
    `cargo run -p mycel-cli -- view inspect <view-id> --store-root <store> --json`
@@ -342,7 +355,7 @@ Implementation anchors：
 
 ### Current Status
 
-已部分完成，其中 `M4` 已大幅推進，而 selective app-layer expansion 仍刻意延後。
+部分完成。已在本機驗證儲存庫之間的同步與跨程序傳輸。公開網路部署及應用層執行環境仍待後續。
 
 已在進行中或部分完成：
 
@@ -350,12 +363,13 @@ Implementation anchors：
 2. 用於 report inspection、listing、stats 與 diffing 的 CLI workflows
 3. 可為窄版 resolved-state merges 產出可 replay patch operations 的保守型 local merge-authoring workflow
 4. `mycel-core` 的 wire-envelope parsing、payload validation、RFC 3339 timestamp checks、signature verification、sender identity checks，以及 minimal message set 的 inbound session sequencing
-5. Verified object ingestion、peer-store-driven first-time 與 incremental sync、capability-gated snapshot/view flows、三個已追蹤的 production-replication proofs，以及 localhost multi-process transport coverage
+5. 驗證後寫入、首次與增量同步、選用的快照與 View 訊息、本機跨程序傳輸、重複同步零新增寫入及指定文件同步
+6. `HEADS replace=true` 只替換列出的文件。未列出文件的待取根物件與共用相依物件仍然有效，只屬於已撤回根物件的資料會失效。
 
 仍缺少或未完成：
 
-1. 超出目前 sequencing、sender-validation、reachability、advertisement-binding 與 optional-message baseline 的 broader session、capability 與 error-path interop proof
-2. 超出 document-scoped `HEADS replace=true` advertisement handling 的其他 advertised-root/root-set 與 unaffected-document in-flight provenance proof
+1. 驗證兩種選用訊息分別需要對應的能力，包含僅宣告另一種能力的情境。
+2. 依實際觀察判定模擬結果，並驗證一次同步可從深度 1 追到 3。
 3. App-layer runtime support
 
 ### 本 phase 的 milestones
@@ -378,7 +392,15 @@ Implementation anchors：
 
 目前判讀：
 
-`mycel-core` 已有 early groundwork：canonical envelope parsing、payload shape validation、RFC 3339 timestamp enforcement、通用 wire signature verification、sender checks、對 `HELLO`、`MANIFEST`、`HEADS`、`WANT`、`OBJECT`、`BYE`、`ERROR` 的 inbound sequencing/head-tracking、reachability gating、store-backed session bootstrap，以及 `OBJECT` body 衍生的 hash / `object_id` 驗證。現在也已有 `mycel-core` 內的 peer-store sync path、CLI entry points，以及 9 個 simulator scenarios 的 positive-path coverage，可在不把手寫 transcript 當成唯一整合表面的前提下，證明 first-time 與 incremental 的 verify/store flow；同時 capability-gated 的 `SNAPSHOT_OFFER` / `VIEW_ANNOUNCE` handling 也已透過 peer-store generation、fetch/store behavior 與 simulator proof 落地。`localhost-multi-process` 也已透過 `mycel sync stream | mycel sync pull --transcript -` 的 stdin/stdout pipe proof，確認目前 wire flow 可以跨真實 process boundary 運作。Re-sync 冪等性也已經補上 proof：reader 已是最新狀態時，再跑一次 sync 會得到零次新寫入。Depth-N incremental catchup 也已經補上 proof：位於 revision depth 2 的 reader 透過一次 HEADS/WANT pass 追上 depth-3 的 seed，且只抓取差異部分。Partial-doc selective sync 也已補上 proof：reader 只請求 seed 的部分文件時，仍可維持穩定 partial store，並只對所請求子集計算 accepted heads，與 PROTOCOL §8 的 partial replication 支援一致。現在已落地的負向／warning proof set 也明顯更廣：已涵蓋缺少 capability 時對 `SNAPSHOT_OFFER` / `VIEW_ANNOUNCE` 的拒收、在 `HELLO` 前對 `MANIFEST`、`HEADS`、`WANT`、`OBJECT`、`BYE`、`SNAPSHOT_OFFER`、`VIEW_ANNOUNCE` 的拒收、在其餘 transcript 有效時允許 `ERROR` 先於 `HELLO`、duplicate-`HELLO`、unknown-sender rejection、HELLO sender-identity mismatch rejection、explicit `ERROR`-only transcript failure、在 accepted sync roots 建立前對一般 `WANT`、snapshot `WANT`、announced-view `WANT` 的拒收、`HEADS replace=true` 後對 stale root/dependency、stale snapshot 與 stale object `WANT` 的拒收、對 accepted sync roots 外的 unadvertised `WANT` revision/object 拒收、session 建立後對 unrequested root/dependency `OBJECT` 的拒收、對 accepted sync roots 外的 unreachable `WANT` revision/object 拒收、在 accepted sync roots 建立前立刻送出 `OBJECT` 的拒收、常設的 messages-after-`BYE` rejection，以及 missing-BYE 的 warning-only partial completion。已接受的 `SNAPSHOT_OFFER` root hash 與 `VIEW_ANNOUNCE` maintainer/document map 現在也會在 session state 前進或 storage 前綁定到 fetched objects；`HEADS replace=true` 現在只替換訊息中列出的 documents，同時保留未列出 document advertisements 供後續 `WANT` 使用。剩餘缺口因此不再是「任何 session negative case 都沒補」，而是下一批更廣的 session/capability/error-path interop faults，例如其他 advertised-root/root-set 違規、超出已落地 advertisement behavior 的 unaffected-document in-flight dependency provenance，或其他 post-`HELLO` protocol-state errors。
+部分完成。[測試矩陣](sim/tests/test-matrix.md) 涵蓋同步成功、拒絕錯誤訊息與警告等情境。
+
+1. 多節點首次同步、以 `HEADS` 增量更新與 `WANT` 補取遺漏物件。
+2. `SNAPSHOT_OFFER` 與 `VIEW_ANNOUNCE` 的能力檢查及公告內容與實際物件的一致性。
+3. 拒絕過期、未請求或來源錯誤的物件，處理 `ERROR`、`BYE` 後的訊息與缺少 `BYE` 的警告。
+4. 局部替換 `HEADS` 後，保留未列出文件的待取根物件及間接相依物件，包括仍由其他文件使用的共用相依物件。
+5. 本機跨程序傳輸可用 `mycel sync stream --store <peer-store> --signing-key <file> --node-id <id> | mycel sync pull - --into <reader-store>` 驗證。
+
+[增量測試資料](fixtures/object-sets/depth-3-catchup/fixture.json) 的讀者已有初始修訂與一次後續修訂，只需再取得一筆，驗證的是**深度 2 到 3**。[#23](https://github.com/MycelLayer/Mycel/issues/23) 仍需從初始修訂開始，一次取回兩筆修訂。[#24](https://github.com/MycelLayer/Mycel/issues/24) 追蹤兩種能力交叉宣告的測試。[模擬器審查](docs/reviews/2026-12-28/code-review.md) 也指出，葉節點集合相同並不足以證明讀者選取及呈現相同文字。
 
 Implementation anchors：
 
@@ -443,8 +465,8 @@ Implementation anchors：
 
 近期最高價值的工作是：
 
-1. 在 policy catalog、point-to-point View diff 與可複用 profile 提示已落地後，以窄版切片持續擴張 `M3` 的 governance persistence、governance tooling、reader-facing profile ergonomics，以及仍屬 design draft 的三角色 checks-and-balances 後續規劃，同時不要重新打開已關閉的 minimal-client gate
-2. 在 advertisement-to-object binding 與 document-scoped `HEADS replace=true` behavior 已落地後，持續為 `M4` 補上更多 deterministic 的 session、capability 與 error-path interop proofs
+1. `M3` 要解釋同分時的決勝原因，區分物件驗證與狀態重播。持久化、發布及閱讀工具以具體需求為準，三方治理仍屬草案。
+2. `M4` 要核對模擬結果、兩筆修訂的追趕同步及選用能力的獨立性。
 3. 每當剩餘的規則或 follow-up slice 落地，就持續補強 interop fixtures 與 negative tests
 4. 在後續工作持續落地時，維持目前已關閉的 `M2` proof surface 不被回歸破壞
 

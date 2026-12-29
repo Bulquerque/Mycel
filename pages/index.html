@@ -96,13 +96,7 @@
         <div class="panel hero-card">
           <div class="status-card">
             <strong>Current State</strong>
-            <p>
-              `v0.1` spec-first project. Current work keeps narrow-scope <code>M2</code> closed
-              while moving <code>M3</code> past the landed independent dual-role closure toward
-              broader governance persistence, governance tooling, and reader-profile ergonomics
-              follow-up, plus the remaining <code>M4</code>
-              session/capability/error-path interop proof.
-            </p>
+            <p>The <code>M1</code> checks and the planned <code>M2</code> replay and storage work are complete. <code>M3</code> focuses on explaining version choices. <code>M4</code> tests peer sync and the evidence behind simulator reports.</p>
           </div>
           <div class="status-card">
             <strong>What It Is Not</strong>
@@ -167,43 +161,42 @@
 
       <section class="panel section-panel">
         <h2>Start Contributing Here</h2>
-        <p>
-          If you want the fastest way into the project, start with the current build lane and setup
-          notes first, then move into the implementation and design references that match your
-          interests.
-        </p>
+        <p>Each task includes acceptance criteria and commands to check your changes. <a href="https://github.com/MycelLayer/Mycel/issues?q=is%3Aissue%20is%3Aopen%20label%3Aai-ready%20label%3Awell-scoped">Browse all scoped tasks</a></p>
         <div class="grid">
           <div class="card">
-            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.md">Dev Setup</a></strong>
-            <p>Get a fresh workspace into a usable state before you pick up any implementation or documentation slice.</p>
+            <strong><a href="https://github.com/MycelLayer/Mycel/issues/77">M3 · #77 · Explain a tied score</a></strong>
+            <p>Check why the newer revision wins when two eligible revisions have equal positive scores.</p>
           </div>
           <div class="card">
-            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/ROADMAP.md">ROADMAP.md</a></strong>
-            <p>See the active <code>M2</code> / <code>M3</code> / <code>M4</code> lane, what comes next, and which gaps are intentionally still open.</p>
+            <strong><a href="https://github.com/MycelLayer/Mycel/issues/24">M4 · #24 · Test optional capabilities</a></strong>
+            <p>Check that permission to send a View announcement cannot authorize a Snapshot offer, and vice versa.</p>
+          </div>
+          <div class="card">
+            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/ROADMAP.md">Roadmap</a></strong>
+            <p>See the scope of <code>M3</code> and <code>M4</code> and what is planned for later.</p>
           </div>
           <div class="card">
             <strong><a href="/Mycel/progress.html">Progress</a></strong>
-            <p>Read the public summary view first if you want a compressed picture of milestone status before diving into repo-level detail.</p>
+            <p>Check which milestones have passed and what remains to be verified.</p>
+          </div>
+          <div class="card">
+            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/DEV-SETUP.md">Development setup</a></strong>
+            <p>Build the workspace and run your first tests.</p>
+          </div>
+          <div class="card">
+            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/README.md">Project overview</a></strong>
+            <p>Explore the project goals, CLI and design references.</p>
           </div>
           <div class="card">
             <strong><a href="/Mycel/blog/">Blog</a></strong>
-            <p>Read the public field notes when you want the design arguments and coordination patterns behind the repo workflow.</p>
-          </div>
-          <div class="card">
-            <strong><a href="https://github.com/MycelLayer/Mycel/blob/main/README.md">README</a></strong>
-            <p>Use the project overview as the general entry point when you want context before choosing a code, doc, or design slice.</p>
+            <p>Read design discussions and field notes from the project.</p>
           </div>
         </div>
       </section>
 
       <section class="panel section-panel">
         <h2>Support or Work With Mycel</h2>
-        <p>
-          We are interested in design partners, grant support, and early collaborators working on
-          governed text systems, commentary layers, or durable reference corpora. Support now helps
-          finish the first interoperable client core: verification, replay, rebuildable storage,
-          shared canonicalization closure, and profile-governed accepted reading/rendering.
-        </p>
+        <p>We welcome archives, editors and funders working with historical texts and commentaries. Support helps us explain why a reader sees a particular revision and test whether peers can recover missing history.</p>
         <div class="actions">
           <a class="button primary" href="/Mycel/support.html">Support Mycel</a>
           <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/README.md">Read the Project Overview</a>

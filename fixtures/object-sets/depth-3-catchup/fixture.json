@@ -1,7 +1,7 @@
 {
   "$schema": "../fixture.schema.json",
   "fixture_id": "depth-3-catchup",
-  "description": "Reader at revision depth 1 catches up to a seed at depth 3 in a single HEADS/WANT pass, verifying that only the delta is fetched",
+  "description": "Reader at revision depth 2 catches up to a seed at depth 3 in a single HEADS/WANT pass, verifying that only the delta is fetched",
   "seed_peer": "peer-seed",
   "reader_peers": ["peer-reader-a"],
   "documents": [

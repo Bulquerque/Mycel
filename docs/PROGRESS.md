@@ -1,24 +1,22 @@
 # Mycel Progress View
 
-Status: draft, refreshed for a planning-sync pass so the summary now reflects `M3` / `M4` as the active planning lane; `M2` replay/storage/rebuild closure remains landed at the current narrow scope, and the next `M3` work now centers on broader governance persistence, richer governance tooling, and reader profile ergonomics beyond the current relationship/current-governance summaries, store-index governance source/context summaries, deduplicated policy catalog, point-to-point View diff, and copyable profile-reuse baseline, while `M4` now also records advertised Snapshot/View metadata binding and document-scoped `HEADS replace=true` behavior on top of the existing production replication, optional-message, sequencing, reachability, sender-validation, and negative/warning proof set; broader `M3` governance work and broader `M4` session/capability/error-path interop remain open, and the current open task queue still maps cleanly to those gaps
+Updated 2026-12-29 against [`7a5f618`](https://github.com/MycelLayer/Mycel/tree/7a5f618ef2b25a1f3a9d789c963f83f5f5eb3858). The [roadmap](../ROADMAP.md) sets the build order. The [checklist](../IMPLEMENTATION-CHECKLIST.en.md) records the acceptance criteria.
 
-This page turns [`ROADMAP.md`](../ROADMAP.md) and [`IMPLEMENTATION-CHECKLIST.en.md`](../IMPLEMENTATION-CHECKLIST.en.md) into one quick progress view.
+## Current Work
 
-## Current Lane
+Mycel can reconstruct stored text and select a reading. Work on `M3` and `M4` now focuses on explaining that choice and checking what actually happened during sync.
 
-The current build lane is:
-
-1. keep `M2` closed at the current narrow replay/storage/rebuild scope while later work grows around it
-2. expand `M3` reader-plus-governance workflows carefully on top of the now-usable accepted-head inspection/render base, clearer profile discovery/error feedback and copyable reuse hints, editor-admission-aware flows, bounded viewer score surfaces, governance inspect/list/publish/current surfaces, persisted relationship/current-governance summaries, store-index governance source/context summaries, a deduplicated policy catalog, and point-to-point View diff, while keeping broader persistence, richer history/range and policy-aware tooling, and further profile ergonomics explicit
-3. keep `M4` narrow while peer-store sync proof grows toward the remaining session/capability/error-path interop closure now that the current production replication sub-items, capability-gated optional-message rejection, broader sequencing/root gating, advertised Snapshot/View metadata binding, document-scoped `HEADS replace=true`, reachability and sender-validation faults, and messages-after-BYE plus missing-BYE warning proof all exist
+1. Keep the `M1` checks and the agreed `M2` replay, storage and rebuild tests passing.
+2. `M3` readers need to see what decided a tie ([#77](https://github.com/MycelLayer/Mycel/issues/77)) and whether the selected state was replayed ([#78](https://github.com/MycelLayer/Mycel/issues/78)).
+3. `M4` needs a one-pass sync from depth 1 to 3 ([#23](https://github.com/MycelLayer/Mycel/issues/23)), separate checks for View and Snapshot capabilities ([#24](https://github.com/MycelLayer/Mycel/issues/24)) and evidence for each simulator match ([#76](https://github.com/MycelLayer/Mycel/issues/76)).
 
 ## Milestone Timeline
 
 ```mermaid
 flowchart LR
   subgraph Minimal
-    M1["M1<br/>Core Object and Validation Base<br/>Closed gate"]
-    M2["M2<br/>Replay, Storage, and Rebuild<br/>Closed at current narrow scope"]
+    M1["M1<br/>Core Object and Validation Base<br/>Gate passed"]
+    M2["M2<br/>Replay, Storage, and Rebuild<br/>Agreed scope complete"]
   end
 
   subgraph ReaderPlusGovernance["Reader-plus-governance"]
@@ -35,38 +33,39 @@ flowchart LR
 
 ## Milestone Snapshot
 
-| Milestone | Status | Main focus now | Main gaps |
-|---|---|---|---|
-| `M1` | Closed gate | minimal-client proof retained as a completed checklist section | no longer the active lane; follow-up work moved into `M2` / `M3` / `M4` tracking |
-| `M2` | Closed at current narrow scope | replay, `state_hash`, store rebuild, ancestry-aware render/store verification, explicit CLI proof that multi-document indexes rebuild cleanly after index loss from stored canonical objects, narrow write path, conservative merge authoring with broader structural coverage plus manual-curation smoke for nested parent-choice, nested sibling-choice, and composed-branch placement conflicts, richer direct and anchor-based competing placement reasons, richer mixed content/metadata competing-branch classification with matching CLI smoke coverage, and rebuild-after-index-loss proof for the richer metadata multi-variant merge case | no remaining narrow-scope closure gaps; future follow-up can stay outside active `M2` debt |
-| `M3` | Early partial | accepted-head reader workflows, bundle/store rendering, named fixed-profile reading with clearer discovery/error feedback and copyable reuse hints, editor-admission-aware inspect/render flows, distinct human/debug head text modes, bounded viewer score surfaces, filtered/sorted/projected `view` governance inspect/list/publish/current workflows, persisted reverse indexes, relationship/current-governance summaries, store-index governance source/context summaries, a deduplicated policy catalog, and point-to-point View diff | broader governance persistence beyond the current catalog and summaries, richer history/range and policy-aware governance tooling, and reader profile ergonomics beyond this initial polish |
-| `M4` | Early partial | wire envelope and `OBJECT` body validation, session reachability, store-backed bootstrap, peer-store-driven first-time/incremental sync, capability-gated optional messages, localhost multi-process and production-replication proofs, broader sequencing/root gating, advertised Snapshot/View metadata binding, document-scoped `HEADS replace=true`, unadvertised `WANT` and unrequested `OBJECT` rejection, sender validation, explicit `ERROR` handling, reachability faults, and messages-after-BYE plus missing-BYE warning proof | remaining broader session/capability/error-path interop coverage such as other advertised-root/root-set violations, unaffected-document in-flight dependency provenance, and other post-`HELLO` protocol-state faults |
-| `M5` | Later | selective app-layer growth | depends on stable protocol core and sync |
+| Milestone | Status | Evidence and scope | Next step |
+| --- | --- | --- | --- |
+| `M1` | Gate passed | Object types, canonical encoding, IDs and signatures are covered. | Keep the minimal-client tests passing. |
+| `M2` | Agreed scope complete | Replay checks `state_hash`. Local stores and indexes can be rebuilt. | Broader merge authoring remains outside this milestone. |
+| `M3` | Early partial | Readers can list profiles compactly and compare filtered View history using persisted indexes. | Show what broke a tie and which state checks ran. |
+| `M4` | Early partial | Local peers can resync and fetch selected documents. The depth-3 fixture starts at depth 2. | Test a two-revision delta, optional capabilities and reported outcomes. |
+| `M5` | Later | Expand application support selectively. | Wait for stable core and sync behavior. |
+
+## Recent Evidence
+
+- `M3` now persists indexes for profile, document and combined history queries ([#27](https://github.com/MycelLayer/Mycel/issues/27)). `view history` compares adjacent records after filtering and supports `--fail-on-change` and `--fail-on-policy-change` ([#43](https://github.com/MycelLayer/Mycel/issues/43)). `head profile list --summary-only` keeps ordered IDs, counts and reuse hints ([#44](https://github.com/MycelLayer/Mycel/issues/44)).
+- `M4` preserves pending roots and their dependencies for unaffected documents during `HEADS replace=true`. The [depth-3 fixture](../fixtures/object-sets/depth-3-catchup/fixture.json) starts with genesis and one more revision. Only one revision and its patch are missing.
+- The [code review](./reviews/2026-12-28/code-review.md) explains the simulator, replay and selection regressions that still need work.
 
 ## Implementation Matrix
 
-Legend:
+The matrix describes each area across milestones. The minimal-client gate is complete. Later work can still be open in the same area.
 
-- `Done`: current checklist section is substantially closed for the minimal client
-- `Mostly done`: only closure or follow-up work remains
-- `Partial`: meaningful implementation exists, but the section is not closeable yet
-- `Not started`: still mostly future work
-
-| Area | Status | Primary milestone | Current read |
-|---|---|---|---|
-| 1. Repo and Build Setup | Done | `M1` | this is now part of the closed minimal-client gate; no active follow-up remains here |
-| 2. Object Types and IDs | Done | `M1` | the required v0.1 families and minimal-client role modeling are now retained as closed gate proof, not active checklist debt |
-| 3. Canonical Serialization and Hashing | Done | `M1` | canonical rules and shared helper reuse needed for the minimal gate are closed; post-`M1` wire follow-up now belongs to the broader `M4` lane rather than this gate |
-| 4. Signature Verification | Done | `M1` / `M4` | minimal object and wire signature verification are closed for the gate; broader interop/error-path follow-up remains in `M4` |
-| 5. Patch and Revision Engine | Mostly done | `M2` | replay and `state_hash` are in place; dependency verification, wrong-type and multi-hop ancestry proofs, sibling declared-ID determinism, and render-path ancestry context are stronger |
-| 6. Local State and Storage | Mostly done | `M2` | store ingest, rebuild, indexes, and explicit CLI proof that multi-document indexes recover after index loss from stored canonical objects all exist; local transport/safety policy now persists in a separate local policy file while rebuild smoke preserves both replicated indexes and local policy state |
-| 7. Wire Protocol | Partial | `M4` | canonical wire-envelope parsing, field validation, RFC 3339 checks, sender checks, session sequencing/head-tracking, reachability gating, store-backed bootstrap, `OBJECT` body verification, capability-gated optional-message handling, broader pre-root gating, advertised Snapshot/View metadata binding, document-scoped `HEADS replace=true`, stale and unadvertised `WANT` rejection, unrequested `OBJECT` rejection, sender-validation faults, explicit `ERROR` handling, messages-after-BYE rejection, missing-BYE warning proof, and a minimal peer-store sync driver now exist in `mycel-core`; the main remaining interop work is broader session/capability/error-path proof |
-| 8. Sync Workflow | Partial | `M4` | peer-store-driven first-time and incremental sync prove shared verify/store flows through `mycel-core`, the CLI, and simulator coverage, including snapshot-assisted catch-up, announced-view fetching, localhost multi-process transport, production-replication proofs, missing-capability rejection, broader sequencing/root gating, advertised Snapshot/View metadata binding before storage, document-scoped `HEADS replace=true`, stale/unadvertised `WANT` and unrequested `OBJECT` rejection, sender-validation and reachability faults, explicit `ERROR` handling, and messages-after-BYE plus missing-BYE warning handling; remaining work is broader session/capability/error-path proof |
-| 9. Views and Head Selection | Mostly done | `M3` | deterministic selector core, named fixed-profile selection with clearer discovery/error feedback and copyable reuse hints, separate editor/view admission-aware inspect/render flows, distinct human/debug head text modes, bounded viewer score channels, persisted relationship/current-governance summaries, store-index governance source/context summaries, a deduplicated policy catalog, point-to-point View diff, and direct selector regressions all exist; broader persistence beyond the current catalog and summaries, richer history/range and policy-aware tooling, and further reader profile ergonomics are the remaining `M3` gaps |
-| 10. Merge Generation | Partial | `M2` | replay verification and a conservative local merge-authoring profile exist, including structural move/reorder, new-parent reparenting, simple composed parent-chain coverage, a broader nested structural matrix, manual-curation smoke for nested parent-choice, nested sibling-choice, and composed-branch placement conflicts, richer direct/anchor-based competing placement reasons, landed metadata competing-variant handling for adopting or keeping primary over non-primary metadata additions, richer mixed content/metadata competing-branch detail with matching CLI smoke coverage, and an explicit manual-curation boundary for metadata removal because v0.1 patch ops do not yet express deletion; the current narrow `M2` closure is now landed, so future merge-authoring expansion is no longer active `M2` debt |
-| 11. CLI or API Surface | Partial | `M2` / `M3` / `M4` | verification and authoring, editor-admission-aware reader inspection/render, governance inspect/list/publish/current/diff with persisted policy and relationship summaries, transcript-backed `sync pull`, and internal `sync peer-store` all exist, including optional snapshot/view flows, localhost and production-replication proofs, broader sequencing/root gating, advertised Snapshot/View metadata binding, document-scoped `HEADS replace=true`, stale/unadvertised `WANT` and unrequested `OBJECT` rejection, sender-validation and reachability faults, explicit `ERROR` handling, and messages-after-BYE plus missing-BYE warning handling; the remaining `M4` gap is broader session/capability/error-path interop proof |
-| 12. Interop Test Minimum | Partial | `M1` / `M2` / `M4` | fixture isolation, reproducibility, parser/replay smoke coverage, direct wire-envelope/signature/session tests, peer-store first-time/incremental and production-replication proofs, optional-message and localhost coverage, broader sequencing/root gating, advertised Snapshot/View metadata binding, document-scoped `HEADS replace=true`, stale/unadvertised `WANT` and unrequested `OBJECT` coverage, sender-validation and reachability faults, explicit `ERROR` handling, and messages-after-BYE plus missing-BYE warning coverage exist, but broader session/capability/error-path cases are still open |
-| 13. Ready-to-Build Gate | Done | `M1` | the minimal-client gate is closed; remaining work now lives in the post-`M1` follow-up checklist instead of this gate |
+| Area | Status | Milestone | Current evidence |
+| --- | --- | --- | --- |
+| 1. Repo and build setup | Done | `M1` | The Rust workspace builds and runs the CLI and simulator tests. |
+| 2. Object types and IDs | Done | `M1` | The minimal client checks the required v0.1 object families and IDs. |
+| 3. Canonical serialization and hashing | Done | `M1` | Shared encoding and hashing helpers cover the minimal client. |
+| 4. Signature verification | Done | `M1` / `M4` | Object and wire signatures are checked. Session rules are tracked separately. |
+| 5. Patches and revisions | Mostly done | `M2` | Replay checks dependencies, ancestry and resulting state hashes within the agreed scope. |
+| 6. Local state and storage | Mostly done | `M2` | Ingest, rebuild and recovery tests include multiple documents and competing branches. |
+| 7. Wire protocol | Partial | `M4` | Session order, sender, reachability and termination checks are covered. Test each optional message when only the other capability is present. |
+| 8. Sync workflow | Partial | `M4` | Scoped `HEADS` replacement retains pending dependencies for unaffected documents. Current tests cover depth 2 to 3. Depth 1 to 3 is open. |
+| 9. Views and head selection | Mostly done | `M3` | The reader selects a head under a fixed profile. Its trace can misidentify the deciding field when positive scores tie. |
+| 10. Merge generation | Partial | `M2` | Local authoring uses a conservative merge profile. Broader generation is deferred. |
+| 11. CLI and API | Partial | `M2` / `M3` / `M4` | History filters, policy comparisons and compact profile lists are available. Inspection should distinguish object checks from state replay. |
+| 12. Interoperability tests | Partial | `M1` / `M2` / `M4` | Multi-process tests run locally. A passing simulator report alone does not prove that every required assertion ran. |
+| 13. Ready-to-build gate | Done | `M1` | All minimal-client criteria are checked. Public-network readiness is outside this gate. |
 
 ## Suggested Reading Path
 
