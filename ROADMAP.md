@@ -2,6 +2,8 @@
 
 Updated 2026-12-29. The `M1` gate and narrow `M2` replay, storage and rebuild scope are closed. `M3` and `M4` remain active. `M5` is deferred.
 
+[Reader MVP draft](READER-ROADMAP.en.md) covers the proposed read-only client and its separate R0–R7 milestones.
+
 This roadmap turns the current README priorities, implementation checklist, and design-note planning guidance into one repo-level build sequence.
 
 It is intentionally narrow:

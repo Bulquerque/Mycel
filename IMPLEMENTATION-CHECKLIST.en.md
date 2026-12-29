@@ -2,6 +2,8 @@
 
 Updated 2026-12-29. `M1` and the narrow scope of `M2` are closed. Sections 15 and 16 track the remaining `M3` and `M4` work.
 
+[Reader MVP draft](READER-ROADMAP.en.md) covers the proposed read-only client and its separate R0–R7 milestones.
+
 This checklist translates the v0.1 spec into an implementation-oriented build plan for a minimal interoperable client.
 
 It now has two roles:

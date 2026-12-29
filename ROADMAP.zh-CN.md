@@ -2,6 +2,8 @@
 
 2026-12-29 更新。`M1` 已通过，`M2` 的重播、存储与重建已完成既定范围。当前推进 `M3` 和 `M4`，`M5` 留待后续。
 
+[Reader MVP 草案](READER-ROADMAP.zh-CN.md)另列只读客户端提案与 R0–R7 里程碑。
+
 这份 roadmap 将当前 README 的优先顺序、implementation checklist，以及 design-note 的 planning 指引，整理成 repo 层级的实现推进顺序。
 
 这份规划刻意维持在窄版范围：
