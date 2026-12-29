@@ -27,8 +27,8 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](ROADMAP.zh-CN.md)与[实�
 
 ### R0 · 基础建设
 
-- [ ] R0.1 — 列出各项阅读任务可用的 mycel-core API。
-- [ ] R0.2 — 列出缺少的功能及对读者的影响。
+- [x] R0.1 — 列出各项阅读任务可用的 mycel-core API。 [API 对照（英文）](READER-CORE-API-AUDIT.en.md#r01-core-api-map)
+- [x] R0.2 — 列出缺少的功能及对读者的影响。 [功能缺口（英文）](READER-CORE-API-AUDIT.en.md#r02-gaps-and-reader-impact)
 - [ ] R0.3 — 以架构决策记录说明架构、技术选型与取舍。
 - [ ] R0.4 — 定义 Reader API 的请求、响应与错误示例。
 - [ ] R0.5 — 建立项目目录、单一启动命令及 CI 基本测试。
