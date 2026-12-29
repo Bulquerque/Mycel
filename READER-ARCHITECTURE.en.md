@@ -8,7 +8,7 @@ A reader should be able to open a passage, compare two editions and take a quota
 
 Use a native Rust exporter, a React and TypeScript site built with Vite, and a small Rust WebAssembly verifier exposed through wasm-bindgen. Publish static assets under the existing [Pages deployment](.github/workflows/pages.yml). The Reader API consists of versioned, read-only JSON resources. A production application server and database are unnecessary for these collections.
 
-This decision defines the implementation direction. The components and paths below are proposed. The browser build and offline behavior still need proof.
+The [R0.5 smoke test](apps/reader/README.md) exercises the browser build and signed replay for one nested passage. The standalone offline verifier and full collections remain planned.
 
 | Component | Responsibilities | Boundary |
 | --- | --- | --- |
@@ -26,7 +26,7 @@ React provides shared state for two reading panes and history navigation at the 
 | All Core operations in browser WASM | Would require adapting store and profile loading and shipping their inputs to each browser. | Can reuse the same browser runtime. | Pushes file access refactoring and large history loads into the first reading milestone. |
 | **Native export + targeted WASM** | Static views cover both collections and precomputed profile decisions. | A separate verifier can recheck original evidence on the reader's device. | Requires a rebuild for new data, a second Rust target and tests for agreement between targets. |
 
-[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) hosts static output. Core's [store](crates/mycel-core/src/store.rs) and [profile selection](crates/mycel-core/src/head.rs) read files. The [Rust browser target](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html) cannot use those filesystem operations. By contrast, [verify_object_value_with_object_index](crates/mycel-core/src/verify.rs) accepts an explicit object map and [replay_revision_from_index](crates/mycel-core/src/replay.rs) reconstructs state from memory. That makes them candidates for a narrow WASM adapter. Compiling the dependency graph and exercising those calls remain R0.5 risks.
+[GitHub Pages](https://docs.github.com/en/pages/getting-started-with-github-pages/what-is-github-pages) hosts static output. Core's [store](crates/mycel-core/src/store.rs) and [profile selection](crates/mycel-core/src/head.rs) read files. The [Rust browser target](https://doc.rust-lang.org/rustc/platform-support/wasm32-unknown-unknown.html) cannot use those filesystem operations. By contrast, [verify_object_value_with_object_index](crates/mycel-core/src/verify.rs) accepts an explicit object map and [replay_revision_from_index](crates/mycel-core/src/replay.rs) reconstructs state from memory. That makes them candidates for a narrow WASM adapter. R0.5 exercises both calls on the browser target. Multi-parent histories still need coverage.
 
 ## Reading and sharing
 

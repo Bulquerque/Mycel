@@ -15,3 +15,6 @@ sim/reports/out/
 apps/vscode-hover-translate/
 __pycache__
 tmp
+apps/reader/dist/
+apps/reader/public/v1/
+apps/reader/src/wasm/

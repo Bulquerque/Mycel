@@ -31,7 +31,7 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](ROADMAP.zh-TW.md)與[實�
 - [x] R0.2 — 列出缺少的功能及對讀者的影響。 [功能缺口（英文）](READER-CORE-API-AUDIT.en.md#r02-gaps-and-reader-impact)
 - [x] R0.3 — 以架構決策紀錄說明架構、技術選型與取捨。 [ADR 001（英文）](READER-ARCHITECTURE.en.md)
 - [x] R0.4 — 定義 Reader API 的請求、回應與錯誤範例。 [Reader API v1（英文）](READER-API.en.md)
-- [ ] R0.5 — 建立專案目錄、單一啟動指令及 CI 基本測試。
+- [x] R0.5 — 建立專案目錄、單一啟動指令及 CI 基本測試。 [啟動與測試（英文）](apps/reader/README.md)
 - [ ] R0.6 — 選定《道德經》第一章的三個底本。
 - [ ] R0.7 — 記錄每份底本的來源、轉錄方式與再散布授權。
 - [ ] R0.8 — 匯入協定規格歷史版本，保留原始提交識別碼。

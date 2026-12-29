@@ -1,0 +1,14 @@
+{
+  "author": "pk:ed25519:wFDFY3pE+oYp//PMzOIwDLNipj2Z2V/FQUUmb0MyRFo=",
+  "doc_id": "doc:places",
+  "parents": [],
+  "patches": [
+    "patch:fdb255b691ca5413678b53d102133fa088aa10342d1f2b30cc34bc1052fbf232"
+  ],
+  "revision_id": "rev:4150638aedeaded6fb29e7b9f6b6e3da4b399dbaef5cd623fe187c3938c1369d",
+  "signature": "sig:ed25519:gsj5jHapV3hkqvKRgY2Aqe2dfCmLTqNBNmoK4jrZUi7NyezzBIdH+rDz2dgDT/KBJ0pq+4gNcnKsKttenfPUDA==",
+  "state_hash": "hash:d3e8c056afd5c8d025ecc4cee1c871b900dd5bbe220f8f688596612d151edca9",
+  "timestamp": 1700000010,
+  "type": "revision",
+  "version": "mycel/0.1"
+}

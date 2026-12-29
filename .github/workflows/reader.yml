@@ -1,0 +1,52 @@
+name: Reader smoke
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - '.github/workflows/reader.yml'
+      - '.nvmrc'
+      - 'apps/reader/**'
+      - 'apps/reader-export/**'
+      - 'crates/mycel-core/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+  pull_request:
+    paths:
+      - '.github/workflows/reader.yml'
+      - '.nvmrc'
+      - 'apps/reader/**'
+      - 'apps/reader-export/**'
+      - 'crates/mycel-core/**'
+      - 'Cargo.toml'
+      - 'Cargo.lock'
+      - 'rust-toolchain.toml'
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+jobs:
+  reader:
+    runs-on: ubuntu-latest
+    timeout-minutes: 25
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7
+        with:
+          node-version-file: .nvmrc
+          package-manager-cache: false
+      - run: rustup target add wasm32-unknown-unknown
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo install wasm-bindgen-cli --version 0.2.114 --locked
+      - run: cargo test --locked -p reader-export
+      - name: Build static Reader and check signed replay in Chromium
+        working-directory: apps/reader
+        run: |
+          npm ci --ignore-scripts
+          npm run build
+          npx playwright install --with-deps chromium --only-shell
+          npm run smoke

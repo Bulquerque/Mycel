@@ -1,0 +1,30 @@
+{
+  "author": "pk:ed25519:wFDFY3pE+oYp//PMzOIwDLNipj2Z2V/FQUUmb0MyRFo=",
+  "base_revision": "rev:genesis-null",
+  "doc_id": "doc:places",
+  "ops": [
+    {
+      "new_block": {
+        "attrs": {},
+        "block_id": "blk:ch",
+        "block_type": "heading",
+        "children": [
+          {
+            "attrs": {},
+            "block_id": "blk:line",
+            "block_type": "paragraph",
+            "children": [],
+            "content": "古𠮷野。"
+          }
+        ],
+        "content": "地名"
+      },
+      "op": "insert_block"
+    }
+  ],
+  "patch_id": "patch:fdb255b691ca5413678b53d102133fa088aa10342d1f2b30cc34bc1052fbf232",
+  "signature": "sig:ed25519:1GTV9BqH1jUN7zQmwwShDfRWLc64VoI2tvu1cSvsqS3Htyt31DZCJX6zWTCMe9dTqwasDttfZmsfAGtYX77/Ag==",
+  "timestamp": 1700000000,
+  "type": "patch",
+  "version": "mycel/0.1"
+}

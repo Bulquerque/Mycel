@@ -4,6 +4,7 @@ members = [
   "crates/mycel-core",
   "crates/mycel-sim",
   "apps/mycel-cli",
+  "apps/reader-export",
 ]
 
 [workspace.package]

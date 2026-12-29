@@ -1,0 +1,25 @@
+{
+  "name": "mycel-reader",
+  "version": "0.1.0-dev",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "npm ci --ignore-scripts && npm run dev",
+    "prepare-data": "node prepare.mjs",
+    "dev": "npm run prepare-data && vite",
+    "build": "npm run prepare-data && tsc --noEmit && vite build",
+    "smoke": "node smoke.mjs"
+  },
+  "dependencies": {
+    "react": "^19.2.0",
+    "react-dom": "^19.2.0",
+    "zod": "^4.6.7"
+  },
+  "devDependencies": {
+    "@types/react": "^19.2.0",
+    "@types/react-dom": "^19.2.0",
+    "playwright": "^1.58.0",
+    "typescript": "~5.9.3",
+    "vite": "^7.3.0"
+  }
+}
