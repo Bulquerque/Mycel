@@ -230,7 +230,7 @@ Use this section as the active implementation checklist for the still-open post-
 - [x] On document-scoped `HEADS replace=true`, preserve pending roots and dependencies still reachable from unaffected documents. Reject dependencies owned only by withdrawn roots.
 - [ ] Start with genesis alone and fetch both missing revisions and their patches from a depth-3 peer in one pass. Prove which objects were transferred. [#23](https://github.com/MycelLayer/Mycel/issues/23)
 - [ ] Verify both crossed capability cases. A peer advertising only `snapshot-sync` among optional capabilities cannot send `VIEW_ANNOUNCE`, and `view-sync` alone cannot authorize `SNAPSHOT_OFFER`. [#24](https://github.com/MycelLayer/Mycel/issues/24)
-- [ ] Count only observed simulator outcomes as matched. An unchecked required assertion must prevent a passing result. [#76](https://github.com/MycelLayer/Mycel/issues/76)
+- [x] Count only observed simulator outcomes as matched. An unchecked required assertion must prevent a passing result. [#76](https://github.com/MycelLayer/Mycel/issues/76)
 
 ## 17. Cross-Surface Closure Rules
 

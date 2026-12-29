@@ -49,7 +49,7 @@
         <ol class="lane-list">
           <li>保留 <code>M1</code> 的验收测试，持续验证 <code>M2</code> 已完成的重播、存储与重建功能。</li>
           <li><code>M3</code> 要让读者看出同分时由哪个条件决胜（<a href="https://github.com/MycelLayer/Mycel/issues/77">#77</a>），也要标明是否已重播所选版本的状态（<a href="https://github.com/MycelLayer/Mycel/issues/78">#78</a>）。</li>
-          <li><code>M4</code> 要验证一次同步能从深度 1 追到 3（<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>），分别检查 View 与快照的能力宣告（<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>），并为模拟器判定符合预期的每一项结果提供证据（<a href="https://github.com/MycelLayer/Mycel/issues/76">#76</a>）。</li>
+          <li><code>M4</code> 要验证一次同步能从深度 1 追到 3（<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>），分别检查 View 与快照的能力宣告（<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>）。</li>
         </ol>
       </header>
 
@@ -90,7 +90,7 @@
             <div class="status partial">部分完成</div>
             <ul>
               <li>本机节点能重复同步或只取指定文件。现有深度 3 的测试从深度 2 开始。</li>
-              <li>验证一次补齐两笔修订、选用能力的限制与模拟结果。</li>
+              <li>验证一次补齐两笔修订，并分别测试两种选用能力。</li>
             </ul>
           </article>
           <article class="card">
@@ -188,7 +188,7 @@
               <td data-label="领域">12. 互通性测试</td>
               <td data-label="状态">部分完成</td>
               <td data-label="里程碑">M1 / M2 / M4</td>
-              <td data-label="验证现况">本机可执行跨程序测试。即使模拟器回报通过，仍要核对每项必要断言是否执行。</td>
+              <td data-label="验证现况">本机可执行跨程序测试。模拟器逐项记录检查结果。必要断言若未执行或未通过，模拟就会失败。<a href="https://github.com/MycelLayer/Mycel/issues/76">#76</a></td>
             </tr>
             <tr>
               <td data-label="领域">13. 建置验收</td>
@@ -217,7 +217,7 @@
           </article>
           <article class="card">
             <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/reviews/2026-12-28/code-review.md">代码审查（英文）</a></h3>
-            <p>重现模拟器、状态重播与分数平手的问题。</p>
+            <p>阅读模拟器、状态重播与分数平手的审查记录。</p>
           </article>
           <article class="card">
             <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/GITHUB-ADOPTION-PLAN.md">GitHub 导入计划（英文）</a></h3>

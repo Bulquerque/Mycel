@@ -100,6 +100,22 @@ pub struct TestCase {
     pub metadata: Option<Value>,
 }
 
+impl TestCase {
+    pub(crate) fn requested_outcomes<'a>(
+        &'a self,
+        topology: Option<&'a Topology>,
+        fixture: Option<&'a Fixture>,
+    ) -> &'a [String] {
+        if !self.expected_outcomes.is_empty() {
+            &self.expected_outcomes
+        } else if let Some(topology) = topology.filter(|t| !t.expected_outcomes.is_empty()) {
+            &topology.expected_outcomes
+        } else {
+            fixture.map_or(&[], |f| f.expected_outcomes.as_slice())
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
 pub struct ReportPeer {
     pub node_id: String,
@@ -137,7 +153,35 @@ pub struct ReportEvent {
     pub detail: Option<String>,
 }
 
+#[derive(Debug, Clone, Copy, PartialEq, Eq, Deserialize, Serialize)]
+#[serde(rename_all = "lowercase")]
+pub enum CheckStatus {
+    Matched,
+    Failed,
+    Skipped,
+    Unsupported,
+}
+
+impl CheckStatus {
+    pub fn as_str(self) -> &'static str {
+        match self {
+            Self::Matched => "matched",
+            Self::Failed => "failed",
+            Self::Skipped => "skipped",
+            Self::Unsupported => "unsupported",
+        }
+    }
+}
+
 #[derive(Debug, Clone, Deserialize, Serialize)]
+pub struct ReportCheck {
+    pub kind: String,
+    pub id: String,
+    pub status: CheckStatus,
+    pub severity: String,
+}
+
+#[derive(Debug, Default, Clone, Deserialize, Serialize)]
 pub struct ReportSummary {
     #[serde(default)]
     pub verified_object_count: Option<u64>,
@@ -145,6 +189,8 @@ pub struct ReportSummary {
     pub rejected_object_count: Option<u64>,
     #[serde(default)]
     pub matched_expected_outcomes: Vec<String>,
+    #[serde(default, skip_serializing_if = "Vec::is_empty")]
+    pub checks: Vec<ReportCheck>,
 }
 
 #[derive(Debug, Clone, Deserialize, Serialize)]

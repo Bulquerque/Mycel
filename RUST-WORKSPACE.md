@@ -29,10 +29,10 @@ cargo run -p mycel-cli -- sim run sim/tests/localhost-multi-process.example.json
 
 The test case selects the execution mode through `execution_mode`:
 
-- `single-process` runs the three-peer example in one process. The readers compare verified object sets, replay results, and accepted heads.
+- `single-process` runs the three-peer example in one process. Each reader compares its verified object IDs, per-document leaf replay hashes and leaf revision IDs with the seed. Equal leaves do not establish which revision each reader would select.
 - `multi-process` runs the localhost example with separate processes connected by stdin/stdout pipes. A passing run demonstrates local pipe transport. Public-network interoperability requires separate testing.
 
-Use the summary’s `report_path` to open the report for that run. The report’s `metadata.run_mode` describes how the simulator handled the fixture. The three-peer baseline uses `peer-store-sync`. Fixtures with fault modes can produce `deterministic-placeholder` reports. Check this field before drawing conclusions about which sync path ran.
+Look at `result` and [`checks`](sim/reports/README.md#reading-a-run) together. A negative case can report `fail` and match the expected rejection. Use `report_path` to inspect `summary.checks`, events and failures. The three-peer baseline uses `metadata.run_mode = peer-store-sync`. A `deterministic-placeholder` run models a fault and skips checks that need a reader store.
 
 ## Validation and seed examples
 

@@ -1,6 +1,6 @@
 # Mycel Roadmap
 
-Updated 2026-12-29 against [`7a5f618`](https://github.com/MycelLayer/Mycel/tree/7a5f618ef2b25a1f3a9d789c963f83f5f5eb3858). The `M1` gate and narrow `M2` replay, storage and rebuild scope are closed. `M3` and `M4` remain active. `M5` is deferred.
+Updated 2026-12-29. The `M1` gate and narrow `M2` replay, storage and rebuild scope are closed. `M3` and `M4` remain active. `M5` is deferred.
 
 This roadmap turns the current README priorities, implementation checklist, and design-note planning guidance into one repo-level build sequence.
 
@@ -38,12 +38,12 @@ The repository does not yet have:
 
 1. Preserve the existing `M1` and `M2` regression coverage.
 2. `M3` readers can list profiles compactly and query indexed View history. The next question is whether a reader can tell why a revision won and what has been verified.
-3. `M4` sync preserves pending work for unaffected documents. Check what the simulator actually observed and test the remaining session and incremental sync cases.
+3. `M4` sync preserves pending work for unaffected documents. The simulator now checks each required outcome and assertion. Session and incremental sync tests remain open.
 
 ### Next
 
 1. In `M3`, distinguish object checks from replay of the selected state and explain ties using the deciding field.
-2. In `M4`, check reported outcomes against observations, separate the optional capabilities and prove a two-revision catch-up from depth 1 to 3.
+2. In `M4`, separate the optional capabilities and prove a two-revision catch-up from depth 1 to 3.
 3. reader-facing text reconstruction and presentation refinements only after the current governance and interop baselines are more stable
 
 ### Later
@@ -407,7 +407,7 @@ Already in progress or partially implemented:
 Still missing or incomplete:
 
 1. Prove that optional messages require their own capability, including when only the other capability was advertised.
-2. Verify simulator outcomes against observations and demonstrate depth 1 to 3 in a single sync pass.
+2. Demonstrate depth 1 to 3 in a single sync pass.
 3. App-layer runtime support
 
 ### Milestones in This Phase
@@ -443,7 +443,7 @@ Early partial. Local tests cover the following cases. The [test matrix](sim/test
 9. Advertised Snapshot and View metadata binding, rejected stale or unrequested deliveries, sender checks, `ERROR` handling, rejection after `BYE` and a warning for missing `BYE`
 10. Partial `HEADS` replacement preserves pending roots and transitive dependencies of unlisted documents, including dependencies shared with a replaced document.
 
-The [catch-up fixture](fixtures/object-sets/depth-3-catchup/fixture.json) starts the reader with genesis and one follow-up. It proves **depth 2 to 3**, one missing revision. [#23](https://github.com/MycelLayer/Mycel/issues/23) requires a genesis-only reader to fetch both missing revisions in one pass. [#24](https://github.com/MycelLayer/Mycel/issues/24) covers the two crossed optional-capability cases. The [simulator review](docs/reviews/2026-12-28/code-review.md) also shows why a listed expectation needs independent evidence before it can count as a match.
+The [catch-up fixture](fixtures/object-sets/depth-3-catchup/fixture.json) starts the reader with genesis and one follow-up. It proves **depth 2 to 3**, one missing revision. [#23](https://github.com/MycelLayer/Mycel/issues/23) requires a genesis-only reader to fetch both missing revisions in one pass. [#24](https://github.com/MycelLayer/Mycel/issues/24) covers the two crossed optional-capability cases. The [simulator report](sim/reports/README.md#what-the-simulator-compares) distinguishes leaf comparisons from reader selection.
 
 Implementation anchors:
 
@@ -509,7 +509,7 @@ These priorities apply across all phases:
 The highest-value near-term work is:
 
 1. `M3` should explain selection ties and separate object checks from replay. Further persistence, publication and profile work needs a specific use case. Three-role governance proposals remain drafts.
-2. `M4` should verify outcome reporting, the two-revision catch-up and capability isolation.
+2. `M4` should verify the two-revision catch-up and capability isolation.
 3. continue strengthening interop fixtures and negative tests as each remaining rule or follow-up slice lands
 4. preserve the now-closed `M2` proof surface while future follow-up work lands around it
 

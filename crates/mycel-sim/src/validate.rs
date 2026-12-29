@@ -1545,14 +1545,16 @@ fn validate_reports(
                 }
 
                 if let Some(summary_block) = &report.value.summary {
-                    let expected: HashSet<_> = test_case
-                        .value
-                        .expected_outcomes
-                        .iter()
-                        .map(String::as_str)
-                        .collect();
+                    let expected = test_case.value.requested_outcomes(
+                        topology_by_id
+                            .get(&report.value.topology_id)
+                            .map(|t| &t.value),
+                        fixture_by_id
+                            .get(&report.value.fixture_id)
+                            .map(|f| &f.value),
+                    );
                     for matched in &summary_block.matched_expected_outcomes {
-                        if !expected.contains(matched.as_str()) {
+                        if !expected.contains(matched) {
                             push_error(
                                 summary,
                                 &report.path,

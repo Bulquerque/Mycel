@@ -29,8 +29,11 @@ use mycel_core::sync::{
 use serde::Serialize;
 use serde_json::{json, Value};
 
+mod checks;
+use checks::{Observations, StoreState};
+
 use crate::model::{
-    Fixture, Report, ReportEvent, ReportFailure, ReportPeer, ReportSummary, TestCase, Topology,
+    Fixture, Report, ReportCheck, ReportEvent, ReportFailure, ReportPeer, TestCase, Topology,
 };
 use crate::validate::{validate_path, ValidationStatus};
 
@@ -61,6 +64,7 @@ pub struct SimulationRunSummary {
     pub verified_object_count: usize,
     pub rejected_object_count: usize,
     pub matched_expected_outcomes: Vec<String>,
+    pub checks: Vec<ReportCheck>,
 }
 
 #[derive(Debug, Clone, Serialize)]
@@ -247,6 +251,11 @@ pub fn run_test_case_with_options(
             .as_ref()
             .and_then(|summary| summary.rejected_object_count)
             .unwrap_or(0) as usize,
+        checks: report
+            .summary
+            .as_ref()
+            .map(|s| s.checks.clone())
+            .unwrap_or_default(),
         matched_expected_outcomes: report
             .summary
             .as_ref()
@@ -316,7 +325,7 @@ fn simulate_peer_store_sync_report(
             fixture.seed_peer
         )
     })?;
-    let matched_expected_outcomes = matched_expected_outcomes(test_case, topology, fixture);
+    let mut observed = Observations::default();
     let signing_key = parse_signing_key_seed(SIM_SIGNING_KEY_SEED)
         .map_err(|err| format!("failed to parse simulator signing key seed: {err}"))?;
     let seed_peer = SyncPeer {
@@ -349,15 +358,17 @@ fn simulate_peer_store_sync_report(
     let seed_manifest = load_store_index_manifest(&seed_store_root)
         .map_err(|err| format!("failed to read seed store manifest: {err}"))?;
     let seed_verified_object_ids = manifest_object_ids(&seed_manifest);
-    let seed_leaf_ids = store_leaf_revision_ids(&seed_store_root)
-        .map_err(|err| format!("failed to load seed leaf revision IDs: {err}"))?;
+    let seed_leaf_ids = store_leaf_revision_ids(&seed_store_root)?;
+    let seed_hashes = store_head_replay_hashes(&seed_store_root)?;
+    let seed = StoreState {
+        ids: &seed_verified_object_ids,
+        hashes: &seed_hashes,
+        leaves: &seed_leaf_ids,
+    };
 
     let mut events = Vec::new();
     let mut failures = Vec::new();
     let mut peers = Vec::with_capacity(topology.peers.len());
-    let mut reader_object_sets = BTreeMap::new();
-    let mut reader_replay_hashes = BTreeMap::new();
-    let mut reader_head_ids: BTreeMap<String, BTreeMap<String, Vec<String>>> = BTreeMap::new();
     push_event(
         &mut events,
         "load",
@@ -457,6 +468,19 @@ fn simulate_peer_store_sync_report(
             )?;
         }
 
+        let initial_ids = if starts_with_partial_store {
+            manifest_object_ids(
+                &load_store_index_manifest(&peer_store_root)
+                    .map_err(|err| format!("failed to read initial reader manifest: {err}"))?,
+            )
+        } else {
+            Vec::new()
+        };
+        observed.record_start(!initial_ids.is_empty());
+        let needs_catchup = starts_with_partial_store && initial_ids != seed_verified_object_ids;
+        let mut exercised = None;
+        let suppressed = fixture_suppressed_seed_capabilities(fixture);
+        let session_fault = fixture_session_fault_mode(fixture);
         let summary = if let Some(ref ids) = partial_doc_ids {
             sync_pull_from_peer_store_with_doc_filter(
                 &seed_peer,
@@ -466,61 +490,31 @@ fn simulate_peer_store_sync_report(
                 ids,
             )
             .map_err(|err| format!("partial-doc sync failed for '{}': {err}", peer.node_id))?
-        } else if !fixture_suppressed_seed_capabilities(fixture).is_empty() {
+        } else if !suppressed.is_empty() || session_fault.is_some() || needs_catchup {
             let mut transcript = generate_sync_pull_transcript_from_peer_store(
                 &seed_peer,
                 &signing_key,
                 &seed_store_root,
                 &peer_store_root,
             )
-            .map_err(|err| {
-                format!(
-                    "peer-store transcript generation failed for '{}' with suppressed capabilities: {err}",
-                    peer.node_id
-                )
-            })?;
-            suppress_transcript_capabilities(
-                &mut transcript,
-                &signing_key,
-                &fixture_suppressed_seed_capabilities(fixture),
-            )
-            .map_err(|err| {
-                format!(
-                    "failed to suppress transcript capabilities for '{}': {err}",
-                    peer.node_id
-                )
-            })?;
-            sync_pull_from_transcript(&transcript, &peer_store_root).map_err(|err| {
-                format!(
-                    "peer-store sync failed for '{}' after suppressing capabilities: {err}",
-                    peer.node_id
-                )
-            })?
-        } else if let Some(session_fault) = fixture_session_fault_mode(fixture) {
-            let mut transcript = generate_sync_pull_transcript_from_peer_store(
-                &seed_peer,
-                &signing_key,
-                &seed_store_root,
-                &peer_store_root,
-            )
-            .map_err(|err| {
-                format!(
-                    "peer-store transcript generation failed for '{}' with session fault '{session_fault}': {err}",
-                    peer.node_id
-                )
-            })?;
-            inject_session_fault(&mut transcript, &signing_key, &session_fault).map_err(|err| {
-                format!(
-                    "failed to inject session fault '{session_fault}' for '{}': {err}",
-                    peer.node_id
-                )
-            })?;
-            sync_pull_from_transcript(&transcript, &peer_store_root).map_err(|err| {
-                format!(
-                    "peer-store sync failed for '{}' after injecting session fault '{session_fault}': {err}",
-                    peer.node_id
-                )
-            })?
+            .map_err(|err| format!("transcript generation failed for '{}': {err}", peer.node_id))?;
+            if !suppressed.is_empty() {
+                suppress_transcript_capabilities(&mut transcript, &signing_key, &suppressed)
+                    .map_err(|err| {
+                        format!(
+                            "failed to suppress capabilities for '{}': {err}",
+                            peer.node_id
+                        )
+                    })?;
+            } else if let Some(fault) = session_fault.as_deref() {
+                inject_session_fault(&mut transcript, &signing_key, fault).map_err(|err| {
+                    format!("failed to inject '{fault}' for '{}': {err}", peer.node_id)
+                })?;
+            }
+            let summary = sync_pull_from_transcript(&transcript, &peer_store_root)
+                .map_err(|err| format!("transcript sync failed for '{}': {err}", peer.node_id))?;
+            exercised = Some(transcript);
+            summary
         } else {
             sync_pull_from_peer_store(&seed_peer, &signing_key, &seed_store_root, &peer_store_root)
                 .map_err(|err| format!("peer-store sync failed for '{}': {err}", peer.node_id))?
@@ -528,7 +522,13 @@ fn simulate_peer_store_sync_report(
 
         let manifest = match load_store_index_manifest(&peer_store_root) {
             Ok(manifest) => Some(manifest),
-            Err(_err) if !summary.is_ok() => None,
+            Err(_err)
+                if !summary.is_ok()
+                    && summary.index_manifest_path.is_none()
+                    && initial_ids.is_empty() =>
+            {
+                None
+            }
             Err(err) => {
                 return Err(format!(
                     "failed to read reader store manifest '{}': {err}",
@@ -568,6 +568,33 @@ fn simulate_peer_store_sync_report(
             .notes
             .iter()
             .any(|note| note.contains("ended without BYE"));
+        observed.record_transfer(&summary, &seed_verified_object_ids, &verified_object_ids);
+        observed
+            .missing_bye
+            .record(summary.is_ok() && has_warning_note);
+        if let Some(transcript) = &exercised {
+            if starts_with_partial_store {
+                observed.record_catchup(
+                    transcript,
+                    &summary,
+                    &initial_ids,
+                    uses_incremental,
+                    uses_recovery,
+                );
+            }
+            let injected = if suppressed.is_empty() {
+                session_fault.as_deref()
+            } else {
+                None
+            };
+            observed.record_session(
+                transcript,
+                &summary,
+                injected,
+                &initial_ids,
+                &verified_object_ids,
+            );
+        }
         let outcome = if !summary.errors.is_empty() {
             "failed"
         } else if has_warning_note {
@@ -588,13 +615,13 @@ fn simulate_peer_store_sync_report(
             "peer-store sync exchanged {} messages, verified {} objects, wrote {} new objects.",
             summary.message_count, summary.verified_object_count, summary.written_object_count
         ));
-        if !fixture_suppressed_seed_capabilities(fixture).is_empty() {
+        if !suppressed.is_empty() {
             report_peer.notes.push(format!(
                 "Seed transcript suppressed advertised capabilities: {}.",
-                fixture_suppressed_seed_capabilities(fixture).join(", ")
+                suppressed.join(", ")
             ));
         }
-        if let Some(session_fault) = fixture_session_fault_mode(fixture) {
+        if let Some(session_fault) = session_fault {
             report_peer.notes.push(format!(
                 "Seed transcript injected session fault: {session_fault}."
             ));
@@ -665,6 +692,7 @@ fn simulate_peer_store_sync_report(
             )
             .map_err(|err| format!("re-sync check failed for '{}': {err}", peer.node_id))?;
             let resync_ok = resync_summary.is_ok() && resync_summary.written_object_count == 0;
+            observed.resync.record(summary.is_ok() && resync_ok);
             let resync_outcome = if resync_ok { "ok" } else { "failed" };
             if !resync_ok {
                 if resync_summary.written_object_count > 0 {
@@ -709,15 +737,17 @@ fn simulate_peer_store_sync_report(
             );
         }
 
-        if uses_partial_doc_sync {
-            // Partial-doc readers: check store isolation and correct heads for the requested subset.
-            if let Some(ref ids) = partial_doc_ids {
-                let manifest = load_store_index_manifest(&peer_store_root).map_err(|err| {
-                    format!(
-                        "failed to read partial reader store manifest '{}': {err}",
-                        peer.node_id
-                    )
-                })?;
+        if let Some(ids) = &partial_doc_ids {
+            if let Some(manifest) = &manifest {
+                let complete = summary.is_ok()
+                    && !ids.is_empty()
+                    && ids.iter().all(|id| manifest.doc_revisions.contains_key(id));
+                observed
+                    .subset
+                    .record(complete && summary.verified_object_count > 0);
+                observed
+                    .isolation
+                    .record(complete && manifest.doc_revisions.keys().all(|id| ids.contains(id)));
                 // Verify: no excluded docs are present in the reader's store.
                 for present_doc_id in manifest.doc_revisions.keys() {
                     if !ids.contains(present_doc_id) {
@@ -735,14 +765,16 @@ fn simulate_peer_store_sync_report(
                         });
                     }
                 }
-                // Verify: accepted heads for requested docs match seed's heads for those docs.
+                // Compare leaf sets only for the requested documents.
                 for requested_doc_id in ids {
                     let reader_heads = leaf_ids.get(requested_doc_id).cloned().unwrap_or_default();
                     let seed_heads = seed_leaf_ids
                         .get(requested_doc_id)
                         .cloned()
                         .unwrap_or_default();
-                    if reader_heads != seed_heads {
+                    let matches = !seed_heads.is_empty() && reader_heads == seed_heads;
+                    observed.subset_leaves.record(complete && matches);
+                    if !matches {
                         failures.push(ReportFailure {
                             failure_id: format!(
                                 "partial-doc-head-mismatch:{}:{}",
@@ -750,7 +782,7 @@ fn simulate_peer_store_sync_report(
                             ),
                             node_id: Some(peer.node_id.clone()),
                             description: format!(
-                                "Partial-doc reader '{}' heads for '{}' ({:?}) do not match seed heads ({:?}).",
+                                "Partial-doc reader '{}' leaf IDs for '{}' ({:?}) do not match seed leaves ({:?}).",
                                 peer.node_id, requested_doc_id, reader_heads, seed_heads
                             ),
                             severity: Some("error".to_owned()),
@@ -763,75 +795,23 @@ fn simulate_peer_store_sync_report(
                     manifest.doc_revisions.keys().collect::<Vec<_>>()
                 ));
             }
-        } else if summary.is_ok() {
-            reader_object_sets.insert(peer.node_id.clone(), verified_object_ids);
-            reader_replay_hashes.insert(peer.node_id.clone(), replay_hashes);
-            reader_head_ids.insert(peer.node_id.clone(), leaf_ids);
+        } else {
+            observed.compare_reader(
+                &peer.node_id,
+                &seed,
+                StoreState {
+                    ids: &verified_object_ids,
+                    hashes: &replay_hashes,
+                    leaves: &leaf_ids,
+                },
+                summary.is_ok(),
+                &mut failures,
+            );
         }
         peers.push(report_peer);
     }
 
-    for (node_id, object_ids) in &reader_object_sets {
-        if object_ids != &seed_verified_object_ids {
-            failures.push(ReportFailure {
-                failure_id: format!("object-set-mismatch:{node_id}"),
-                node_id: Some(node_id.clone()),
-                description: format!(
-                    "Reader '{}' diverged from the seed object set after peer-store sync.",
-                    node_id
-                ),
-                severity: Some("error".to_owned()),
-            });
-        }
-    }
-
-    let replay_outcome = if readers_match_replay(&reader_replay_hashes) {
-        "ok"
-    } else {
-        failures.push(ReportFailure {
-            failure_id: "replay-mismatch".to_owned(),
-            node_id: None,
-            description: "Reader-visible replay results diverged after peer-store sync.".to_owned(),
-            severity: Some("error".to_owned()),
-        });
-        "failed"
-    };
-    push_event(
-        &mut events,
-        "replay",
-        "compare-replay-results",
-        replay_outcome,
-        None,
-        seed_verified_object_ids.clone(),
-        Some(
-            "Reader-visible replay results were derived from the synchronized peer stores."
-                .to_owned(),
-        ),
-    );
-    let heads_outcome = if readers_match_heads(&reader_head_ids) {
-        "ok"
-    } else {
-        failures.push(ReportFailure {
-            failure_id: "accepted-head-mismatch".to_owned(),
-            node_id: None,
-            description: "Reader-visible accepted head revisions diverged after peer-store sync."
-                .to_owned(),
-            severity: Some("error".to_owned()),
-        });
-        "failed"
-    };
-    push_event(
-        &mut events,
-        "replay",
-        "compare-accepted-heads",
-        heads_outcome,
-        None,
-        seed_verified_object_ids.clone(),
-        Some(
-            "Reader-visible accepted head revisions were compared across synchronized peers."
-                .to_owned(),
-        ),
-    );
+    observed.comparison_events(&mut events, &mut failures, &seed_verified_object_ids);
     push_event(
         &mut events,
         "finalize",
@@ -842,6 +822,13 @@ fn simulate_peer_store_sync_report(
         Some("Prepared machine-readable simulator report.".to_owned()),
     );
 
+    let summary = observed.summarize(
+        test_case,
+        test_case.requested_outcomes(Some(topology), Some(fixture)),
+        &mut failures,
+        seed_verified_object_ids.len(),
+        0,
+    );
     Ok(Report {
         schema: Some("../report.schema.json".to_owned()),
         run_id: format!("run:{}", test_case.test_id),
@@ -855,11 +842,7 @@ fn simulate_peer_store_sync_report(
         result: derive_report_result(&failures),
         events,
         failures,
-        summary: Some(ReportSummary {
-            verified_object_count: Some(seed_verified_object_ids.len() as u64),
-            rejected_object_count: Some(0),
-            matched_expected_outcomes,
-        }),
+        summary: Some(summary),
         metadata: None,
     })
 }
@@ -876,7 +859,7 @@ fn simulate_multi_process_report(
             fixture.seed_peer
         )
     })?;
-    let matched_expected_outcomes = matched_expected_outcomes(test_case, topology, fixture);
+    let mut observed = Observations::default();
     let signing_key = parse_signing_key_seed(SIM_SIGNING_KEY_SEED)
         .map_err(|err| format!("failed to parse simulator signing key seed: {err}"))?;
     let signing_key_b64 = base64::engine::general_purpose::STANDARD.encode(signing_key.as_bytes());
@@ -888,6 +871,13 @@ fn simulate_multi_process_report(
     let seed_manifest = load_store_index_manifest(&seed_store_root)
         .map_err(|err| format!("failed to read seed store manifest: {err}"))?;
     let seed_verified_object_ids = manifest_object_ids(&seed_manifest);
+    let seed_leaf_ids = store_leaf_revision_ids(&seed_store_root)?;
+    let seed_hashes = store_head_replay_hashes(&seed_store_root)?;
+    let seed = StoreState {
+        ids: &seed_verified_object_ids,
+        hashes: &seed_hashes,
+        leaves: &seed_leaf_ids,
+    };
 
     // Write signing key to a temp file for child processes.
     let key_file = stores.root.join("sim-signing-key.b64");
@@ -900,9 +890,6 @@ fn simulate_multi_process_report(
     let mut events = Vec::new();
     let mut failures = Vec::new();
     let mut peers = Vec::with_capacity(topology.peers.len());
-    let mut reader_object_sets = BTreeMap::new();
-    let mut reader_replay_hashes = BTreeMap::new();
-    let mut reader_head_ids: BTreeMap<String, BTreeMap<String, Vec<String>>> = BTreeMap::new();
 
     push_event(
         &mut events,
@@ -994,7 +981,7 @@ fn simulate_multi_process_report(
 
         // Spawn: mycel sync stream --store <seed> --signing-key <key> --node-id <id>
         // Pipe stdout into: mycel sync pull --transcript - --into <reader_store>
-        let stream_child = process::Command::new(&mycel_bin)
+        let mut stream_child = process::Command::new(&mycel_bin)
             .args([
                 "sync",
                 "stream",
@@ -1012,6 +999,7 @@ fn simulate_multi_process_report(
 
         let stream_stdout = stream_child
             .stdout
+            .take()
             .ok_or_else(|| "peer stream process stdout not captured".to_owned())?;
 
         let pull_output = process::Command::new(&mycel_bin)
@@ -1026,7 +1014,10 @@ fn simulate_multi_process_report(
             .output()
             .map_err(|err| format!("failed to run peer pull process: {err}"))?;
 
-        let pull_ok = pull_output.status.success();
+        let stream_status = stream_child
+            .wait()
+            .map_err(|err| format!("failed to wait for peer stream: {err}"))?;
+        let pull_ok = stream_status.success() && pull_output.status.success();
         let outcome = if pull_ok { "ok" } else { "failed" };
 
         if !pull_ok {
@@ -1034,7 +1025,10 @@ fn simulate_multi_process_report(
             failures.push(ReportFailure {
                 failure_id: format!("multi-process-sync-failed:{}", peer.node_id),
                 node_id: Some(peer.node_id.clone()),
-                description: format!("Multi-process sync failed for '{}': {stderr}", peer.node_id),
+                description: format!(
+                    "Multi-process sync failed for '{}' (stream {stream_status}): {stderr}",
+                    peer.node_id
+                ),
                 severity: Some("error".to_owned()),
             });
         }
@@ -1044,9 +1038,18 @@ fn simulate_multi_process_report(
             .as_ref()
             .map(manifest_object_ids)
             .unwrap_or_default();
-        let replay_hashes = store_head_replay_hashes(&peer_store_root).unwrap_or_default();
-        let leaf_ids = store_leaf_revision_ids(&peer_store_root).unwrap_or_default();
-
+        let (replay_hashes, leaf_ids) = if pull_ok {
+            (
+                store_head_replay_hashes(&peer_store_root)?,
+                store_leaf_revision_ids(&peer_store_root)?,
+            )
+        } else {
+            (BTreeMap::new(), BTreeMap::new())
+        };
+        let transferred = pull_ok
+            && !verified_object_ids.is_empty()
+            && verified_object_ids == seed_verified_object_ids;
+        observed.pipe.record(transferred);
         report_peer.status = if pull_ok {
             "ok".to_owned()
         } else {
@@ -1076,69 +1079,21 @@ fn simulate_multi_process_report(
             )),
         );
 
-        reader_object_sets.insert(peer.node_id.clone(), verified_object_ids);
-        reader_replay_hashes.insert(peer.node_id.clone(), replay_hashes);
-        reader_head_ids.insert(peer.node_id.clone(), leaf_ids);
+        observed.compare_reader(
+            &peer.node_id,
+            &seed,
+            StoreState {
+                ids: &verified_object_ids,
+                hashes: &replay_hashes,
+                leaves: &leaf_ids,
+            },
+            pull_ok,
+            &mut failures,
+        );
         peers.push(report_peer);
     }
 
-    for (node_id, object_ids) in &reader_object_sets {
-        if object_ids != &seed_verified_object_ids {
-            failures.push(ReportFailure {
-                failure_id: format!("object-set-mismatch:{node_id}"),
-                node_id: Some(node_id.clone()),
-                description: format!(
-                    "Reader '{}' diverged from the seed object set after multi-process sync.",
-                    node_id
-                ),
-                severity: Some("error".to_owned()),
-            });
-        }
-    }
-
-    let replay_outcome = if readers_match_replay(&reader_replay_hashes) {
-        "ok"
-    } else {
-        failures.push(ReportFailure {
-            failure_id: "replay-mismatch".to_owned(),
-            node_id: None,
-            description: "Reader-visible replay results diverged after multi-process sync."
-                .to_owned(),
-            severity: Some("error".to_owned()),
-        });
-        "failed"
-    };
-    push_event(
-        &mut events,
-        "replay",
-        "compare-replay-results",
-        replay_outcome,
-        None,
-        seed_verified_object_ids.clone(),
-        Some("Reader-visible replay results derived from synchronized peer stores.".to_owned()),
-    );
-
-    let heads_outcome = if readers_match_heads(&reader_head_ids) {
-        "ok"
-    } else {
-        failures.push(ReportFailure {
-            failure_id: "accepted-head-mismatch".to_owned(),
-            node_id: None,
-            description: "Reader accepted head revisions diverged after multi-process sync."
-                .to_owned(),
-            severity: Some("error".to_owned()),
-        });
-        "failed"
-    };
-    push_event(
-        &mut events,
-        "replay",
-        "compare-accepted-heads",
-        heads_outcome,
-        None,
-        seed_verified_object_ids.clone(),
-        Some("Reader accepted head revisions compared across synchronized peers.".to_owned()),
-    );
+    observed.comparison_events(&mut events, &mut failures, &seed_verified_object_ids);
     push_event(
         &mut events,
         "finalize",
@@ -1149,6 +1104,13 @@ fn simulate_multi_process_report(
         Some("Prepared machine-readable simulator report.".to_owned()),
     );
 
+    let summary = observed.summarize(
+        test_case,
+        test_case.requested_outcomes(Some(topology), Some(fixture)),
+        &mut failures,
+        seed_verified_object_ids.len(),
+        0,
+    );
     Ok(Report {
         schema: Some("../report.schema.json".to_owned()),
         run_id: format!("run:{}", test_case.test_id),
@@ -1162,11 +1124,7 @@ fn simulate_multi_process_report(
         result: derive_report_result(&failures),
         events,
         failures,
-        summary: Some(ReportSummary {
-            verified_object_count: Some(seed_verified_object_ids.len() as u64),
-            rejected_object_count: Some(0),
-            matched_expected_outcomes,
-        }),
+        summary: Some(summary),
         metadata: None,
     })
 }
@@ -1196,10 +1154,11 @@ fn simulate_fault_report(
 
     let verified_object_ids = build_verified_object_ids(fixture);
     let rejected_object_ids = build_rejected_object_ids(fixture);
-    let matched_expected_outcomes = matched_expected_outcomes(test_case, topology, fixture);
+    let mut observed = Observations::default();
     let mut events = Vec::new();
     let mut failures = Vec::new();
 
+    observed.fault_plan.record(!fault_plan.is_empty());
     let has_hash_failure = fixture
         .expected_outcomes
         .iter()
@@ -1345,6 +1304,11 @@ fn simulate_fault_report(
                         .to_owned(),
                 );
                 for planned_fault in &peer_targets_faults {
+                    if !report_peer.rejected_object_ids.is_empty()
+                        && fault_node_id.as_ref() == Some(&planned_fault.source_node_id)
+                    {
+                        observed.rejected_faults.insert(planned_fault.fault.clone());
+                    }
                     failures.push(ReportFailure {
                         failure_id: format!("rejection:{}:{}", planned_fault.order, peer.node_id),
                         node_id: Some(peer.node_id.clone()),
@@ -1432,10 +1396,10 @@ fn simulate_fault_report(
         &mut events,
         "replay",
         "compare-replay-results",
-        "ok",
+        "skipped",
         None,
-        verified_object_ids.clone(),
-        Some("Reader-visible replay results converged for this deterministic run.".to_owned()),
+        Vec::new(),
+        Some("The modeled fault path does not replay a reader store.".to_owned()),
     );
     push_event(
         &mut events,
@@ -1447,6 +1411,13 @@ fn simulate_fault_report(
         Some("Prepared machine-readable simulator report.".to_owned()),
     );
 
+    let summary = observed.summarize(
+        test_case,
+        test_case.requested_outcomes(Some(topology), Some(fixture)),
+        &mut failures,
+        verified_object_ids.len(),
+        rejected_object_ids.len(),
+    );
     let report = Report {
         schema: Some("../report.schema.json".to_owned()),
         run_id: format!("run:{}", test_case.test_id),
@@ -1460,11 +1431,7 @@ fn simulate_fault_report(
         result: derive_report_result(&failures),
         events,
         failures,
-        summary: Some(ReportSummary {
-            verified_object_count: Some(verified_object_ids.len() as u64),
-            rejected_object_count: Some(rejected_object_ids.len() as u64),
-            matched_expected_outcomes,
-        }),
+        summary: Some(summary),
         metadata: None,
     };
 
@@ -1515,22 +1482,6 @@ fn build_rejected_object_ids(fixture: &Fixture) -> Vec<String> {
     }
 
     object_ids.into_iter().collect()
-}
-
-fn matched_expected_outcomes(
-    test_case: &TestCase,
-    topology: &Topology,
-    fixture: &Fixture,
-) -> Vec<String> {
-    if !test_case.expected_outcomes.is_empty() {
-        return test_case.expected_outcomes.clone();
-    }
-
-    if !topology.expected_outcomes.is_empty() {
-        return topology.expected_outcomes.clone();
-    }
-
-    fixture.expected_outcomes.clone()
 }
 
 fn derive_report_result(failures: &[ReportFailure]) -> String {
@@ -3382,22 +3333,6 @@ fn store_head_replay_hashes(store_root: &Path) -> Result<BTreeMap<String, Vec<St
     }
 
     Ok(replay_hashes)
-}
-
-fn readers_match_replay(replay_hashes: &BTreeMap<String, BTreeMap<String, Vec<String>>>) -> bool {
-    let mut entries = replay_hashes.values();
-    let Some(first) = entries.next() else {
-        return true;
-    };
-    entries.all(|entry| entry == first)
-}
-
-fn readers_match_heads(head_ids: &BTreeMap<String, BTreeMap<String, Vec<String>>>) -> bool {
-    let mut entries = head_ids.values();
-    let Some(first) = entries.next() else {
-        return true;
-    };
-    entries.all(|entry| entry == first)
 }
 
 fn sanitize_path_component(value: &str) -> String {

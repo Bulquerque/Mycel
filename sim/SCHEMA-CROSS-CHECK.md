@@ -86,8 +86,8 @@ These values should agree:
 Examples:
 
 - `minimal-valid` normally pairs with `expected_result: "pass"`
-- `hash-mismatch` may still produce an overall pass if the test expects correct rejection behavior
-- a malformed negative test should not automatically imply `expected_result: "fail"` unless the harness defines failure that way
+- `hash-mismatch` reports `fail` even when the modeled rejection matches the expected fault
+- `session-missing-bye` reports `partial` when sync completes with the expected warning
 
 Minimum loader check:
 
@@ -111,12 +111,10 @@ Minimum runner check:
 These values should be compared after execution:
 
 - `report.result` versus `test_case.expected_result`
-- `report.summary.matched_expected_outcomes[]` versus `test_case.expected_outcomes[]`
-- `report.failures[]` versus the assertions defined in the test case
+- `report.summary.matched_expected_outcomes[]` versus the first nonempty outcome list from the case, topology or fixture
+- `report.summary.checks[]` versus each requested outcome and each assertion defined in the test case
 
-Minimum validator check:
-
-- every required test-case assertion is either satisfied or represented by a report failure entry
+The runner adds a failure entry for every unmatched required check. The validator checks that reported matches were requested. It cannot reconstruct the original run from a saved report.
 
 ## Identity Map
 

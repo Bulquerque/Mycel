@@ -82,7 +82,7 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 | 命令 | 预期字段 | 如何解读 |
 | --- | --- | --- |
 | `validate` | `status: "ok"`、`fixture_count: 1` | 指定的测试样例通过验证。 |
-| `sim run` | `result: "pass"`、`peer_count: 3` | 三个节点的模拟回报通过。判读各项结果时，仍须核对事件记录。详见[模拟器审查](./docs/reviews/2026-12-28/code-review.md)。 |
+| `sim run` | `result: "pass"`、`peer_count: 3` | 三个节点已完成同步。可在 [`checks`](./sim/reports/README.md#reading-a-run) 逐项查看结果与断言。叶节点比对只检查修订 ID。 |
 
 打开第二份摘要中 `report_path` 指向的文件，在 `events` 数组中查找 `seed-advertise`，就能看到种子节点何时公布已验证的对象。这个示例在单个进程中运行。本地多进程示例请参阅 [Rust 工作区](./RUST-WORKSPACE.md)。
 
@@ -130,7 +130,6 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 
 1. 说明分数相同时的决胜依据，区分对象验证与状态重播。
 2. 验证节点能一次补齐两笔修订，并确认每种选用消息都需要对应的能力宣告。
-3. 要求模拟器依据实际观察判定结果，再逐步扩充应用层支持。
 
 ## 第一批简体中文支持包含什么
 

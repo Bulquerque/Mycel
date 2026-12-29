@@ -605,7 +605,8 @@ Simulator-run output notes:
 - text output is intended for human-readable run summaries
 - `--json` is the stable machine-consumable run summary surface
 - tools and tests should rely on fields such as `result`, `validation_status`, `report_path`, `deterministic_seed`, `seed_source`, `event_count`, `peer_count`, `verified_object_count`, `rejected_object_count`, `matched_expected_outcomes`, `scheduled_peer_order`, and `fault_plan`
-- `report_path` points to the generated full report; use the report for step-by-step `events`, `failures`, and persisted run metadata
+- `checks` records the status of every requested outcome and assertion. Only observed matches enter `matched_expected_outcomes`. See [report semantics and leaf comparisons](./reports/README.md#reading-a-run).
+- `report_path` points to the full report with `summary.checks`, step-by-step `events`, `failures` and run metadata.
 - `seed_source` records whether the seed was `derived`, `override`, `random`, or `auto`
 
 Minimal JSON shape example:
@@ -624,6 +625,9 @@ Minimal JSON shape example:
   "matched_expected_outcomes": [
     "sync-success"
   ],
+  "checks": [
+    { "kind": "outcome", "id": "sync-success", "status": "matched", "severity": "error" }
+  ],
   "scheduled_peer_order": [
     "reader-A",
     "seed-B",
@@ -635,7 +639,7 @@ Minimal JSON shape example:
 
 Simulator run notes:
 
-- `sim run` currently supports only `single-process` test-cases
+- `sim run` supports `single-process` and local `multi-process` cases. A completed command exits successfully even when the observed `result` is `fail` or `partial`.
 - generated reports are written under `sim/reports/out/`
 - generated reports now include a step-by-step `events` trace
 - generated reports now include `started_at`, `finished_at`, and deterministic run metadata

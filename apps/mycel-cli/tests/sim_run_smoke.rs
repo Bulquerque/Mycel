@@ -3,6 +3,8 @@ use std::path::{Path, PathBuf};
 
 use serde_json::Value;
 
+#[path = "sim_run_smoke/checks.rs"]
+mod checks;
 mod common;
 
 use common::sim::SimWorkspace;

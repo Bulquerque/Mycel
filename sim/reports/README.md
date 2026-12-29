@@ -1,16 +1,31 @@
 # Reports
 
-This directory documents the expected output shape for simulator runs.
+## Reading a run
 
-Tracked outputs should eventually include:
+Read `result` for the observed run and `summary.checks` for the evidence behind individual expectations. The CLI exposes the same array as `checks` in `sim run --json`. Older reports can lack this array. Rerun those cases to obtain per-check evidence.
 
-- per-peer received object IDs
-- verification outcomes
-- per-step event traces for load, sync, verify, replay, and finalize phases
-- final heads by document
-- replay results
-- accepted-head comparison when enabled
-- failure summaries
+Each entry identifies an `outcome` or `assertion` by `id` and records its `severity` and `status`.
+
+| Status | What happened |
+| --- | --- |
+| `matched` | The simulator performed the check and the observations satisfied it. |
+| `failed` | The simulator performed the check and the observations contradicted it. |
+| `skipped` | The run lacked the step or inputs needed for the comparison. |
+| `unsupported` | The simulator has no evaluator for this ID or explicit value constraint. |
+
+Only matched outcomes enter `summary.matched_expected_outcomes`. A required check with any other status adds an error to `failures` and prevents a pass. An unmet warning adds a warning and yields `partial` when there are no errors. Informational checks only appear in `checks`.
+
+For example, `session-duplicate-hello` records `duplicate-hello-rejected` as matched when the verifier rejects the second HELLO for that reason. The sync failed, so the run still reports `fail`. Compare that result with the case's `expected_result` and inspect the checks to distinguish an expected rejection from another failure.
+
+## What the simulator compares
+
+- Full-store readers compare their sorted non-document object IDs against the seed. Each reader must complete sync. A run with no successful reader cannot establish agreement.
+- `matching-replay-results` compares sorted replayed state hashes for each document's leaf revisions against the seed. A leaf is a revision that no stored revision names as a parent.
+- The legacy names `matching-accepted-heads` and `compare-accepted-heads` refer to **sorted leaf revision IDs per document**. Selective sync checks only the requested documents with `partial-accepted-heads-correct`. Equal leaves do not establish that readers selected the same revision, rendered the same text or followed the same governance decision.
+- View and snapshot receipt require the seed object to be transferred, verified and present in the reader index. A second sync must complete with zero new writes for `resync-idempotent`.
+- For rejected wire transcripts, `no-invalid-index-write` compares the final index with the initial IDs and writes from the verified prefix. The hash, object-ID and signature fault cases model injection and rejection without opening a reader store. They skip index and replay checks.
+
+## Report files
 
 Generated report files should go under `sim/reports/out/`, which is ignored by git.
 Each run writes a complete report to a temporary file in that directory and atomically replaces `<test_id>.report.json`. A reader sees one complete version. For concurrent runs with the same test ID, the last successful replacement wins. Use separate workspaces to retain both results. CLI tests generate reports in private temporary workspaces.

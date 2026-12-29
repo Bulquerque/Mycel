@@ -86,6 +86,12 @@
           "type": "integer",
           "minimum": 0
         },
+        "checks": {
+          "type": "array",
+          "items": {
+            "$ref": "#/$defs/check"
+          }
+        },
         "matched_expected_outcomes": {
           "type": "array",
           "items": {
@@ -101,6 +107,17 @@
     }
   },
   "$defs": {
+    "check": {
+      "type": "object",
+      "additionalProperties": false,
+      "required": ["kind", "id", "status", "severity"],
+      "properties": {
+        "kind": { "enum": ["outcome", "assertion"] },
+        "id": { "type": "string", "minLength": 1 },
+        "status": { "enum": ["matched", "failed", "skipped", "unsupported"] },
+        "severity": { "enum": ["error", "warning", "info"] }
+      }
+    },
     "peerReport": {
       "type": "object",
       "additionalProperties": false,
@@ -118,6 +135,7 @@
           "type": "string",
           "enum": [
             "ok",
+            "warning",
             "degraded",
             "failed"
           ]
@@ -128,6 +146,12 @@
             "type": "string",
             "minLength": 1
           },
+          "uniqueItems": true
+        },
+        "head_revision_ids": {
+          "description": "Sorted leaf revision IDs across the reader's synchronized documents.",
+          "type": "array",
+          "items": { "type": "string", "minLength": 1 },
           "uniqueItems": true
         },
         "rejected_object_ids": {
@@ -160,7 +184,7 @@
           "minLength": 1
         },
         "node_id": {
-          "type": "string",
+          "type": ["string", "null"],
           "minLength": 1
         },
         "description": {
@@ -203,7 +227,7 @@
           "minLength": 1
         },
         "node_id": {
-          "type": "string",
+          "type": ["string", "null"],
           "minLength": 1
         },
         "object_ids": {

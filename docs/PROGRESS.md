@@ -1,6 +1,6 @@
 # Mycel Progress View
 
-Updated 2026-12-29 against [`7a5f618`](https://github.com/MycelLayer/Mycel/tree/7a5f618ef2b25a1f3a9d789c963f83f5f5eb3858). The [roadmap](../ROADMAP.md) sets the build order. The [checklist](../IMPLEMENTATION-CHECKLIST.en.md) records the acceptance criteria.
+Updated 2026-12-29. The [roadmap](../ROADMAP.md) sets the build order. The [checklist](../IMPLEMENTATION-CHECKLIST.en.md) records the acceptance criteria.
 
 ## Current Work
 
@@ -8,7 +8,7 @@ Mycel can reconstruct stored text and select a reading. Work on `M3` and `M4` no
 
 1. Keep the `M1` checks and the agreed `M2` replay, storage and rebuild tests passing.
 2. `M3` readers need to see what decided a tie ([#77](https://github.com/MycelLayer/Mycel/issues/77)) and whether the selected state was replayed ([#78](https://github.com/MycelLayer/Mycel/issues/78)).
-3. `M4` needs a one-pass sync from depth 1 to 3 ([#23](https://github.com/MycelLayer/Mycel/issues/23)), separate checks for View and Snapshot capabilities ([#24](https://github.com/MycelLayer/Mycel/issues/24)) and evidence for each simulator match ([#76](https://github.com/MycelLayer/Mycel/issues/76)).
+3. `M4` needs a one-pass sync from depth 1 to 3 ([#23](https://github.com/MycelLayer/Mycel/issues/23)) and separate checks for View and Snapshot capabilities ([#24](https://github.com/MycelLayer/Mycel/issues/24)).
 
 ## Milestone Timeline
 
@@ -38,14 +38,14 @@ flowchart LR
 | `M1` | Gate passed | Object types, canonical encoding, IDs and signatures are covered. | Keep the minimal-client tests passing. |
 | `M2` | Agreed scope complete | Replay checks `state_hash`. Local stores and indexes can be rebuilt. | Broader merge authoring remains outside this milestone. |
 | `M3` | Early partial | Readers can list profiles compactly and compare filtered View history using persisted indexes. | Show what broke a tie and which state checks ran. |
-| `M4` | Early partial | Local peers can resync and fetch selected documents. The depth-3 fixture starts at depth 2. | Test a two-revision delta, optional capabilities and reported outcomes. |
+| `M4` | Early partial | Local peers can resync and fetch selected documents. The depth-3 fixture starts at depth 2. | Test a two-revision delta and each optional capability independently. |
 | `M5` | Later | Expand application support selectively. | Wait for stable core and sync behavior. |
 
 ## Recent Evidence
 
 - `M3` now persists indexes for profile, document and combined history queries ([#27](https://github.com/MycelLayer/Mycel/issues/27)). `view history` compares adjacent records after filtering and supports `--fail-on-change` and `--fail-on-policy-change` ([#43](https://github.com/MycelLayer/Mycel/issues/43)). `head profile list --summary-only` keeps ordered IDs, counts and reuse hints ([#44](https://github.com/MycelLayer/Mycel/issues/44)).
 - `M4` preserves pending roots and their dependencies for unaffected documents during `HEADS replace=true`. The [depth-3 fixture](../fixtures/object-sets/depth-3-catchup/fixture.json) starts with genesis and one more revision. Only one revision and its patch are missing.
-- The [code review](./reviews/2026-12-28/code-review.md) explains the simulator, replay and selection regressions that still need work.
+- The [simulator report](../sim/reports/README.md#reading-a-run) now distinguishes observed matches, failures, skipped checks and unsupported checks ([#76](https://github.com/MycelLayer/Mycel/issues/76)). Replay and selection findings from the [code review](./reviews/2026-12-28/code-review.md) remain open.
 
 ## Implementation Matrix
 
@@ -64,7 +64,7 @@ The matrix describes each area across milestones. The minimal-client gate is com
 | 9. Views and head selection | Mostly done | `M3` | The reader selects a head under a fixed profile. Its trace can misidentify the deciding field when positive scores tie. |
 | 10. Merge generation | Partial | `M2` | Local authoring uses a conservative merge profile. Broader generation is deferred. |
 | 11. CLI and API | Partial | `M2` / `M3` / `M4` | History filters, policy comparisons and compact profile lists are available. Inspection should distinguish object checks from state replay. |
-| 12. Interoperability tests | Partial | `M1` / `M2` / `M4` | Multi-process tests run locally. A passing simulator report alone does not prove that every required assertion ran. |
+| 12. Interoperability tests | Partial | `M1` / `M2` / `M4` | Multi-process tests run locally. The simulator records each check. An unchecked or failed required assertion prevents a pass. |
 | 13. Ready-to-build gate | Done | `M1` | All minimal-client criteria are checked. Public-network readiness is outside this gate. |
 
 ## Suggested Reading Path

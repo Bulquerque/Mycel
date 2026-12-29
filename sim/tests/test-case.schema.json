@@ -31,7 +31,10 @@
       "enum": [
         "positive",
         "negative",
+        "warning",
         "recovery",
+        "sync",
+        "production-replication",
         "deterministic-comparison"
       ]
     },
@@ -54,6 +57,7 @@
       "type": "string",
       "enum": [
         "pass",
+        "partial",
         "fail"
       ]
     },

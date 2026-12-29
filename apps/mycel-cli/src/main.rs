@@ -336,6 +336,17 @@ fn print_run_text(summary: &mycel_sim::run::SimulationRunSummary) -> i32 {
         );
     }
 
+    for check in &summary.checks {
+        if check.status != mycel_sim::model::CheckStatus::Matched {
+            println!(
+                "{} {} {} ({})",
+                check.kind,
+                check.id,
+                check.status.as_str(),
+                check.severity
+            );
+        }
+    }
     for warning in &summary.validation_warnings {
         emit_warning_line(warning);
     }

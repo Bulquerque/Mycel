@@ -86,8 +86,8 @@ Cross-check 重點：
 例子：
 
 - `minimal-valid` 通常應對應 `expected_result: "pass"`
-- `hash-mismatch` 若測試目標是「正確拒絕」，整體仍可能是 pass
-- malformed 的負向測試不應自動等於 `expected_result: "fail"`，除非 harness 對 failure 有那樣的定義
+- `hash-mismatch` 即使如預期模擬了拒絕事件，仍會回報 `fail`
+- `session-missing-bye` 完成同步時若出現預期的警告，會回報 `partial`
 
 最低 loader 檢查：
 
@@ -111,12 +111,10 @@ Cross-check 重點：
 執行後應比較以下值：
 
 - `report.result` 對 `test_case.expected_result`
-- `report.summary.matched_expected_outcomes[]` 對 `test_case.expected_outcomes[]`
-- `report.failures[]` 對 test case 定義的 assertions
+- `report.summary.matched_expected_outcomes[]` 對照依測試案例、拓撲、fixture 順序找到的第一份非空預期結果清單
+- `report.summary.checks[]` 逐項對照預期結果及測試案例定義的斷言
 
-最低 validator 檢查：
-
-- 每個必要的 test-case assertion，要嘛已滿足，要嘛在 report failure entry 中被表示出來
+模擬器會把未通過的必要檢查逐一記入 `report.failures[]`。驗證器會確認每一筆符合預期的結果都在要求清單內。單靠已儲存的報告，無法重建當時的執行過程。
 
 ## Identity Map
 

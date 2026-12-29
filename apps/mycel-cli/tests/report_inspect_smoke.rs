@@ -708,10 +708,13 @@ fn report_inspect_failures_json_reports_failures_for_generated_negative_report()
     let json = parse_json_stdout(&output);
     assert_eq!(json["status"], "ok");
     assert_eq!(json["result"], "fail");
-    assert_eq!(json["failure_count"], 2);
+    assert_eq!(json["failure_count"], 3);
     let failures = json["failures"]
         .as_array()
         .expect("failures should be an array");
+    assert!(failures
+        .iter()
+        .any(|entry| entry["failure_id"] == "outcome:skipped:no-invalid-index-write"));
     assert!(
         failures.iter().any(|entry| {
             entry["description"]

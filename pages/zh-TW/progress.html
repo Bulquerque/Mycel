@@ -49,7 +49,7 @@
         <ol class="lane-list">
           <li>保留 <code>M1</code> 的驗收測試，持續驗證 <code>M2</code> 已完成的重播、儲存與重建功能。</li>
           <li><code>M3</code> 要讓讀者看出同分時由哪個條件決勝（<a href="https://github.com/MycelLayer/Mycel/issues/77">#77</a>），也要標明是否已重播所選版本的狀態（<a href="https://github.com/MycelLayer/Mycel/issues/78">#78</a>）。</li>
-          <li><code>M4</code> 要驗證一次同步能從深度 1 追到 3（<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>），分別檢查 View 與快照的能力宣告（<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>），並為模擬器判定符合預期的每一項結果提供證據（<a href="https://github.com/MycelLayer/Mycel/issues/76">#76</a>）。</li>
+          <li><code>M4</code> 要驗證一次同步能從深度 1 追到 3（<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>），分別檢查 View 與快照的能力宣告（<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>）。</li>
         </ol>
       </header>
 
@@ -90,7 +90,7 @@
             <div class="status partial">部分完成</div>
             <ul>
               <li>本機節點能重複同步或只取指定文件。現有深度 3 的測試從深度 2 開始。</li>
-              <li>驗證一次補齊兩筆修訂、選用能力的限制與模擬結果。</li>
+              <li>驗證一次補齊兩筆修訂，並分別測試兩種選用能力。</li>
             </ul>
           </article>
           <article class="card">
@@ -188,7 +188,7 @@
               <td data-label="領域">12. 互通性測試</td>
               <td data-label="狀態">部分完成</td>
               <td data-label="里程碑">M1 / M2 / M4</td>
-              <td data-label="驗證現況">本機可執行跨程序測試。即使模擬器回報通過，仍要核對每項必要斷言是否執行。</td>
+              <td data-label="驗證現況">本機可執行跨程序測試。模擬器逐項記錄檢查結果。必要斷言若未執行或未通過，模擬就會失敗。<a href="https://github.com/MycelLayer/Mycel/issues/76">#76</a></td>
             </tr>
             <tr>
               <td data-label="領域">13. 建置驗收</td>
@@ -217,7 +217,7 @@
           </article>
           <article class="card">
             <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/reviews/2026-12-28/code-review.md">程式碼審查（英文）</a></h3>
-            <p>重現模擬器、狀態重播與分數平手的問題。</p>
+            <p>閱讀模擬器、狀態重播與分數平手的審查紀錄。</p>
           </article>
           <article class="card">
             <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/GITHUB-ADOPTION-PLAN.md">GitHub 導入計畫（英文）</a></h3>

@@ -49,7 +49,7 @@
         <ol class="lane-list">
           <li>Keep the <code>M1</code> checks and the agreed <code>M2</code> replay, storage and rebuild tests passing.</li>
           <li><code>M3</code> readers need to see what decided a tie (<a href="https://github.com/MycelLayer/Mycel/issues/77">#77</a>) and whether the selected state was replayed (<a href="https://github.com/MycelLayer/Mycel/issues/78">#78</a>).</li>
-          <li><code>M4</code> needs a one-pass sync from depth 1 to 3 (<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>), separate checks for View and Snapshot capabilities (<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>) and evidence for each simulator match (<a href="https://github.com/MycelLayer/Mycel/issues/76">#76</a>).</li>
+          <li><code>M4</code> needs a one-pass sync from depth 1 to 3 (<a href="https://github.com/MycelLayer/Mycel/issues/23">#23</a>) and separate checks for View and Snapshot capabilities (<a href="https://github.com/MycelLayer/Mycel/issues/24">#24</a>).</li>
         </ol>
       </header>
 
@@ -90,7 +90,7 @@
             <div class="status partial">Early partial</div>
             <ul>
               <li>Local peers can resync and fetch selected documents. The depth-3 fixture starts at depth 2.</li>
-              <li>Test a two-revision delta, optional capabilities and reported outcomes.</li>
+              <li>Test a two-revision delta and each optional capability independently.</li>
             </ul>
           </article>
           <article class="card">
@@ -188,7 +188,7 @@
               <td data-label="Area">12. Interoperability tests</td>
               <td data-label="Status">Partial</td>
               <td data-label="Milestone">M1 / M2 / M4</td>
-              <td data-label="Current evidence">Multi-process tests run locally. A passing simulator report alone does not prove that every required assertion ran.</td>
+              <td data-label="Current evidence">Multi-process tests run locally. The simulator records each check. An unchecked or failed required assertion prevents a pass. <a href="https://github.com/MycelLayer/Mycel/issues/76">#76</a></td>
             </tr>
             <tr>
               <td data-label="Area">13. Ready-to-build gate</td>
@@ -217,7 +217,7 @@
           </article>
           <article class="card">
             <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/reviews/2026-12-28/code-review.md">Code review</a></h3>
-            <p>Reproduce the simulator, replay and score-tie findings.</p>
+            <p>Read the original simulator, replay and score-tie findings.</p>
           </article>
           <article class="card">
             <h3><a href="https://github.com/MycelLayer/Mycel/blob/main/docs/GITHUB-ADOPTION-PLAN.md">GitHub adoption</a></h3>

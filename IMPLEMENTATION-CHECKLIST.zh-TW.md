@@ -230,7 +230,7 @@
 - [x] 局部替換 `HEADS replace=true` 時，保留未受影響文件仍可到達的待取根物件及相依物件，拒絕只屬於已撤回根物件的資料。
 - [ ] 從初始修訂開始，單次同步取回深度 3 節點上的兩筆後續修訂及對應補丁，並核對實際傳輸的物件。[#23](https://github.com/MycelLayer/Mycel/issues/23)
 - [ ] 交叉測試兩種選用能力。只宣告 `snapshot-sync` 時須拒絕 `VIEW_ANNOUNCE`，只宣告 `view-sync` 時須拒絕 `SNAPSHOT_OFFER`。[#24](https://github.com/MycelLayer/Mycel/issues/24)
-- [ ] 模擬器只把實際觀察到的結果列為符合預期。必要斷言若未執行，測試就不可通過。[#76](https://github.com/MycelLayer/Mycel/issues/76)
+- [x] 模擬器只把實際觀察到的結果列為符合預期。必要斷言若未執行，測試就不可通過。[#76](https://github.com/MycelLayer/Mycel/issues/76)
 
 ## 17. Cross-Surface Closure Rules
 

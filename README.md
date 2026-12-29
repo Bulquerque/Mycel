@@ -82,7 +82,7 @@ Use `info` to confirm the workspace paths. Then check the two JSON summaries sep
 | Command | Expected fields | What they tell you |
 | --- | --- | --- |
 | `validate` | `status: "ok"`, `fixture_count: 1` | The selected fixture passed validation. |
-| `sim run` | `result: "pass"`, `peer_count: 3` | The three-peer run reported a pass. Check the event log before relying on individual outcomes. See the [simulator review](./docs/reviews/2026-12-28/code-review.md). |
+| `sim run` | `result: "pass"`, `peer_count: 3` | The three peers completed sync. Inspect [`checks`](./sim/reports/README.md#reading-a-run) for each outcome and assertion. A leaf comparison covers revision IDs only. |
 
 Open the file named by `report_path` in the second summary. Look for `seed-advertise` in the `events` array to see when the seed announced its verified objects. This example runs in one process. See [Rust Workspace](./RUST-WORKSPACE.md) for the local multi-process example.
 
@@ -171,7 +171,6 @@ If you want the design layer behind current decisions:
 
 1. Explain the decisive comparison when scores tie and distinguish object checks from state replay.
 2. Prove that a peer can fetch two missing revisions in one pass and that each optional message requires its own capability.
-3. Require evidence for reported simulator outcomes before extending application support.
 
 ## License
 
