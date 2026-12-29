@@ -30,7 +30,7 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 - [x] R0.1 — Map existing mycel-core APIs to Reader tasks. [API map](READER-CORE-API-AUDIT.en.md#r01-core-api-map)
 - [x] R0.2 — List missing capabilities and their impact on readers. [Reader gaps](READER-CORE-API-AUDIT.en.md#r02-gaps-and-reader-impact)
 - [x] R0.3 — Record the architecture, stack and tradeoffs in a decision record. [ADR 001](READER-ARCHITECTURE.en.md)
-- [ ] R0.4 — Define Reader API requests, responses and error examples.
+- [x] R0.4 — Define Reader API requests, responses and error examples. [Reader API v1](READER-API.en.md)
 - [ ] R0.5 — Set up the project layout, one-command startup and CI smoke test.
 - [ ] R0.6 — Select three editions of chapter 1 of the Daodejing.
 - [ ] R0.7 — Document each source, transcription and redistribution permission.
