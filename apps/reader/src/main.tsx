@@ -4,7 +4,9 @@ import { checkPassage, readPassage, ReaderError, type Passage } from './data'
 import './reader.css'
 
 function Edition({ passage }: { passage: Passage }) {
-  const { selected, data, source, route } = passage
+  const { selected, data, source, route, revision, versions } = passage
+  const commit = revision.git_commit
+  const position = versions.findIndex(item => item.id === revision.id)
   const [status, setStatus] = useState('idle')
   const [message, setMessage] = useState('在瀏覽器中檢查簽章並重播修訂。')
   const [copy, setCopy] = useState('複製段落連結')
@@ -31,23 +33,42 @@ function Edition({ passage }: { passage: Passage }) {
     }
   }
 
-  return <main>
-    <section>
+  const actions = <div className="actions">
+    <code>{selected.block_id}</code>
+    <button onClick={copyLink}>{copy}</button>
+  </div>
+  return <main className={commit ? 'protocol' : undefined}>
+    {commit ? <section>
+      <div className="folio"><span>協定歷史　/　{revision.git_path}</span>
+        <span>{position + 1} / {versions.length}</span>
+      </div>
+      <h1>Mycel Protocol</h1>
+      <label htmlFor="version">選擇修訂版本</label>
+      <select id="version" value={route} onChange={event => { location.hash = event.target.value }}>
+        {versions.slice().reverse().map(item =>
+          <option value={item.route} key={item.id}>{item.git_commit?.slice(0, 7)} · {item.git_subject}</option>)}
+      </select>
+      {actions}
+      <pre data-block={selected.block_id}>{selected.content}</pre>
+    </section> : <section>
       <div className="folio"><span>測試文集　/　地名</span><span>01</span></div>
       <article>
         <small>簽章測試文本</small>
         <h1 data-block={selected.block_id}>{selected.content}</h1>
         <p>虛構範例，僅供檢查文字與版本。</p>
       </article>
-      <div className="actions">
-        <code>{selected.block_id}</code>
-        <button onClick={copyLink}>{copy}</button>
-      </div>
-    </section>
+      {actions}
+    </section>}
     <aside>
       <h2>版本資訊</h2>
       <dl>
         <dt>來源</dt><dd>{source.origin} · {source.rights}</dd>
+        {commit && <>
+          <dt>Git 提交</dt>
+          <dd><a href={'https://github.com/MycelLayer/Mycel/blob/' + commit + '/' + revision.git_path}>
+            <code>{commit}</code></a></dd>
+          <dd>{revision.git_subject}</dd>
+        </>}
         <dt>修訂識別碼</dt><dd><code>{data.revision_id}</code></dd>
         <dt>狀態雜湊</dt><dd><code>{data.state_hash}</code></dd>
       </dl>
@@ -55,6 +76,7 @@ function Edition({ passage }: { passage: Passage }) {
         {status === 'checking' ? '驗證中…' : status === 'idle' ? '驗證此版本' : '重新驗證'}
       </button>
       <p role="status" data-state={status}>{message}</p>
+      {commit && <p>簽章來自 Mycel 匯入程序，無法證明原始 Git 作者的身分。</p>}
     </aside>
   </main>
 }
@@ -71,7 +93,9 @@ function Reader() {
       try {
         const item = await readPassage(location.hash)
         if (current !== request) return
-        if (!location.hash) history.replaceState(null, '', item.route)
+        if (location.hash !== item.route) history.replaceState(null, '', item.route)
+        document.title = item.revision.git_commit ? 'Mycel Reader · 協定歷史' : 'Mycel Reader · 地名'
+        window.scrollTo(0, 0)
         setPassage(item)
       } catch (cause) {
         if (current === request) setError(cause instanceof ReaderError ? cause.message : '無法讀取此段落。')
@@ -89,10 +113,13 @@ function Reader() {
           <circle cx="6" cy="12" r="4"/><circle cx="30" cy="12" r="4"/><circle cx="18" cy="8" r="5"/>
         </svg>Mycel <span>Reader</span>
       </a>
-      <small>開發預覽　·　R0.5</small>
+      <nav aria-label="文集">
+        <a href={import.meta.env.BASE_URL} aria-current={passage?.revision.git_commit ? 'page' : undefined}>協定歷史</a>
+        <a href="#/demo" aria-current={passage?.revision.git_commit === null ? 'page' : undefined}>測試文集</a>
+      </nav>
     </header>
     {passage ? <Edition key={passage.route} passage={passage}/> :
-      error ? <p role="alert">{error} <a href={import.meta.env.BASE_URL}>返回測試文集</a></p> :
+      error ? <p role="alert">{error} <a href={import.meta.env.BASE_URL}>返回首頁</a></p> :
       <p>讀取中…</p>}
   </>
 }

@@ -34,7 +34,7 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](ROADMAP.zh-TW.md)與[實�
 - [x] R0.5 — 建立專案目錄、單一啟動指令及 CI 基本測試。 [啟動與測試（英文）](apps/reader/README.md)
 - [x] R0.6 — 選定《道德經》第一章的三個底本。 [底本選擇（英文）](docs/reader/DAODEJING-01.en.md#r06-edition-selection)
 - [x] R0.7 — 記錄每份底本的來源、轉錄方式與再散布授權。 [轉錄與授權（英文）](docs/reader/DAODEJING-01.en.md#r07-transcription-and-redistribution)
-- [ ] R0.8 — 匯入協定規格歷史版本，保留原始提交識別碼。
+- [x] R0.8 — 匯入協定規格歷史版本，保留原始提交識別碼。 [匯入說明（英文）](apps/reader/README.md#protocol-import)
 - [ ] R0.9 — 建立兩個明確標為虛構、共用同一修訂歷史的團體。
 - [ ] R0.10 — 說明認可版本、修訂圖末端與待審提案的區別。
 - [ ] R0.11 — 定義支持、撤回支持與修訂待審時的預期結果。

@@ -1,4 +1,5 @@
-//! Export the R0.5 fixture without generating keys or signing at build time.
+//! Export the signed sample and the pinned protocol history.
+mod specification;
 use mycel_core::canonical::canonical_sha256_hex;
 use reader_export::verify_sample;
 use serde_json::{json, Value};
@@ -23,7 +24,8 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     });
     // Include the export layout in the dataset identity. Bump it on layout changes.
     let dataset = canonical_sha256_hex(&json!([
-        "reader-smoke-1",
+        "reader-history-1",
+        specification::PINS,
         REV,
         PATCH,
         source,
@@ -54,12 +56,13 @@ fn main() -> Result<(), Box<dyn std::error::Error>> {
     fs::write(dir.join("history.json"), history.to_string())?;
     fs::write(dir.join("evidence.json"), evidence.to_string())?;
 
+    let protocol = specification::export(&dir, &dataset)?;
     let manifest = json!({
         "schema":1, "dataset":dataset,
         "collections":[{"id":"demo", "title":"Fictional place names","sources":[source],
             "documents":[{"doc_id":doc,"title":"Place names","history":resource("history.json"),
                 "profiles":[], "revisions":[{"id":id,"source_id":"fixture","git_commit":null,
-                    "view":resource("view.json")}]}]}]
+                    "view":resource("view.json")}]}]},protocol]
     });
     fs::write(root.join("v1/manifest.json"), manifest.to_string())?;
     Ok(())

@@ -50,6 +50,8 @@ The examples use a synthetic document, abbreviated object IDs and invented sourc
 
 Resolve collection, document and revision by exact membership in that order. Source IDs are local to a collection. Profile IDs are unique within a document. Carry the original full Git commit ID on specification revisions and use null where inapplicable. The revision list is a lookup table. Its order conveys no preference. The R0 release manifest must expose both collections with source notes.
 
+The [R0.8 protocol import](apps/reader/README.md#protocol-import) adds `git_path` and `git_subject` to each specification revision entry. The client compares these fields and `git_commit` with replayed metadata. History nodes also carry `git_commit`. The exporter lists snapshots oldest first for navigation. No group selection follows from this order.
+
 ## 2. Read a fixed passage
 
 Open `/Mycel/reader/#/read/demo/doc%3Aplaces/rev%3Aaa/blk%3Aline`. The four segments after `read` are collection, document, revision and block. Encode each independently as a UTF-8 URI component. Split before decoding once. Reject invalid escapes and empty IDs. The fragment stays in the browser.
@@ -160,7 +162,7 @@ Each exclusion contains `revision_id` and a text `reason`. Pending proposals use
 }
 ```
 
-Fetch each object path as raw bytes of the original JSON object. These files have no Reader envelope. Include the target, all reachable parents and their patches, once per ID. Derive required dependencies from those objects in Rust. The index alone cannot prove completeness or integrity.
+Fetch each object path as raw bytes of the original JSON object. These files have no Reader envelope. Include the target, all reachable parents and their patches, once per ID. Derive required dependencies from those objects in Rust. The index alone cannot prove completeness or integrity. The R0.8 preview supports linear histories and lists the target revision and its one patch first, then each ancestor and its patch from newest to oldest.
 
 The client constructs this selection locally for R4. It sends no POST.
 

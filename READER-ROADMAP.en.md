@@ -34,7 +34,7 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 - [x] R0.5 — Set up the project layout, one-command startup and CI smoke test. [Startup and smoke test](apps/reader/README.md)
 - [x] R0.6 — Select three editions of chapter 1 of the Daodejing. [Edition selection](docs/reader/DAODEJING-01.en.md#r06-edition-selection)
 - [x] R0.7 — Document each source, transcription and redistribution permission. [Transcription and reuse](docs/reader/DAODEJING-01.en.md#r07-transcription-and-redistribution)
-- [ ] R0.8 — Import specification revisions with their original commit IDs.
+- [x] R0.8 — Import specification revisions with their original commit IDs. [Protocol import](apps/reader/README.md#protocol-import)
 - [ ] R0.9 — Create two clearly fictional groups sharing one revision history.
 - [ ] R0.10 — Document how accepted heads differ from structural tips and proposals.
 - [ ] R0.11 — Specify expected outcomes for endorsement, withdrawal and pending edits.

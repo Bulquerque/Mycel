@@ -1,0 +1,258 @@
+{
+  "importer": "pk:ed25519:ipEpFA0yn4d2v7U16ep8e3h6pF/R98UAxTa8rOifHwA=",
+  "revisions": [
+    {
+      "patch_signature": "sig:ed25519:hpJZJtdXdjLp+Dcn33GP1ARJn46T/RT5aLuz9IdeesPNYyEwuKX2iOYVxP+ObJQSR7MLOQ3wcauQOsn2YXTyCA==",
+      "revision_id": "rev:cbc21c28f47817c096170f03e14043010baeff26bdf54661c615cb79f80be999",
+      "revision_signature": "sig:ed25519:j1ZeykosSo9wq0PhgX8u3bINT3wA1z/Wyq1Gy7qV7/9mqdd3jH45I5cjaaTU+WtFU1cYYME/Z0arl1H1gdIICA==",
+      "source": {
+        "git_commit": "54568a253bc4916ff1d4f0c636637de37f7f74d1",
+        "git_path": "PROTOCOL.md",
+        "git_subject": "Create Mycel Protocol v0.1 documentation"
+      },
+      "timestamp": 1772965886
+    },
+    {
+      "patch_signature": "sig:ed25519:dCybyUlpqcx4o1/vn5o6q2E+r/NGIqLArPZAuILebmv5FYhUI2ydQjnzxduTFjhQJThE8MOIx5cfy+DD1+d1CQ==",
+      "revision_id": "rev:884e1db1f81583edc64560e57693ac3ca042b5cd0a49dafc82105a19fc4e8947",
+      "revision_signature": "sig:ed25519:r39xq/Mmy4Ra74SFmzcjgcm9x9EAPw2qCWaNCZg/hrw6dcPSFJzmnk9miHTqHxCKp6Gq8ve0W0qaQx9HVUzrAw==",
+      "source": {
+        "git_commit": "e20a9836cd69fbb32826fcb31e7153bdfe6570dd",
+        "git_path": "protocol.md",
+        "git_subject": "Rename protocol file and translate spec to English"
+      },
+      "timestamp": 1772968520
+    },
+    {
+      "patch_signature": "sig:ed25519:xVcdUEK/VNPKzA3jqTYxyVj5afWfsMfBnso2uLqWxvuFoWW2Qg1ePBdh9EL2ZS041tS6rQQiBlqh/5ujwZhxAQ==",
+      "revision_id": "rev:577657af6204da2ca97e65588536fba08d9ffd39b7f8deb7d0331034883241e2",
+      "revision_signature": "sig:ed25519:YPJCrmqrPQjicR5UIuNSyStxhYgMoR6fcMup33CobwGjpYSmQgJ2bPMtg+4iJXMkZERn5PEAvpt0zjWbqwdJCw==",
+      "source": {
+        "git_commit": "8cbd84a5e61ca596251f63c1894c3caf8530ef84",
+        "git_path": "protocol.md",
+        "git_subject": "Add Traditional Chinese protocol and link from English"
+      },
+      "timestamp": 1772968677
+    },
+    {
+      "patch_signature": "sig:ed25519:sWk4Uf95W4vo7KwFVtSICrPFR8GMphIItQJl9ODxyXQHAJv6Cnu/s5o9E3u4eIpM86dHPZzQcGCxE9PVdJCcBg==",
+      "revision_id": "rev:89f957fb324bdb69c57274c2e761abbf2f5c1e6f24fc9ce2a5825002da134c37",
+      "revision_signature": "sig:ed25519:LOcxfoiuFSdx4QfUvSB9+If2ODWmorf5rI8XeH1lqp5+sDFZFyN+I93mow5ApoPznYqmy5gq66huBktoVYN7CA==",
+      "source": {
+        "git_commit": "9344154caa2e28dab827a2273e09b36e5fc0b59f",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Adopt option 3 naming for protocol language files"
+      },
+      "timestamp": 1772968858
+    },
+    {
+      "patch_signature": "sig:ed25519:Eiq5etI6J42ZsCB/t1yBb2qK/mW3L11FVSn7qPMxEuHWTRKdNg0bMZq1PZFhzousdXDTsqxyNFO3ztGQ650MCQ==",
+      "revision_id": "rev:032590ff84b301e05cec04e3ea3e7b0acd5559074076098093a7349d21c6c54a",
+      "revision_signature": "sig:ed25519:MAo6syBLaYF5J512Il9jIyU49KZ4bi76ecw5TazGpexd+vCGpaZSoo7JS8SAtyyvgp/lFUD8CuPoRA+43EuRAA==",
+      "source": {
+        "git_commit": "bf573eda263b6c076be96583047bb4d225e85074",
+        "git_path": "README.md",
+        "git_subject": "Rename protocol docs to README and fix language links"
+      },
+      "timestamp": 1772969068
+    },
+    {
+      "patch_signature": "sig:ed25519:vpFOyUiPI5QLdv60gLHbdhDdKZSDMHynyku5dRhZPCKh+8dm+UWqMB4NvRSXsF8CXQyDepAL+3x87zAJxoZVBQ==",
+      "revision_id": "rev:bfcefd1a58516b3d860f7df0e1264fd7b7f9af5aca6ef5a4e51306e5b55531e4",
+      "revision_signature": "sig:ed25519:ZTiriUP/YNpivhv1IPVB5EOdAg0/cZPOkpT6AWFJL0t+nMNnoCrXiv/HB9HX8/KieRbtS6UzoyWQ1JuycXY4BQ==",
+      "source": {
+        "git_commit": "a7b2d014e7b6364d8e78fa86c0b34bdfa3c3fc65",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Generalize README and move full spec to protocol docs"
+      },
+      "timestamp": 1772969573
+    },
+    {
+      "patch_signature": "sig:ed25519:NeanfcfqXIsWrfRlyVx3KRjKwds29rUKnJvZ9EZ8U3++ZyQ6VncHBa5927xF0XlGmqbvEgz1OuuhsyEpjdw1Bw==",
+      "revision_id": "rev:6988974285ba347d5e7b2722109d3b8a2429543502301cd6bdb6bfdb3876fea2",
+      "revision_signature": "sig:ed25519:gaCMgewgc8rDzJURZj5lX21rdY+aMRs5vv4UnWEe2uvTpLHEKoQix+NtoMQ85okyMD8OFV8lw8rZ6h+hsT4BCg==",
+      "source": {
+        "git_commit": "0b3810a6068837d82924f750744bc8064ffc265a",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Refine design goals and adopt accepted-view terminology"
+      },
+      "timestamp": 1772970475
+    },
+    {
+      "patch_signature": "sig:ed25519:cPybfTqQG6OXACL4lx5mHzDb95gPAEXox1eZFUac+CRNz0YZ1EvFER8M4lceBvwRi7I8FmDM2S4KYcJfHzfTCQ==",
+      "revision_id": "rev:a75b5399452c99200377e874f824a304bd493dd593be48009a7ad0c5fa403779",
+      "revision_signature": "sig:ed25519:tBZc9vOZiGRxWSgYUGebwUAKNVzJYViSzKZogfBosU0Ll0yN33WEl145ObLtAsGDPP1N+14PC5HyJQrMeK93Cw==",
+      "source": {
+        "git_commit": "a156544902265a580e9ce7476c379505fc2c6d18",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Neutralize religiously suggestive wording in protocol docs"
+      },
+      "timestamp": 1772970597
+    },
+    {
+      "patch_signature": "sig:ed25519:DNXwjDXw1hG6zXf3Xer5hCpmhgQk21dm+MHee0qVR7GHj2AIQe2WV7kpBbLcGgJAzq2RBbynH6Ovw5yS1KE0CA==",
+      "revision_id": "rev:d86af437a1b61eb8438c2788cdd9d32d440073cd0c40ed5af33f212d018d6828",
+      "revision_signature": "sig:ed25519:1ibd7Q56mgRzbUg9e+uaTT/dRzixZOYovk1Ijy+UONsHAA1yFwWjHIEE9nJRd1ELB3Jy/aD8B8w54txK3kDADQ==",
+      "source": {
+        "git_commit": "436b6b6d9f6363ecdf88b100649da86e4716ac18",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Specify deterministic head selection by view request"
+      },
+      "timestamp": 1772972266
+    },
+    {
+      "patch_signature": "sig:ed25519:QuFxEZJRDEaPok8x1cleaTbPmD5s6u+yvRApnqOVnzc3fK9/Irk6FnD4Dup5oz5kNsEirnWCCgGq7L144d95Cg==",
+      "revision_id": "rev:4f237671dee6b6f656b6b94225a1a1b41411052d03a176bc902e75e8e0f386d7",
+      "revision_signature": "sig:ed25519:Ek6GcpXK1UPNlBvCR3sRbOmAdNPgxeMq+vPXwNa0rEsa+CjLE9t+fN1VlMjM0aD7yZqoe+ZJnuMOk7IVEc89Bw==",
+      "source": {
+        "git_commit": "1c37467dc67a63f2a4e87ffb87e215dcf7122d9d",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Define identity-blind maintainer admission and weighted governance"
+      },
+      "timestamp": 1772972651
+    },
+    {
+      "patch_signature": "sig:ed25519:xPg3bSf01zb8DHAhz07P2JieAeUK8GvzV0Aw8J3RrISYbI0XBlPFUZ63nA/d6GAK3eUS24zan5yrwrrukE0nDQ==",
+      "revision_id": "rev:19c5cd366f988cd6b8367d107a4474ba2aef91f864e2e4b3193153ed11c72bb1",
+      "revision_signature": "sig:ed25519:19AdzPQNOXtoVB5oXZhSdsNyp7ZOtXNuVKoeGY0IsKQuTLEGoCNkxEIxQSnUAYR5Ivp0wbrdThMNxUF2PbqsAA==",
+      "source": {
+        "git_commit": "8858aad6d791742fd12246334a4939c2f3ae410f",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Clarify object identity and wire format"
+      },
+      "timestamp": 1772973300
+    },
+    {
+      "patch_signature": "sig:ed25519:Kxig5HT5Ksw+2kKKPDkFF/b+dJtb6QJ0fuqtad50GQSj6x9zfQS6l0STvVz/xD26v71FtO+H2Lk0jmrR+XErDA==",
+      "revision_id": "rev:daf3a7ea3d124e63bc3702c11b4cfa51826219687dab2447c9df35df89b42e75",
+      "revision_signature": "sig:ed25519:Ojqbq7W1zO1bc6K7kkQJsoQNf19l8qdHv0ceKKTM3etr8whOCNQUI0R/9ckIknaBTXQtl7KfWCzt7nmzXTzACw==",
+      "source": {
+        "git_commit": "8a16a239eb8fab9c6fea759e765066b894eacdaf",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Add signature matrix to protocol specs"
+      },
+      "timestamp": 1772973473
+    },
+    {
+      "patch_signature": "sig:ed25519:hsp377iHA61VN0SmG0jpxGcPhFNm2Wdps8p5LFD+Hslif6MfQj6eKHbIKP9p9zfy4EoGb0+DyP2N2xS4TMp1BQ==",
+      "revision_id": "rev:2317a1d2f8ac636bc60b6080260c4202f80e86cd5fe52b1a5f44a4f638c304f6",
+      "revision_signature": "sig:ed25519:065Cr866jbEoU81/y55jX9XLbOj3+haZ9Mg3uKyxjLbWphCy6+hqyfY09e4yIwKu8+k/VeVyX+UXVR2MBHlUDg==",
+      "source": {
+        "git_commit": "4f133e99340722017948b4566689e15fe240017c",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Define deterministic state hash replay rules"
+      },
+      "timestamp": 1772973706
+    },
+    {
+      "patch_signature": "sig:ed25519:1B+B88hXa6d8aGWd9JYj+zte6iX7yDlKWiB7ADaKIVeNdC8My1C+RBAJSG/hqYv63xLkS3FoGUZN6yTjfUFECg==",
+      "revision_id": "rev:920f56eec953df6072c61293a1584defccd78995853e4fac7f8a65106c302e53",
+      "revision_signature": "sig:ed25519:66SlIUZX1cbblrqhJdpDBYbItR4lAGpTaPsEW4NDZ4p1xJJ9CudLPtb2YDQKeEOgXXJi1IPBqiMClCfDJIqaBQ==",
+      "source": {
+        "git_commit": "7990b2d17404982de255278924dc2c199b46e440",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Add canonical serialization appendix"
+      },
+      "timestamp": 1772974209
+    },
+    {
+      "patch_signature": "sig:ed25519:SL/FeuzFPNPW4XI2iDZlz2AiMD60aG5fFjHJO9i4dKXztccTxx2Iwjq0qzH7E8TZJscHWAu1pAdRwjh1gDO4Dg==",
+      "revision_id": "rev:3a5ef4b9ffaca6fe700023e97d8cd896fa8868811d3140473198fcba60ddc76a",
+      "revision_signature": "sig:ed25519:yDYmPDVbqzw02LLc7RpSOxJ44MUoQ3Sz04foii01zqK4CisseHCr7bHZlwHTqydy98IJ/H2b7d15QIO2IcWLCw==",
+      "source": {
+        "git_commit": "c52118c62d3fdcaceee7f449f6ee483644e6a4fe",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Specify deterministic head selection rules"
+      },
+      "timestamp": 1772974720
+    },
+    {
+      "patch_signature": "sig:ed25519:Goyiiu11lBbI/z9e7guyGQGs3HZkORVYCZUas1Z3/beiiPs4kF/FMun4jq1TXtZqVoDPtIGhEX/nXleiQWKYCA==",
+      "revision_id": "rev:9217b8c7ae521e90b3eac6095d4ca9ed1ef0a74adc3b102145c3a594b1b8e767",
+      "revision_signature": "sig:ed25519:IYW8UO/Kd6T7avdGgHhhrao/0T6TBhvIq+KjC1YF/kNuQJKzjJrnwShVcMufCQg+8gR5xHkToa2SZFIjZNmgDA==",
+      "source": {
+        "git_commit": "4a4b944bb202f226d1d0741804b7b645ce093c48",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Add conservative semantic merge profile"
+      },
+      "timestamp": 1772974957
+    },
+    {
+      "patch_signature": "sig:ed25519:TCOH9CKbKT1ClAQMrPzXQuHcESE8jpzpUSTCGtI6V5+rkStSjmBbGiAHhWPYMlJawTkI+wAGux6/3pQqonOqAA==",
+      "revision_id": "rev:18610d3b223446d242d8ccba62991828ac78bdeb947ad8a81dab17261a1ec990",
+      "revision_signature": "sig:ed25519:n3Xmag5Ox27j0MLYerRGgIRHWSVs4LIwbB8GqTU82M7hJZ53cElw0Bzfil760DKuV9HjFgVJfamZ+qeXP6uHCw==",
+      "source": {
+        "git_commit": "f2b3ac0d3b8d69d2a43b6d1e22655fd627a85b19",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Define trivial change in protocol"
+      },
+      "timestamp": 1772975109
+    },
+    {
+      "patch_signature": "sig:ed25519:xZbbEdiD7sjpfu7+CYjqBH0VWMbkL2DYHUQkanXbNgjj1j23P6WmZowir8+5NAoPLDzczjBOkY6jrK4ClaJ8CA==",
+      "revision_id": "rev:830c9131c1a51b8ca77a59835cd77dc27ea15af78c3bed482cf115a56ef9000f",
+      "revision_signature": "sig:ed25519:150jQAAT6SLn6LLJSBT7RcgyVKcnNvg3p3ulIk3EhYMctxJfKRf++CWI5jlK3u8rfp1mzSBfAW4ZJ7stfoJzDQ==",
+      "source": {
+        "git_commit": "b00f08ef5409b2ea6057375def71d2456e4b35be",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Align roadmap summaries with current spec"
+      },
+      "timestamp": 1772975230
+    },
+    {
+      "patch_signature": "sig:ed25519:FiR3y+ZMG1ZTFoAY2zvwcdZurg87rWnaXCrZsfy+iMpxkANBLOZFMJrCQJ1VzmCflLyhEJpMAamRA41hrXA0DQ==",
+      "revision_id": "rev:13c5d780e578874401b57ec66352b9dd4dc469cac3b550d6ed72e46910137f8a",
+      "revision_signature": "sig:ed25519:pHkSECS0HsCiFh65EaLopIx+8ofcNbVcMI2HZQYm0pwYEF//7weNyTifATarzUPsOedrMSTKaACKEjVJZUr/Bg==",
+      "source": {
+        "git_commit": "e2b56ee80ec3dfac4bcafe7015624e03e4a65ab0",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Audit and align example object IDs"
+      },
+      "timestamp": 1772975893
+    },
+    {
+      "patch_signature": "sig:ed25519:BzIOdNqZ3vileyCPbwrDffC8n/kOziJSsrqrAJOIObgAFAqbx9M1wpsQ/QYhxLpFyRUlVavdJF4S4KDq/BS/Bw==",
+      "revision_id": "rev:16957d9d1fdbc9a3eda5ccf6205ef9bd15ff336a4868848d83133bc52d1a6b96",
+      "revision_signature": "sig:ed25519:GYs+O210vPSeSg7XAFzA8grBKJfytfEbWGmmvjhQaFXXcd1Ar+eR6sJYRj94/Yy313O8TFNzMKSemF26NwsaBw==",
+      "source": {
+        "git_commit": "839aee0a86fe95f2f9eb642eeacbb51965a04a7d",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Make accepted head profile-governed"
+      },
+      "timestamp": 1772978267
+    },
+    {
+      "patch_signature": "sig:ed25519:PlKBnnXq9/bEGBJouZBq2eCSCNqW3gdi7wJlHK7VPWp/XaFCXwFys3wcmqNaiUaw3M6U0lmf7lUvT5qzVXQwAA==",
+      "revision_id": "rev:395acd0a7e072a6d69a41bbdbc2cb78812a376eb294b186446b2994c91700d3d",
+      "revision_signature": "sig:ed25519:d+7MeHTKxaW3tYuNvJ6WedZefMTuHm/fGAFFZUd7BpD+ebng2kc/iYs3oItG1SLo4OSnGlimwC6tayBxlGeuDg==",
+      "source": {
+        "git_commit": "53193b82ca80a2bd4df08b978ec90e2edc2849a4",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Split editor and view maintainer roles"
+      },
+      "timestamp": 1772979173
+    },
+    {
+      "patch_signature": "sig:ed25519:Wigvd17wsyeE/F1nQYYxedqYKUn3/Fgm+GOxvydrq5pkD9aqW3icT+tVo2xwVGuUfHf0zRyezfXiFBr6puQJBw==",
+      "revision_id": "rev:64f4d526075b727085023221b764f73ae95c89b7be352702bb66410452cc19c0",
+      "revision_signature": "sig:ed25519:TeeJIq6+4CTcv0yvKdT+2TJnxn4hizaY8fqLotsnZOp2VygraL1yx8RJSqmk4fHwxwST2n9WXbS23lvvBBXVAg==",
+      "source": {
+        "git_commit": "741bcdb969132df9bafad0f711a83f856436f067",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Clarify accepted-version profile semantics"
+      },
+      "timestamp": 1773121344
+    },
+    {
+      "patch_signature": "sig:ed25519:QK7Z/T3wU/5ro0Hd6MuVUcUdWG+7bsJAGAkUmFjEjGHe8ALS8Wx9B1T2nhvNIXCXWFxlQFc8oX8TslOP0Lr4DA==",
+      "revision_id": "rev:6ed31642913153921b83f2fb2a869d2a02687b3d25c8270400b5ef8ccd8a36b0",
+      "revision_signature": "sig:ed25519:tmF6cBcrYoZf99LxKyPh2x13Yz57r9kj+JHLpG8UFNRIkv/QmcTeMd7FTcBHoy6fWMO+1VbLX3gritovpQ6cAA==",
+      "source": {
+        "git_commit": "51b1a26ec6613c1b6a66beee07be35287bb5a921",
+        "git_path": "PROTOCOL.en.md",
+        "git_subject": "Clarify document concept in protocol"
+      },
+      "timestamp": 1773129723
+    }
+  ]
+}

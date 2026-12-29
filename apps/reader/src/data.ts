@@ -2,11 +2,17 @@ import { z } from 'zod'
 
 const id = z.string().min(1)
 const envelope = z.object({ schema: z.literal(1), dataset: id.regex(/^[\w-]+$/) })
+const record = z.object({
+  id, source_id: id, view: id,
+  git_commit: z.string().regex(/^[a-f0-9]{40}$/).nullable(),
+  git_path: z.enum(['PROTOCOL.md', 'protocol.md', 'PROTOCOL.en.md', 'README.md']).optional(),
+  git_subject: id.optional(),
+})
 const manifest = envelope.extend({
   collections: z.array(z.object({
     id, title: id, sources: z.array(z.object({ id, origin: id, rights: id })),
     documents: z.array(z.object({
-      doc_id: id, revisions: z.array(z.object({ id, source_id: id, view: id })),
+      doc_id: id, revisions: z.array(record).min(1),
     })),
   })),
 })
@@ -16,10 +22,13 @@ const block = z.object({
 })
 const identity = envelope.extend({ doc_id: id, revision_id: id })
 const view = identity.extend({ blocks: z.array(block), state_hash: id, evidence: id })
-const evidence = identity.extend({ objects: z.array(z.object({ id, path: id })).length(2) })
+const evidence = identity.extend({ objects: z.array(z.object({ id, path: id })).min(2).max(128) })
 const replay = z.object({
   revision_id: id, recomputed_state_hash: id,
-  state: z.object({ doc_id: id, blocks: z.array(block) }),
+  state: z.object({
+    doc_id: id, blocks: z.array(block),
+    metadata: z.object({ git_commit: id, git_path: id, git_subject: id }).optional(),
+  }),
 })
 
 export class ReaderError extends Error {}
@@ -46,11 +55,20 @@ function unique<T>(items: T[], matches: (item: T) => boolean): T {
   return found[0]
 }
 
+function fixedRoute(...ids: string[]) {
+  return '#/read/' + ids.map(encodeURIComponent).join('/')
+}
+
 export async function readPassage(hash: string) {
   const catalog = manifest.parse(await (await get('v1/manifest.json')).json())
-  // Only the landing page defaults to the R0.5 nested fixture.
-  const route = hash || '#/read/demo/doc%3Aplaces/' +
-    encodeURIComponent(catalog.collections[0].documents[0].revisions[0].id) + '/blk%3Aline'
+  const sample = hash === '#/demo'
+  let route = hash
+  if (!hash || sample) {
+    const group = unique(catalog.collections, c => c.id === (sample ? 'demo' : 'protocol'))
+    const doc = group.documents[0]
+    const start = doc.revisions[doc.revisions.length - 1]
+    route = fixedRoute(group.id, doc.doc_id, start.id, sample ? 'blk:line' : 'blk:source')
+  }
   const parts = route.split('/')
   if (parts.length !== 6 || parts[1] !== 'read') throw new ReaderError('段落連結無效。')
   const [cid, doc, rid, bid] = parts.slice(2).map(decodeURIComponent)
@@ -63,24 +81,38 @@ export async function readPassage(hash: string) {
     throw new ReaderError('資料與指定版本不符。')
   }
   const selected = unique(flatten(data.blocks), b => b.block_id === bid)
-  return { route, source, data, selected }
+  if (cid === 'protocol' && (!revision.git_commit || !revision.git_subject || !revision.git_path)) {
+    throw new ReaderError('缺少原始 Git 提交紀錄。')
+  }
+  const versions = document.revisions.map(item => ({
+    ...item, route: fixedRoute(cid, doc, item.id, bid),
+  }))
+  return { route, source, data, selected, revision, versions }
 }
 
 export type Passage = Awaited<ReturnType<typeof readPassage>>
 
-export async function checkPassage({ data }: Passage) {
+export async function checkPassage({ data, revision }: Passage) {
   const index = evidence.parse(await (await get(data.evidence, data.dataset)).json())
   if (index.dataset !== data.dataset || index.revision_id !== data.revision_id ||
       index.doc_id !== data.doc_id) throw new ReaderError('驗證資料與版本不符。')
-  const revision = unique(index.objects, o => o.id === data.revision_id)
-  const patch = unique(index.objects, o => o.id.startsWith('patch:'))
-  const bytes = async (path: string) =>
-    new Uint8Array(await (await get(path, data.dataset)).arrayBuffer())
-  const [rev, ops, core] = await Promise.all([
-    bytes(revision.path), bytes(patch.path), import('./wasm/reader_export'),
+  if (index.objects[0].id !== data.revision_id) throw new ReaderError('證據順序錯誤。')
+  const read = async (object: { id: string, path: string }) => {
+    const raw = await (await get(object.path, data.dataset)).arrayBuffer()
+    if (raw.byteLength > 65536) throw new ReaderError('驗證資料超過容量上限。')
+    return [object.id, new TextDecoder('utf-8', { fatal: true }).decode(raw)]
+  }
+  const [entries, core] = await Promise.all([
+    Promise.all(index.objects.map(read)), import('./wasm/reader_export'),
   ])
   await core.default()
-  const result = replay.parse(JSON.parse(core.verify(rev, ops, patch.id)))
+  // Keep original object text intact. Rust parses protocol numbers and checks the full chain.
+  const result = replay.parse(JSON.parse(core.verify(JSON.stringify(entries))))
+  const git = result.state.metadata
+  if (revision.git_commit && (git?.git_commit !== revision.git_commit ||
+      git.git_path !== revision.git_path || git.git_subject !== revision.git_subject)) {
+    throw new ReaderError('Git 來源與簽章紀錄不符。')
+  }
   if (result.revision_id !== data.revision_id || result.state.doc_id !== data.doc_id ||
       result.recomputed_state_hash !== data.state_hash ||
       JSON.stringify(result.state.blocks) !== JSON.stringify(data.blocks)) {

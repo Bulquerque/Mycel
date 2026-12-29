@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
@@ -9,7 +10,28 @@ try {
   const base = new URL('/Mycel/reader/', server.resolvedUrls.local[0])
   const json = async path => JSON.parse(await readFile('dist/' + path, 'utf8'))
   const manifest = await json('v1/manifest.json')
-  const revision = manifest.collections[0].documents[0].revisions[0]
+  const group = id => manifest.collections.find(collection => collection.id === id).documents[0]
+  const spec = group('protocol')
+  const history = await json(spec.history)
+  const releases = spec.revisions
+  assert.equal(releases.length, 23)
+  assert.equal(history.nodes.length, releases.length)
+  assert.equal(new Set(releases.map(r => r.git_commit)).size, releases.length)
+  const git = (...args) => execFileSync('git', ['--no-replace-objects', ...args], { encoding: 'utf8' })
+  for (const [i, entry] of releases.entries()) {
+    assert.match(entry.git_commit, /^[0-9a-f]{40}$/)
+    const node = history.nodes[i]
+    assert.equal(node.git_commit, entry.git_commit)
+    assert.equal(node.revision_id, entry.id)
+    assert.deepEqual(node.parents, i ? [releases[i - 1].id] : [])
+    const raw = git('cat-file', 'blob', entry.git_commit + ':' + entry.git_path)
+    const view = await json(entry.view)
+    assert.equal(view.revision_id, entry.id)
+    assert.equal(view.blocks[0].content, raw)
+    assert.equal(node.claimed_at + ' ' + entry.git_subject, git('show', '-s', '--format=%at %s', entry.git_commit).trim())
+    assert.equal((await json(view.evidence)).objects.length, 2 * (i + 1))
+  }
+  const revision = group('demo').revisions[0]
   const native = await json(revision.view)
   assert.equal(native.revision_id, revision.id)
   const nested = native.blocks[0].children[0]
@@ -22,6 +44,51 @@ try {
   const requests = []
   page.on('request', request => requests.push(request.url()))
   page.on('pageerror', error => console.error(error))
+  await page.goto(base.href)
+  const latest = releases.at(-1)
+  const source = page.locator('[data-block="blk:source"]')
+  assert.equal(await source.textContent(), (await json(latest.view)).blocks[0].content)
+  const original = entry => 'https://github.com/MycelLayer/Mycel/blob/' + entry.git_commit + '/' + entry.git_path
+  assert.equal(await page.locator('aside a').getAttribute('href'), original(latest))
+  assert.ok(!requests.some(url => url.endsWith('.wasm') || url.endsWith('.bin')))
+  await page.locator('.verify').click()
+  await page.locator('[data-state="passed"]').waitFor()
+  if (process.env.SPEC_SCREENSHOT) await page.screenshot({ path: process.env.SPEC_SCREENSHOT })
+  const first = releases[0]
+  await page.locator('#version').selectOption({ index: releases.length - 1 })
+  await page.locator('aside a[href="' + original(first) + '"]').waitFor()
+  assert.ok(page.url().includes(encodeURIComponent(first.id)))
+  await page.reload()
+  assert.equal(await source.textContent(), (await json(first.view)).blocks[0].content)
+  await page.setViewportSize({ width: 360, height: 760 })
+  assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.setViewportSize({ width: 1280, height: 720 })
+  await page.route('**/manifest.json', async route => {
+    const response = await route.fetch()
+    const catalog = await response.json()
+    catalog.collections.find(c => c.id === 'protocol').documents[0].revisions[0].git_commit = '0'.repeat(40)
+    await route.fulfill({ response, json: catalog })
+  })
+  await page.reload()
+  await page.locator('.verify').click()
+  await page.locator('[data-state="failed"]').waitFor()
+  assert.match(await page.getByRole('status').textContent(), /Git/)
+  await page.unroute('**/manifest.json')
+  await page.route('**/*-evidence.json', async route => {
+    const response = await route.fetch()
+    const index = await response.json()
+    index.objects.splice(-2)
+    await route.fulfill({ response, json: index })
+  })
+  await page.goto(base.href)
+  await page.locator('aside a[href="' + original(latest) + '"]').waitFor()
+  await page.locator('.verify').click()
+  await page.locator('[data-state="failed"]').waitFor()
+  await page.unroute('**/*-evidence.json')
+  console.log('Rejected changed Git provenance and incomplete ancestry')
+  console.log('Git history, native export, browser replay and pinned links agree:', releases.length)
+  await page.goto("about:blank")
+  requests.length = 0
   await page.goto(fixed)
   const line = page.locator('[data-block="blk:line"]')
   assert.equal(await line.textContent(), nested.content)
