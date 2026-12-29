@@ -21,6 +21,120 @@ R0–R7 track the proposed Reader work separately from the [core roadmap](ROADMA
 | Feb 12–18 | **R6 · Public demo** (12–20). Add a guided introduction, source notes and a README link. Review browser support, accessibility and privacy. | A new visitor can try all core tasks from a public read-only URL. | rc.1 |
 | Feb 19–28 | **R7 · Validation** (16–24). Observe at least five external readers, record confusion, fix critical issues and finish the guide, release notes and retrospective. | Review the targets below, document gaps and decide whether to release and what to pursue in v0.2. | v0.1.0 |
 
+## Implementation checklist
+
+Track progress here. Keep IDs stable and append new numbers within each milestone. When checking an item, link the commit, test result or deliverable beside it. Update IDs, checkboxes and evidence in all three languages together. Each exit test applies to the whole milestone.
+
+### R0 · Foundation
+
+- [ ] R0.1 — Map existing mycel-core APIs to Reader tasks.
+- [ ] R0.2 — List missing capabilities and their impact on readers.
+- [ ] R0.3 — Record the architecture, stack and tradeoffs in a decision record.
+- [ ] R0.4 — Define Reader API requests, responses and error examples.
+- [ ] R0.5 — Set up the project layout, one-command startup and CI smoke test.
+- [ ] R0.6 — Select three editions of chapter 1 of the Daodejing.
+- [ ] R0.7 — Document each source, transcription and redistribution permission.
+- [ ] R0.8 — Import specification revisions with their original commit IDs.
+- [ ] R0.9 — Create two clearly fictional groups sharing one revision history.
+- [ ] R0.10 — Document how accepted heads differ from structural tips and proposals.
+- [ ] R0.11 — Specify expected outcomes for endorsement, withdrawal and pending edits.
+
+**Exit test** · Start from a clean checkout and retrieve both collections with sources.
+
+### R1 · Read
+
+- [ ] R1.1 — List both collections with their source notes.
+- [ ] R1.2 — Navigate chapters and specification sections.
+- [ ] R1.3 — Select a revision and display its identifier.
+- [ ] R1.4 — Render ordered blocks while preserving punctuation and paragraph breaks.
+- [ ] R1.5 — Link directly to a fixed revision and passage.
+- [ ] R1.6 — Test narrow and wide screens for clipped text.
+- [ ] R1.7 — Support light and dark themes with readable contrast.
+- [ ] R1.8 — Switch between English and Traditional Chinese without losing position.
+- [ ] R1.9 — Explain unavailable revisions and offer a route back to the collection.
+
+**Exit test** · Open a shared passage in a fresh browser session without a CLI.
+
+### R2 · Compare
+
+- [ ] R2.1 — Choose two revisions and label each side with its source.
+- [ ] R2.2 — Align blocks and flag unmatched passages.
+- [ ] R2.3 — Test Unicode differences with combining marks and rare characters.
+- [ ] R2.4 — Show insertions and deletions inline without relying on color alone.
+- [ ] R2.5 — Display aligned passages side by side.
+- [ ] R2.6 — Toggle punctuation filtering without changing the source text.
+- [ ] R2.7 — Jump to the previous or next difference.
+- [ ] R2.8 — Encode both revisions and comparison settings in a shareable link.
+
+**Exit test** · Reopen a link and reproduce the same visible differences.
+
+### R3 · History
+
+- [ ] R3.1 — Build a timeline from recorded digital revisions.
+- [ ] R3.2 — Draw the revision graph with labeled parent links.
+- [ ] R3.3 — Navigate from a revision to every available parent and child.
+- [ ] R3.4 — Show author and editor information with unknown values marked.
+- [ ] R3.5 — Label timestamp sources and distinguish claimed dates from observed dates.
+- [ ] R3.6 — Keep inferred manuscript relationships separate from recorded edits.
+- [ ] R3.7 — Launch a comparison from two history nodes.
+- [ ] R3.8 — Test a history with a fork, a merge and an unavailable parent.
+
+**Exit test** · Trace both parents of a merge and compare their passages.
+
+### R4 · Verify and cite
+
+- [ ] R4.1 — Bind a selected quotation to its revision and block IDs.
+- [ ] R4.2 — Copy a citation with source, passage and stable link.
+- [ ] R4.3 — Check content integrity through Core.
+- [ ] R4.4 — Verify signatures and identify the signing keys.
+- [ ] R4.5 — Distinguish passed, failed and incomplete checks.
+- [ ] R4.6 — Show evidence and explain the limits of historical claims.
+- [ ] R4.7 — Define a bundle manifest covering the quote and required evidence.
+- [ ] R4.8 — Export the bundle for the selected passage.
+- [ ] R4.9 — Recheck the exported bundle with networking disabled.
+- [ ] R4.10 — Test changed text, invalid signatures and missing evidence separately.
+
+**Exit test** · Verify a genuine bundle offline and distinguish alteration from missing data.
+
+### R5 · Perspectives
+
+- [ ] R5.1 — Map the R0 acceptance rules to regression tests before enabling selection.
+- [ ] R5.2 — List the two fictional profiles with their governing rules.
+- [ ] R5.3 — Switch profiles while keeping the underlying history fixed.
+- [ ] R5.4 — Display the revision each profile accepts.
+- [ ] R5.5 — List pending proposals separately from the accepted revision.
+- [ ] R5.6 — Explain the decision using the relevant evidence and rule.
+- [ ] R5.7 — Compare the two accepted versions directly.
+- [ ] R5.8 — Explain a lack of consensus and the evidence available.
+- [ ] R5.9 — Report when no head qualifies and show the relevant exclusions.
+
+**Exit test** · Explain two different decisions over identical history and exercise both empty states.
+
+### R6 · Public demo
+
+- [ ] R6.1 — Package both collections with source and license notices.
+- [ ] R6.2 — Deploy a read-only demo without sign-in or installation.
+- [ ] R6.3 — Guide a first-time visitor through one example passage.
+- [ ] R6.4 — Check deep links and comparisons across supported browsers.
+- [ ] R6.5 — Test keyboard navigation, focus order and readable labels.
+- [ ] R6.6 — Review data collection, local storage and exported data for privacy.
+- [ ] R6.7 — Link to the working demo from the README.
+- [ ] R6.8 — Run the complete reader journey in a clean browser profile.
+
+**Exit test** · Confirm a visitor can complete all core tasks from the public URL.
+
+### R7 · Validation and release
+
+- [ ] R7.1 — Prepare timed prompts using the validation targets below.
+- [ ] R7.2 — Recruit at least five external readers.
+- [ ] R7.3 — Record task times, confusion and unaided completion per participant.
+- [ ] R7.4 — Ask the closing question and summarize concrete needs anonymously.
+- [ ] R7.5 — Fix critical correctness issues and rerun affected tasks.
+- [ ] R7.6 — Finish the user guide and release notes with known limitations.
+- [ ] R7.7 — Record the retrospective, release decision and v0.2 priorities.
+
+**Exit test** · Compare results with targets and document any gaps before deciding on release.
+
 ## Scope and capacity
 
 Budget 136–216 Reader engineering hours over roughly eight weeks (17–27 per week), excluding Core maintenance and time waiting for testers. Reassess the optimistic Feb 14, target Feb 28 and conservative Mar 31 scenarios after reviewing offline verification, governance and integration risks.
