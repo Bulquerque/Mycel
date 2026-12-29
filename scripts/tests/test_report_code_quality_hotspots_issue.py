@@ -190,7 +190,7 @@ class ReportCodeQualityHotspotsIssueTest(unittest.TestCase):
             title=report.DEFAULT_TITLE,
             labels=None,
             top=8,
-            repo=None,
+            repo="example-org/example-repo",
             dry_run=False,
         )
         original_parse_args = report.parse_args

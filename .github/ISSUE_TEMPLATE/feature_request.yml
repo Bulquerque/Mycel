@@ -39,6 +39,7 @@ body:
         - Wire protocol
         - Rust core
         - CLI
+        - Reader (UI, export, WASM)
         - Simulator
         - Fixtures
         - Documentation

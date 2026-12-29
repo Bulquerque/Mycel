@@ -29,7 +29,9 @@ updates:
           - "*"
 
   - package-ecosystem: npm
-    directory: /
+    directories:
+      - /
+      - /apps/reader
     schedule:
       interval: monthly
       day: monday
@@ -38,6 +40,6 @@ updates:
     assignees:
       - ctf2090
     groups:
-      npm-root:
+      npm:
         patterns:
           - "*"

@@ -50,6 +50,7 @@ body:
       options:
         - Rust core
         - CLI
+        - Reader (UI, export, WASM)
         - Simulator
         - Fixtures
         - Protocol spec

@@ -126,6 +126,16 @@ git config core.hooksPath .githooks
 
 目前的 pre-commit hook 會在 staged 變更觸及 `pages/` 時，自動執行 `npm run lint:pages`。
 
+## 2.2 本機設定與 Python 測試
+
+VS Code 會自動擷取遠端更新。若要在提交後同步，請在個人設定啟用。Claude 沿用 shell 的 PATH，個人設定請放在 `.claude/settings.local.json`。
+
+在專案根目錄執行與 CI 相同的 Python 測試。
+
+```bash
+python3 -m unittest discover -s scripts/tests
+```
+
 ## 3. 第一次閱讀順序
 
 開始改任何東西前，建議依這個順序先讀：

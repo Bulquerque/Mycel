@@ -13,6 +13,7 @@
 
 - tests run:
 - manual checks:
+- Reader changes, if applicable — UI behavior and native/WASM replay smoke results:
 
 ## Documentation
 

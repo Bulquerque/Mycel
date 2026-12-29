@@ -126,6 +126,16 @@ git config core.hooksPath .githooks
 
 The current pre-commit hook runs `npm run lint:pages` whenever staged changes touch `pages/`.
 
+## 2.2 Local settings and Python tests
+
+VS Code fetches updates automatically. Set any post-commit sync preference in your user settings. Claude inherits the shell PATH. Keep personal overrides in `.claude/settings.local.json`.
+
+Run the same Python suite as CI from the repository root.
+
+```bash
+python3 -m unittest discover -s scripts/tests
+```
+
 ## 3. First Read Order
 
 Before changing anything, read in this order:

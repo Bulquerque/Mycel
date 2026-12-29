@@ -69,7 +69,7 @@ class ReportMatureToolReviewIssueTest(unittest.TestCase):
             threshold=400,
             title=report.DEFAULT_TITLE,
             labels=None,
-            repo=None,
+            repo="example-org/example-repo",
             dry_run=False,
         )
         original_parse_args = report.parse_args

@@ -5,7 +5,7 @@ Status: proposed short rollout for repository governance and collaboration
 This plan focuses on GitHub-native features that can improve Mycel's safety,
 review flow, and planning visibility without changing product behavior.
 
-## Current Snapshot
+## March 2026 snapshot
 
 As of 2026-03-24, the repository already uses:
 
@@ -90,7 +90,7 @@ intentional.
 Recommended scope:
 
 - keep the current `dependabot.yml` focused on the ecosystems we already use
-  (`cargo`, GitHub Actions, and the root `npm` workspace)
+  (`cargo`, GitHub Actions, and npm in both `/` and `/apps/reader`)
 - keep private vulnerability reporting enabled for the public repository
 - keep secret scanning and secret scanning push protection enabled unless
   signal quality becomes a real burden
@@ -112,72 +112,25 @@ Main tradeoff:
 
 - maintainers will need to triage additional automated pull requests
 
-## 4. Evaluate Code Scanning After Enabling Default Setup
+## 4. Maintain CodeQL and CI coverage
 
-Code scanning is now enabled through GitHub's default CodeQL setup, so the next
-question is how much follow-up tuning it actually needs.
+The [CodeQL workflow](../.github/workflows/codeql.yml) supersedes the March
+default setup. It scans Actions, Python, Rust and JavaScript/TypeScript,
+including the Reader UI and build scripts. Changes limited to root or
+`docs/` Markdown skip event-driven scans. The weekly scan remains enabled.
 
-Current repo fit on 2026-03-24:
+[CI](../.github/workflows/ci.yml) starts for every pull request to report
+the three required checks. It compares the test merge with its base parent.
+Only root Markdown, Markdown under `docs/` and Pages files qualify for
+skipping the expensive jobs. Quality checklist edits still run the suite.
+Pushes to `main` retain their path filter.
 
-- GitHub's repository default-setup API now reports `state: configured`
-- enabling default setup triggered the first `CodeQL Setup` Actions run on
-  commit `665bf09`
-- the first `CodeQL Setup` run completed successfully across `actions`,
-  `python`, and `rust`
-- the first alert batch stayed small and focused: three open
-  `actions/missing-workflow-permissions` warnings in `.github/workflows/ci.yml`
-- the repository does not currently carry a dedicated CodeQL workflow under
-  `.github/workflows/`
-- existing CI already covers formatting, Clippy, compile, tests, ast-grep, and
-  hotspot warnings, so CodeQL would be an additive security-analysis layer
-  rather than a replacement for current checks
-- the current Pages and docs-tooling surface is not the main reason to enable
-  code scanning here; the best immediate fit is the Rust codebase, GitHub
-  Actions workflows, and Python-based repo scripts
+The separate `python-tests` job runs the script tests. It does not change
+branch protection. [Reader smoke](../.github/workflows/reader.yml) covers
+the production build and native/WASM replay in Chromium.
 
-Recommended scope:
-
-- keep default setup as the first pass until the initial alerts and run cost are
-  visible
-- use GitHub code scanning for persistent SARIF-backed findings in the Security
-  tab while keeping existing CI and `ast-grep` as separate checks
-- switch to advanced setup only if the first wave of results shows a real need
-  for tighter event/path control, custom packs, or more explicit workflow
-  ownership
-
-Why now:
-
-- the lower-friction security switches are already on, and the repository has
-  now crossed the line from planning code scanning to operating it
-- this is now an evaluation-and-tuning step rather than a feature-adoption
-  placeholder
-
-Main tradeoff:
-
-- better static-analysis visibility in exchange for extra CI time and alert
-  triage overhead
-
-Practical decision options:
-
-- keep default setup running and review the first alert batch before changing
-  anything
-- move to advanced setup only if default setup proves too noisy, misses needed
-  customization, or needs tighter event/path control than the UI-managed
-  defaults provide
-- disable code scanning later only if the first runs show that the analysis cost
-  or alert quality is materially worse than expected
-
-Current recommendation:
-
-- keep GitHub's default CodeQL setup in place through the first successful scan
-  cycle
-- treat the current three `actions/missing-workflow-permissions` alerts as a
-  workflow-hardening follow-up, not as a signal that advanced setup is needed
-- review the first alert batch and runtime overhead before deciding whether to
-  keep default setup as-is or graduate to advanced setup
-- treat advanced setup as a second-step escalation, not the default starting
-  point, because this repository already has a stable CI baseline and still
-  does not show a strong need for a hand-maintained CodeQL workflow
+Review the Reader scan results and runtime before changing the language
+matrix or adding custom query packs.
 
 ## 5. Revisit Auto-Merge After The Merge Gate Exists
 
@@ -247,7 +200,7 @@ If we want the smallest practical rollout, use this sequence:
 1. strengthen `main` governance, including the rulesets vs classic-branch-protection decision
 2. refine `CODEOWNERS` and decide whether code owner reviews should be required
 3. keep tuning Dependabot and the newly enabled security features
-4. review the first CodeQL runs and decide whether default setup needs tuning
+4. review CodeQL coverage and runtime as the Reader evolves
 5. optionally enable auto-merge
 
 This sequence keeps the change surface small while improving safety and review
@@ -257,7 +210,7 @@ discipline quickly.
 
 Concrete next implementation tasks for a future work item:
 
-- draft the exact required status checks for `main`
+- review whether `python-tests` should become a required check on `main`
 - run the `Mature tool review` as an agent's `doc` task every `400` commits using [`.github/ISSUE_TEMPLATE/mature_tool_review.yml`](../.github/ISSUE_TEMPLATE/mature_tool_review.yml)
 - use [`docs/MATURE-TOOL-REVIEW-FLOW.md`](./MATURE-TOOL-REVIEW-FLOW.md) as the runbook for collecting evidence, framing tradeoffs, and routing follow-up work
 - decide whether classic branch protection should move to `rulesets`
@@ -266,9 +219,5 @@ Concrete next implementation tasks for a future work item:
 - record which maintainers can bypass rulesets, if any
 - decide whether Dependabot should stay on grouped low-churn updates or narrow
   further
-- add explicit least-privilege `permissions` blocks to `.github/workflows/ci.yml`
-  so the first CodeQL workflow findings close cleanly
-- review the first GitHub code scanning runs and decide whether default CodeQL
-  setup should stay as-is or move to advanced setup
 - decide whether GitHub Projects should mirror the existing multi-agent workflow
   or stay out of scope

@@ -18,3 +18,15 @@ tmp
 apps/reader/dist/
 apps/reader/public/v1/
 apps/reader/src/wasm/
+
+# Local settings and environment files
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# Editor and OS metadata
+.DS_Store
+Thumbs.db
+*.swp
+*.swo
