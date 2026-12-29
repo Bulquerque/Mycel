@@ -32,8 +32,8 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 - [x] R0.3 — Record the architecture, stack and tradeoffs in a decision record. [ADR 001](READER-ARCHITECTURE.en.md)
 - [x] R0.4 — Define Reader API requests, responses and error examples. [Reader API v1](READER-API.en.md)
 - [x] R0.5 — Set up the project layout, one-command startup and CI smoke test. [Startup and smoke test](apps/reader/README.md)
-- [ ] R0.6 — Select three editions of chapter 1 of the Daodejing.
-- [ ] R0.7 — Document each source, transcription and redistribution permission.
+- [x] R0.6 — Select three editions of chapter 1 of the Daodejing. [Edition selection](docs/reader/DAODEJING-01.en.md#r06-edition-selection)
+- [x] R0.7 — Document each source, transcription and redistribution permission. [Transcription and reuse](docs/reader/DAODEJING-01.en.md#r07-transcription-and-redistribution)
 - [ ] R0.8 — Import specification revisions with their original commit IDs.
 - [ ] R0.9 — Create two clearly fictional groups sharing one revision history.
 - [ ] R0.10 — Document how accepted heads differ from structural tips and proposals.

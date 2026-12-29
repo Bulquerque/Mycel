@@ -1,0 +1,51 @@
+{
+  "collection_id": "daodejing",
+  "chapter": 1,
+  "checked_on": "2026-12-29",
+  "sources": [
+    {
+      "id": "ddj-wang-bi",
+      "label": "道德經（王弼本）",
+      "origin": "中文維基文庫《道德經 (王弼本)》上篇，一章。討論頁記載《四部備要》本及中國哲學書電子化計畫。",
+      "url": "https://zh.wikisource.org/w/index.php?oldid=14096719",
+      "notes_url": "https://zh.wikisource.org/w/index.php?oldid=364149",
+      "credit": "王弼注本，中文維基文庫編者（含 Arthursilva）。經文節錄，未收注文。",
+      "rights": "古籍正文依來源標示為公有領域。維基文庫轉錄中受保護的編輯貢獻依 CC BY-SA 4.0 再利用。本紀錄不涵蓋其他資料庫、校注或影像。",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcription": "只取一章的五段經文，排除章名和注文，保留原頁標點，段間以 LF 分隔。",
+      "segment_scalars": [16, 16, 10, 9, 25],
+      "utf8_bytes": 232,
+      "text_sha256": "545910f22a30f5794d03d550c0913a9a852f2f28891a51e5468edeaed8cacc1d"
+    },
+    {
+      "id": "ddj-fu-yi",
+      "label": "道德經古本篇（傅奕校定）",
+      "origin": "中文維基文庫《道德經古本篇》道經古本篇上，第一章五十九言。《正統道藏》所收本。",
+      "url": "https://zh.wikisource.org/w/index.php?oldid=11135762",
+      "notes_url": "https://zh.wikisource.org/w/index.php?oldid=11135348",
+      "credit": "傅奕校定本，中文維基文庫編者。節錄第一章經文，移除標題與縮排。",
+      "rights": "古籍正文依來源標示為公有領域。保留維基文庫的現代標點，受保護的編輯貢獻依 CC BY-SA 4.0 再利用。未收掃描影像。",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcription": "取章題後第一段，移除段首全形空格，保留原頁句讀，不另行分段。",
+      "segment_scalars": [75],
+      "utf8_bytes": 225,
+      "text_sha256": "0de3d8d349a787ca6aa4a3b8e3355532e836afa6325d98d0453843e1606575e9"
+    },
+    {
+      "id": "ddj-mawangdui-a",
+      "label": "老子（馬王堆帛書甲本）",
+      "origin": "中文維基文庫《老子 (帛書甲本)》道經，1 - 章一，第 93、94 行。原頁為《老子 (帛書本)》甲本。未對照圖版校訂。",
+      "url": "https://zh.wikisource.org/w/index.php?oldid=11135289",
+      "notes_url": "https://zh.wikisource.org/w/index.php?oldid=11135318",
+      "upstream_url": "https://zh.wikisource.org/w/index.php?oldid=11135068",
+      "page_url": "https://zh.wikisource.org/w/index.php?oldid=11135179",
+      "credit": "中文維基文庫《老子 (帛書本)》原頁及甲本編者（含 PacmanD）。行號據《長沙馬王堆漢墓簡帛集成》第一冊，斷行參考識典古籍。節錄兩行，去除網頁標記。",
+      "rights": "維基文庫轉錄中受保護的編輯貢獻依 CC BY-SA 4.0 再利用。未收圖版、現代整理本或第三方資料庫內容。",
+      "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+      "transcription": "取甲本第 93、94 行，行間保留一個 LF，排除行號與零寬空格。保留兩處 □ 與兩處 ∠，不以乙本或通行本補字。",
+      "segment_scalars": [32, 34],
+      "utf8_bytes": 199,
+      "text_sha256": "933f7245efbf29912ed4e13a6437dee0565772ead7d85fa386441154cb4d3cd2"
+    }
+  ]
+}

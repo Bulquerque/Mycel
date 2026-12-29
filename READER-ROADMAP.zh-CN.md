@@ -32,8 +32,8 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](ROADMAP.zh-CN.md)与[实�
 - [x] R0.3 — 以架构决策记录说明架构、技术选型与取舍。 [ADR 001（英文）](READER-ARCHITECTURE.en.md)
 - [x] R0.4 — 定义 Reader API 的请求、响应与错误示例。 [Reader API v1（英文）](READER-API.en.md)
 - [x] R0.5 — 建立项目目录、单一启动命令及 CI 基本测试。 [启动与测试（英文）](apps/reader/README.md)
-- [ ] R0.6 — 选定《道德经》第一章的三个底本。
-- [ ] R0.7 — 记录每份底本的来源、转录方式与再分发授权。
+- [x] R0.6 — 选定《道德经》第一章的三个底本。 [底本选择（英文）](docs/reader/DAODEJING-01.en.md#r06-edition-selection)
+- [x] R0.7 — 记录每份底本的来源、转录方式与再分发授权。 [转录与授权（英文）](docs/reader/DAODEJING-01.en.md#r07-transcription-and-redistribution)
 - [ ] R0.8 — 导入协议规格历史版本，保留原始提交标识符。
 - [ ] R0.9 — 建立两个明确标为虚构、共用同一修订历史的团体。
 - [ ] R0.10 — 说明认可版本、修订图末端与待审提案的区别。
