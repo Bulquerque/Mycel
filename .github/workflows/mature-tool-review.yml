@@ -4,6 +4,12 @@ on:
   push:
     branches:
       - main
+    paths-ignore:
+      - '*.md'
+      - 'docs/**/*.md'
+  # Count all landed commits even when only docs have changed since the last check.
+  schedule:
+    - cron: '37 18 * * 0'
 
 permissions:
   contents: read

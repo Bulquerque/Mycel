@@ -33,7 +33,12 @@ python3 scripts/report_mature_tool_review_issue.py --threshold 400 --title "Matu
 ```
 
 The GitHub Actions workflow at [mature-tool-review.yml](../.github/workflows/mature-tool-review.yml)
-runs the same command on pushes to `main`.
+runs the same command on pushes to `main` and weekly. It shares the
+[hotspot report](../.github/workflows/hotspot-report.yml) push filter.
+Pushes limited to root Markdown files and Markdown under `docs/` skip both
+reports. Those commits still count toward the 400-commit review and the
+20-commit hotspot threshold. The next eligible push or weekly check picks
+up a threshold crossed during documentation work.
 
 ## Evidence to Collect
 
