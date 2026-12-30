@@ -103,8 +103,8 @@ If you want the shortest useful path:
 - [Project intent and scope](./docs/project/PROJECT-INTENT.md)
 - [Practical problems Mycel addresses](./docs/MYCEL-VALUE.md)
 - [Use cases and expected outcomes](./docs/MYCEL-GRANT-CONCEPT-NOTE.md)
-- Start here for the protocol core: [PROTOCOL.en.md](./PROTOCOL.en.md)
-- Read transport rules next: [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md)
+- Start here for the protocol core: [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md)
+- Read transport rules next: [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md)
 - See implementation order: [ROADMAP.md](./docs/project/ROADMAP.md)
 - See build checklist: [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md)
 
@@ -140,8 +140,8 @@ If you want the design layer behind current decisions:
 
 ### Specs
 
-- [PROTOCOL.en.md](./PROTOCOL.en.md): core protocol specification
-- [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md): transport message format and sync flow draft
+- [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md): core protocol specification
+- [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md): transport message format and sync flow draft
 - [ROADMAP.md](./docs/project/ROADMAP.md): phased build order from first client to later expansion
 - [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md): implementation checklist for a narrow interoperable client
 - [PROFILE.fund-auto-disbursement-v0.1.en.md](./docs/profiles/PROFILE.fund-auto-disbursement-v0.1.en.md): narrow app-layer custody profile draft

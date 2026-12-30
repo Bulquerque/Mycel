@@ -49,8 +49,8 @@ Responsibilities:
 
 Primary documents:
 
-- `PROTOCOL.*`
-- `WIRE-PROTOCOL.*`
+- `docs/protocol/PROTOCOL.*`
+- `docs/protocol/WIRE-PROTOCOL.*`
 
 If this layer is unstable, the rest of the stack cannot interoperate reliably.
 
@@ -71,7 +71,7 @@ Responsibilities:
 Primary documents:
 
 - `docs/development/IMPLEMENTATION-CHECKLIST.*`
-- parts of `PROTOCOL.*`
+- parts of `docs/protocol/PROTOCOL.*`
 
 This is the first concrete implementation layer for a real client or node.
 
@@ -89,7 +89,7 @@ Responsibilities:
 
 Primary documents:
 
-- `WIRE-PROTOCOL.*`
+- `docs/protocol/WIRE-PROTOCOL.*`
 - `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 - `DESIGN-NOTES.peer-discovery-model.*`
 
@@ -109,7 +109,7 @@ Responsibilities:
 
 Primary documents:
 
-- `PROTOCOL.*`
+- `docs/protocol/PROTOCOL.*`
 - `DESIGN-NOTES.client-non-discretionary-multi-view.*`
 - `DESIGN-NOTES.two-maintainer-role.*`
 - `DESIGN-NOTES.governance-history-security.*`

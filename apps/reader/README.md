@@ -127,6 +127,8 @@ The browser verifies the selected text and its ancestry. The selector runs at bu
 
 ## Protocol import
 
+The [current English specification](../../docs/protocol/PROTOCOL.en.md) lives under `docs/protocol/`. Historical links use the path recorded at each commit. The directory move adds no signed revision. To trace the current file across renames, run `git log --follow -- docs/protocol/PROTOCOL.en.md` from the repository root.
+
 The [signed records](../reader-export/fixture/protocol.json) pin the [initial Traditional Chinese draft](https://github.com/MycelLayer/Mycel/blob/54568a253bc4916ff1d4f0c636637de37f7f74d1/PROTOCOL.md) and 22 subsequent English snapshots. To inspect the English lineage, run the following and read from the oldest commit up.
 
 ```sh

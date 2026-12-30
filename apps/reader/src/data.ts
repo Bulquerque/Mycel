@@ -7,7 +7,9 @@ const envelope = z.object({ schema: z.literal(1), dataset: id.regex(/^[\w-]+$/) 
 const record = z.object({
   id, source_id: id, view: id,
   git_commit: z.string().regex(/^[a-f0-9]{40}$/).nullable(),
-  git_path: z.enum(['PROTOCOL.md', 'protocol.md', 'PROTOCOL.en.md', 'README.md']).optional(),
+  git_path: z.enum([
+    'PROTOCOL.md', 'protocol.md', 'PROTOCOL.en.md', 'README.md', 'docs/protocol/PROTOCOL.en.md',
+  ]).optional(),
   git_subject: id.optional(),
 })
 const sourceRecord = z.object({ id, label: id, origin: id, rights: id, transcription: id })

@@ -103,8 +103,8 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 - [專案初衷與範圍](./docs/project/PROJECT-INTENT.zh-TW.md)
 - [Mycel 能解決的實際問題](./docs/MYCEL-VALUE.zh-TW.md)
 - [應用情境與預期成果](./docs/MYCEL-GRANT-CONCEPT-NOTE.zh-TW.md)
-- 先看協定核心：[PROTOCOL.zh-TW.md](./PROTOCOL.zh-TW.md)
-- 再看 transport 規則：[WIRE-PROTOCOL.zh-TW.md](./WIRE-PROTOCOL.zh-TW.md)
+- 先看協定核心：[PROTOCOL.zh-TW.md](./docs/protocol/PROTOCOL.zh-TW.md)
+- 再看 transport 規則：[WIRE-PROTOCOL.zh-TW.md](./docs/protocol/WIRE-PROTOCOL.zh-TW.md)
 - 看實作順序：[ROADMAP.zh-TW.md](./docs/project/ROADMAP.zh-TW.md)
 - 看 build checklist：[IMPLEMENTATION-CHECKLIST.zh-TW.md](./docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md)
 
@@ -140,8 +140,8 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 
 ### Specs
 
-- [PROTOCOL.zh-TW.md](./PROTOCOL.zh-TW.md)：協定核心規格
-- [WIRE-PROTOCOL.zh-TW.md](./WIRE-PROTOCOL.zh-TW.md)：傳輸訊息格式與 sync flow 草案
+- [PROTOCOL.zh-TW.md](./docs/protocol/PROTOCOL.zh-TW.md)：協定核心規格
+- [WIRE-PROTOCOL.zh-TW.md](./docs/protocol/WIRE-PROTOCOL.zh-TW.md)：傳輸訊息格式與 sync flow 草案
 - [ROADMAP.zh-TW.md](./docs/project/ROADMAP.zh-TW.md)：從第一個客戶端到後續擴展的分階段建置順序
 - [IMPLEMENTATION-CHECKLIST.zh-TW.md](./docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md)：窄版可互通客戶端的實作檢查清單
 - [PROFILE.fund-auto-disbursement-v0.1.zh-TW.md](./docs/profiles/PROFILE.fund-auto-disbursement-v0.1.zh-TW.md)：窄版應用層 custody profile 草案

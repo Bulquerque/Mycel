@@ -29,7 +29,7 @@ Start with [the workflow selector](AGENTS.md#choose-the-workflow). A [fresh solo
 
 1. Read [README.md](./README.md) for scope and current positioning.
 2. Read [ROADMAP.md](./docs/project/ROADMAP.md) and [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md) for build order and closure targets.
-3. Read [PROTOCOL.en.md](./PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md) before changing protocol-facing behavior.
+3. Read [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md) before changing protocol-facing behavior.
 4. Read [`.github/labels.yml`](./.github/labels.yml) and [docs/LABELS.md](./docs/LABELS.md) before creating or triaging bot-ready issues.
 5. Run [`scripts/sync-labels.py`](./scripts/sync-labels.py) only if GitHub labels need to be applied or refreshed.
 6. Run [`scripts/check-labels.py`](./scripts/check-labels.py) if you need to verify that the tracked labels still match GitHub.
@@ -105,7 +105,7 @@ Before changing code, read in this order:
 1. [README.md](./README.md) for project scope
 2. [ROADMAP.md](./docs/project/ROADMAP.md) for milestone order
 3. [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md) for closure targets
-4. [PROTOCOL.en.md](./PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md) for normative behavior
+4. [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md) for normative behavior
 5. [RUST-WORKSPACE.md](./docs/development/RUST-WORKSPACE.md) for crate layout
 6. [fixtures/README.md](./fixtures/README.md) and [sim/README.md](./sim/README.md) for verification surfaces
 

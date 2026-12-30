@@ -49,8 +49,8 @@
 
 主要文件：
 
-- `PROTOCOL.*`
-- `WIRE-PROTOCOL.*`
+- `docs/protocol/PROTOCOL.*`
+- `docs/protocol/WIRE-PROTOCOL.*`
 
 若這一層不穩，其他層就無法可靠互通。
 
@@ -71,7 +71,7 @@
 主要文件：
 
 - `docs/development/IMPLEMENTATION-CHECKLIST.*`
-- `PROTOCOL.*` 的部分內容
+- `docs/protocol/PROTOCOL.*` 的部分內容
 
 這是第一個真正落地成 client 或 node 的實作層。
 
@@ -89,7 +89,7 @@
 
 主要文件：
 
-- `WIRE-PROTOCOL.*`
+- `docs/protocol/WIRE-PROTOCOL.*`
 - `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 - `DESIGN-NOTES.peer-discovery-model.*`
 
@@ -109,7 +109,7 @@
 
 主要文件：
 
-- `PROTOCOL.*`
+- `docs/protocol/PROTOCOL.*`
 - `DESIGN-NOTES.client-non-discretionary-multi-view.*`
 - `DESIGN-NOTES.two-maintainer-role.*`
 - `DESIGN-NOTES.governance-history-security.*`

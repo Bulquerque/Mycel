@@ -460,8 +460,8 @@ Implementation anchors:
    `crates/mycel-sim/src/model.rs`
    `crates/mycel-sim/src/manifest.rs`
    `sim/README.md`
-   `WIRE-PROTOCOL.en.md`
-   `PROTOCOL.en.md`
+   `docs/protocol/WIRE-PROTOCOL.en.md`
+   `docs/protocol/PROTOCOL.en.md`
 3. Useful commands:
    `cargo test -p mycel-core wire::`
    `cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json --json`

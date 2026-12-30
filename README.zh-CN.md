@@ -110,15 +110,15 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 
 如果你接下来要深入协议和实现，当前建议按这个顺序继续读：
 
-- 协议核心：[PROTOCOL.zh-CN.md](./PROTOCOL.zh-CN.md)
-- 传输规则：[WIRE-PROTOCOL.zh-CN.md](./WIRE-PROTOCOL.zh-CN.md)
+- 协议核心：[PROTOCOL.zh-CN.md](./docs/protocol/PROTOCOL.zh-CN.md)
+- 传输规则：[WIRE-PROTOCOL.zh-CN.md](./docs/protocol/WIRE-PROTOCOL.zh-CN.md)
 - 实现顺序：[ROADMAP.zh-CN.md](./docs/project/ROADMAP.zh-CN.md)
 - 实现检查清单：[IMPLEMENTATION-CHECKLIST.zh-CN.md](./docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md)
 
 如果你需要对照当前最原始的规范表述，再回看英文版：
 
-- [PROTOCOL.en.md](./PROTOCOL.en.md)
-- [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md)
+- [PROTOCOL.en.md](./docs/protocol/PROTOCOL.en.md)
+- [WIRE-PROTOCOL.en.md](./docs/protocol/WIRE-PROTOCOL.en.md)
 
 ## 从这里开始参与贡献
 
@@ -143,8 +143,8 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 - [docs/TERMINOLOGY.zh-CN.md](./docs/TERMINOLOGY.zh-CN.md)
 - [ROADMAP.zh-CN.md](./docs/project/ROADMAP.zh-CN.md)
 - [IMPLEMENTATION-CHECKLIST.zh-CN.md](./docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md)
-- [PROTOCOL.zh-CN.md](./PROTOCOL.zh-CN.md)
-- [WIRE-PROTOCOL.zh-CN.md](./WIRE-PROTOCOL.zh-CN.md)
+- [PROTOCOL.zh-CN.md](./docs/protocol/PROTOCOL.zh-CN.md)
+- [WIRE-PROTOCOL.zh-CN.md](./docs/protocol/WIRE-PROTOCOL.zh-CN.md)
 - [PROJECT-INTENT.zh-CN.md](./docs/project/PROJECT-INTENT.zh-CN.md)
 - [docs/PLANNING-SYNC-PLAN.zh-CN.md](./docs/PLANNING-SYNC-PLAN.zh-CN.md)
 

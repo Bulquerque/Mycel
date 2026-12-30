@@ -143,8 +143,8 @@ python3 -m unittest discover -s scripts/tests
 1. [`README.zh-CN.md`](../README.zh-CN.md)
 2. [`ROADMAP.zh-CN.md`](project/ROADMAP.zh-CN.md)
 3. [`IMPLEMENTATION-CHECKLIST.zh-CN.md`](development/IMPLEMENTATION-CHECKLIST.zh-CN.md)
-4. [`PROTOCOL.zh-CN.md`](../PROTOCOL.zh-CN.md)
-5. [`WIRE-PROTOCOL.zh-CN.md`](../WIRE-PROTOCOL.zh-CN.md)
+4. [`PROTOCOL.zh-CN.md`](protocol/PROTOCOL.zh-CN.md)
+5. [`WIRE-PROTOCOL.zh-CN.md`](protocol/WIRE-PROTOCOL.zh-CN.md)
 6. [`README.md`](../README.md)
 7. 如果你是 AI coding agent，再读 [`BOT-CONTRIBUTING.md`](../BOT-CONTRIBUTING.md)
 

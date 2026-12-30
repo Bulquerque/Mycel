@@ -15,6 +15,12 @@ class DocsIndexTest(unittest.TestCase):
             self.assertEqual(paths.count(path), 1, path)
         self.assertFalse(any(path.endswith((".zh-CN.md", ".zh-TW.md")) for path in paths))
 
+    def test_protocol_sources_in_english_index(self):
+        paths = [e.path for e in index.collect_entries() if e.category.key == "protocol"]
+        for name in ("PROTOCOL.en.md", "WIRE-PROTOCOL.en.md", "SPEC-ISSUES.md"):
+            self.assertEqual(paths.count("docs/protocol/" + name), 1, name)
+        self.assertFalse(any(path.endswith((".zh-CN.md", ".zh-TW.md")) for path in paths))
+
     def test_reader_sources_in_english_index(self):
         reader = [e for e in index.collect_entries() if e.category.key == "reader"]
         paths = [entry.path for entry in reader]

@@ -146,17 +146,21 @@ try {
   await page.setViewportSize({ width: 360, height: 760 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
   await page.setViewportSize({ width: 1280, height: 720 })
-  await page.route('**/manifest.json', async route => {
-    const response = await route.fetch()
-    const catalog = await response.json()
-    catalog.collections.find(c => c.id === 'protocol').documents[0].revisions[0].git_commit = '0'.repeat(40)
-    await route.fulfill({ response, json: catalog })
-  })
-  await page.reload()
-  await page.locator('.verify').click()
-  await page.locator('[data-state="failed"]').waitFor()
-  assert.match(await page.getByRole('status').textContent(), /Git/)
-  await page.unroute('**/manifest.json')
+  // Both paths are valid, but swapping in today's path must break the signed provenance.
+  for (const override of [{ git_commit: '0'.repeat(40) }, { git_path: 'docs/protocol/PROTOCOL.en.md' }]) {
+    await page.route('**/manifest.json', async route => {
+      const catalog = structuredClone(manifest)
+      const revisions = catalog.collections.find(c => c.id === 'protocol').documents[0].revisions
+      Object.assign(revisions[0], override)
+      await route.fulfill({ json: catalog })
+    })
+    await page.reload()
+    await page.locator('aside a[href="' + original({ ...first, ...override }) + '"]').waitFor()
+    await page.locator('.verify').click()
+    await page.locator('[data-state="failed"]').waitFor()
+    assert.match(await page.getByRole('status').textContent(), /Git/)
+    await page.unroute('**/manifest.json')
+  }
   await page.route('**/*-evidence.json', async route => {
     const response = await route.fetch()
     const index = await response.json()

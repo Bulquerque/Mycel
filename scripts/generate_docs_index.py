@@ -43,7 +43,6 @@ CATEGORIES: tuple[Category, ...] = (
             "docs/development/IMPLEMENTATION-CHECKLIST*.md",
             "docs/development/RUST-WORKSPACE.md",
             "SECURITY.md",
-            "SPEC-ISSUES.md",
             "docs/DEV-SETUP*.md",
             "docs/FEATURE-REVIEW-CHECKLIST*.md",
             "docs/MYCEL-*.md",
@@ -61,8 +60,8 @@ CATEGORIES: tuple[Category, ...] = (
     Category(
         key="protocol",
         title="Protocol",
-        description="Core protocol and wire-level reference documents.",
-        patterns=("PROTOCOL*.md", "WIRE-PROTOCOL*.md"),
+        description="Core protocol, wire format and specification issues.",
+        patterns=("docs/protocol/*.md",),
     ),
     Category(
         key="profiles",
