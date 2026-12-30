@@ -41,7 +41,7 @@ The [exporter](../reader-export/src/groups.rs) combines the original signed samp
 
 A profile link follows the exported selection. **固定連結** and **複製段落連結** point directly to the displayed revision. Try copying the North Bank passage, switching to South Bank and reopening the copied URL. It still shows 𠮷野。 even if the profile resource is unavailable.
 
-The browser verifies the selected text and its ancestry. The selector runs at build time. A selection alone says nothing about consensus, acceptance or pending edits. Those rules belong to R0.10–R0.11.
+The browser verifies the selected text and its ancestry. The selector runs at build time. Both aliases share one `policy_hash`. The preview shows two fictional selections. [R0.10](../../docs/reader/ACCEPTANCE.en.md#r010-reading-the-labels) explains the distinction between a selection and a profile's accepted head, including a case where both groups select the same revision with zero support.
 
 ## Protocol import
 

@@ -132,7 +132,9 @@ This lookup loads `b.json`. A pinned tab remains on `a.json`. Copy the resolved 
 | `no_eligible_head` | null | Explain the exclusions. |
 | `blocked` | null | Explain review delay or freeze. |
 
-Each exclusion contains `revision_id` and a text `reason`. Pending proposals use an array of revision IDs, with null for unassessed and an empty array for assessed with none pending. R0.10–R0.11 define acceptance rules. Never infer consensus from a winning score, call every unselected edit pending or claim a tie-break reason unsupported by Core.
+Each exclusion contains `revision_id` and a text `reason`. Pending proposals use an array of revision IDs, with null for unassessed and an empty array for assessed with none pending.
+
+[R0.10](docs/reader/ACCEPTANCE.en.md#r010-reading-the-labels) defines the evidence for accepted heads, structural tips and pending proposals. Reader profile IDs are document-local lookup names. A v0.1 acceptance claim requires an unambiguous mapping to the governing protocol `policy_hash` and a reproducible decision. Never infer consensus from a winning score, call every unselected edit pending or claim a tie-break reason unsupported by Core.
 
 In the [R0.9 preview](apps/reader/README.md#fictional-groups), `north` and `south` share one document history. Each resolves to a different child of the same original. Only the `selected` outcome is implemented for this fixture. The address bar keeps the profile route while citation links pin the resolved revision and `blk:line`. A fixed passage does not fetch profile results. The browser checks the dataset, document and profile IDs before resolving the selected revision.
 

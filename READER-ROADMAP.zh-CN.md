@@ -36,7 +36,7 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](ROADMAP.zh-CN.md)与[实�
 - [x] R0.7 — 记录每份底本的来源、转录方式与再分发授权。 [转录与授权（英文）](docs/reader/DAODEJING-01.en.md#r07-transcription-and-redistribution)
 - [x] R0.8 — 导入协议规格历史版本，保留原始提交标识符。 [导入说明（英文）](apps/reader/README.md#protocol-import)
 - [x] R0.9 — 建立两个明确标为虚构、共用同一修订历史的团体。 [虚构团体（英文）](apps/reader/README.md#fictional-groups)
-- [ ] R0.10 — 说明认可版本、修订图末端与待审提案的区别。
+- [x] R0.10 — 说明认可版本、修订图末端与待审提案的区别。 [认可、末端与待审提案实例（英文）](docs/reader/ACCEPTANCE.en.md#r010-reading-the-labels)
 - [ ] R0.11 — 定义支持、撤回支持与修订待审时的预期结果。
 
 **验收条件** · 从干净的工作目录启动，取得两组文本及其来源。
