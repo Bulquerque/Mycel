@@ -2,12 +2,13 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { checkPassage, collectionIndex, readManifest, readPassage, ReaderError, type CollectionIndex, type Passage } from './data'
 import { Collections, SourceLinks } from './collections'
+import { RevisionPicker } from './revision'
 import { ReadingText } from './navigation'
 import './reader.css'
 import './collections.css'
 
 function Edition({ passage, line }: { passage: Passage, line: number }) {
-  const { selected, data, source, route, pinned, revision, versions, profiles, decision } = passage
+  const { selected, data, source, pinned, revision, versions, profiles, decision } = passage
   const citation = line ? pinned + '?line=' + line : pinned
   const commit = revision.git_commit
   const edition = passage.transcription
@@ -50,19 +51,12 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
         <span>{position + 1} / {versions.length}</span>
       </div>
       <h1>Mycel Protocol</h1>
-      <label htmlFor="version">選擇修訂版本</label>
-      <select id="version" value={route} onChange={event => { location.hash = event.target.value }}>
-        {versions.slice().reverse().map(item =>
-          <option value={item.route} key={item.id}>{item.git_commit?.slice(0, 7)} · {item.git_subject}</option>)}
-      </select>
+      <RevisionPicker passage={passage}/>
       {actions}
       <ReadingText passage={passage} line={line}/>
     </section> : edition ? <section className="chapter">
       <div className="folio"><span>道德經　/　第一章</span><span>數位轉錄</span></div>
-      <label htmlFor="edition">選擇底本</label>
-      <select id="edition" value={route} onChange={event => { location.hash = event.target.value }}>
-        {versions.map(item => <option value={item.route} key={item.id}>{item.label}</option>)}
-      </select>
+      <RevisionPicker passage={passage}/>
       <h1>{edition.label}</h1>
       <ReadingText passage={passage} line={line}/>
       {actions}
@@ -73,6 +67,7 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
         {profiles.map(p => <a key={p.id} href={p.route}
           aria-current={p.id === decision?.profile_id ? 'page' : undefined}>{p.label}</a>)}
       </nav>
+      <RevisionPicker passage={passage}/>
       <article>
         <small>{decision ? decision.label + ' 的選擇' : '固定版本'}</small>
         <h1 data-block={selected.block_id}>{selected.content}</h1>
@@ -97,7 +92,6 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
             <code>{commit}</code></a></dd>
           <dd>{revision.git_subject}</dd>
         </>}
-        <dt>修訂識別碼</dt><dd><code>{data.revision_id}</code></dd>
         <dt>狀態雜湊</dt><dd><code>{data.state_hash}</code></dd>
       </dl>
       <button className="verify" disabled={status === 'checking'} onClick={verify}>

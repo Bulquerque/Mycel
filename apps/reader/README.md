@@ -1,4 +1,4 @@
-# Mycel Reader · R1.2
+# Mycel Reader · R1.3
 
 Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revisions of the Mycel specification. Open a fixed passage and verify its imported text and source record in your browser.
 
@@ -45,6 +45,16 @@ The **測試文集** tab (`#/demo`) keeps the [synthetic example](../reader-expo
 - Choose **複製段落連結** to save the highlighted location. Reopening the [fixed link](../../READER-API.en.md#2-read-a-fixed-passage) restores the revision and location. Choosing another revision starts at the top of its own text.
 
 The Reader builds the menu from each revision's text. It uses Markdown headings at levels 2–6 outside fenced code for the specification and nonblank lines for chapter 1. Moving within a block preserves the verification result. Verification covers the entire signed block, including the text outside the highlight. The [navigation checks](smoke-navigation.mjs) exercise the clipboard, browser history, reloads and the original text.
+
+## Select a revision
+
+1. In **協定歷史**, use **複製識別碼** to copy the full Mycel revision ID (`rev:` followed by 64 hexadecimal digits). **上一版** opens the previous import and **下一版** opens the next one. The menu lists newer imports first and shows a short ID beside each commit subject. **Git 提交** in the sidebar links to the original Git snapshot.
+2. Choose **查找版本**, paste the full ID and press Enter to reopen that revision at the start of the block. Lookup matches one exact ID within the current document. A partial ID, Git SHA or ID from another document leaves the current reading in place. For a specific heading or line, use **複製段落連結** instead.
+3. After changing revisions, check the ID beside the picker and run **驗證此版本** again. Each verification result belongs to the revision you checked.
+
+For **道德經**, select a transcription by name or look up its ID. Each transcription has its own independent root. In **測試文集**, looking up a group's current revision by ID opens a fixed reading, independent of future group choices.
+
+The [revision checks](smoke-revision.mjs) compare all 23 protocol selections with their exported text, check full IDs and fixed links for both collections and the demo, and exercise clipboard lookup and browser history.
 
 ## R0 collection checks
 

@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { checkId, checkRevisions } from './smoke-revision.mjs'
 import { checkChapter, checkSections } from './smoke-navigation.mjs'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
@@ -129,6 +130,7 @@ try {
   if (process.env.SPEC_SCREENSHOT) await page.screenshot({ path: process.env.SPEC_SCREENSHOT })
   await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base.origin })
   await checkSections(page, requests)
+  await checkRevisions(page, releases, chapter.revisions[0].id, json)
   const first = releases[0]
   await page.locator('#version').selectOption({ index: releases.length - 1 })
   await page.locator('aside a[href="' + original(first) + '"]').waitFor()
@@ -168,6 +170,7 @@ try {
   await page.goto("about:blank")
   requests.length = 0
   await page.goto(fixed)
+  await checkId(page, revision.id)
   const line = page.locator('[data-block="blk:line"]')
   assert.equal(await line.textContent(), nested.content)
   assert.ok(!requests.some(url => url.endsWith('.wasm') || url.endsWith('.bin')))
@@ -184,6 +187,7 @@ try {
   for (const [i, profile] of demo.profiles.entries()) {
     await page.getByRole('link', { name: profile.label }).click()
     await page.locator('.groups [aria-current][href$="/' + profile.id + '"]').waitFor()
+    await checkId(page, choices[i])
     assert.equal(await line.textContent(), ['𠮷野。', '吉野。'][i])
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
     await page.locator('.verify').click()
@@ -254,6 +258,7 @@ try {
     for (const [key, url] of Object.entries(edition)) {
       if (key.endsWith('url')) assert.equal(await page.locator('aside a[href="' + url + '"]').count(), 1)
     }
+    await checkId(page, entry.id)
     await checkChapter(page, i, text)
     await page.reload()
     assert.equal(await page.locator('.reading-text [aria-current] .stop-title').textContent(), text.split('\n').at(-1))

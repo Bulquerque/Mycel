@@ -75,12 +75,12 @@ select { color: inherit; font: inherit; width: 100%; padding: 10px; border: 1px 
 .groups a { padding: 9px 10px; font-size: 14px; text-decoration: none; border-radius: 5px; }
 .groups a:hover { background: #edf2e9; }
 .groups a[aria-current] { background: var(--ink); color: white; }
-.groups + article { padding: clamp(32px, 6vh, 76px) 0; }
+.groups ~ article { padding: clamp(32px, 6vh, 76px) 0; }
 .actions { flex-wrap: wrap; gap: 8px; }
 .actions a { font-size: 13px; text-underline-offset: 4px; }
 
 .chapter { min-width: 0; }
-.chapter label { margin-top: 20px; }
+.chapter .revisions, .groups + .revisions { margin-top: 16px; }
 .chapter h1 { font-size: clamp(23px, 3vw, 34px); letter-spacing: .03em; }
 .chapter [data-block] {
   white-space: pre-wrap;
@@ -91,11 +91,11 @@ select { color: inherit; font: inherit; width: 100%; padding: 10px; border: 1px 
 .references { display: flex; flex-wrap: wrap; gap: 12px; text-underline-offset: 4px; }
 
 .outline { background: #f2f5ef; border: 1px solid var(--rule); border-radius: 6px; padding: 12px; scroll-margin-top: 12px; }
-.outline-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 14px; }
-.outline-bar strong { margin-right: auto; }
-.outline-bar button { border: 0; padding: 7px; color: var(--ink); }
-.outline-bar button:disabled { cursor: default; color: #738479; }
-.outline-bar button:enabled:hover { background: #dfe9de; }
+.revision-bar, .outline-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 14px; }
+.revision-bar strong, .outline-bar strong { margin-right: auto; }
+.revision-bar button, .outline-bar button { border: 0; padding: 7px; color: var(--ink); }
+.revision-bar button:disabled, .outline-bar button:disabled { cursor: default; color: #738479; }
+.revision-bar button:enabled:hover, .outline-bar button:enabled:hover { background: #dfe9de; }
 .outline select { margin-top: 6px; font-size: 14px; text-overflow: ellipsis; }
 .protocol .reading-text {
   position: relative;
@@ -116,4 +116,25 @@ select { color: inherit; font: inherit; width: 100%; padding: 10px; border: 1px 
   .outline-bar strong { width: 100%; }
   .outline-bar { justify-content: space-between; }
   .outline { padding: 10px; }
+}
+
+.revision-bar { margin: 6px 0; }
+.revision-bar label { margin: 0 auto 0 0; }
+.revision-bar button { font-size: 13px; padding: 6px; }
+.revision-id { display: block; color: var(--ink); user-select: all; }
+.revisions select { text-overflow: ellipsis; font-size: 15px; }
+.revisions form { margin: 12px 0; }
+.revision-search { display: flex; gap: 8px; }
+.revision-search input {
+  min-width: 0;
+  flex: 1;
+  font: 16px monospace;
+  border: 1px solid #a6bdb0;
+  border-radius: 5px;
+  padding: 8px;
+}
+.revisions [role="alert"] { color: #96301d; }
+@media (max-width: 380px) {
+  .revision-bar { gap: 0; }
+  .revision-bar strong { font-size: 13px; }
 }
