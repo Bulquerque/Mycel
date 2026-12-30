@@ -952,6 +952,42 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             self.load_next_work_items_markdown(agent_uid, 1),
         )
 
+    def test_pr_review_recurs_independently_of_planning_edits(self) -> None:
+        self.install_plan_refresh_checker()
+        self.write_plan_refresh_surfaces()
+        self.init_git_repo()
+
+        def check(expected: int, code: int) -> None:
+            head = self.run_git("rev-parse", "HEAD").stdout.strip()
+            context = {"repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": head,
+                       "pull_requests": [3], "pr_details": [
+                           {"number": 3, "author": "contributor", "title": "fix", "draft": False}]}
+            result = subprocess.run(
+                [sys.executable, "scripts/check-plan-refresh.py", "--json", "--github-context", "-"],
+                input=json.dumps(context), cwd=self.root, capture_output=True, text=True)
+            self.assertEqual(code, result.returncode, result.stdout)
+            data = json.loads(result.stdout)
+            self.assertEqual(["pr"] if code else [], data["due_surfaces"])
+            self.assertEqual([3], data["pr_review"]["external"])
+            pr = next(s for s in data["surfaces"] if s["name"] == "pr")
+            self.assertEqual(expected, pr["commit_count"])
+            self.assertEqual(max(0, 10 - expected), pr["remaining_commits"])
+
+        for index in range(9):
+            self.run_git("commit", "--allow-empty", "-m", f"progress {index}")
+        check(9, 0)
+        for edition in (self.root / "docs").glob("*/*.md"):
+            edition.write_text("Updated\n", encoding="utf-8")
+        self.run_git("commit", "-am", "refresh planning docs")
+        check(10, 1)
+        self.run_git("commit", "--allow-empty", "-m", "another change")
+        check(11, 1)
+        self.run_git("commit", "--allow-empty", "-m", "regular work\n\nSync-PR: checked")
+        check(0, 0)
+        for index in range(10):
+            self.run_git("commit", "--allow-empty", "-m", f"next {index}")
+        check(10, 1)
+
     def test_plan_refresh_detects_stale_simplified_chinese_editions(self) -> None:
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
@@ -1011,7 +1047,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             (
                 "目前 sync cadence：sync doc 已到期（30/30 commits）、"
                 "sync issue 已到期（30/30 commits）、"
-                "sync web 尚未到期（30/50 commits，還有 20 commits）"
+                "sync web 尚未到期（30/50 commits，還有 20 commits）、"
+                "sync pr 已到期（30/10 commits）"
             ),
             cadence_item["text"],
         )

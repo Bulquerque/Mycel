@@ -17,7 +17,8 @@ Use these terms consistently:
 - `sync doc`: Markdown-only sync. This covers planning/public-summary `.md` files such as `docs/project/ROADMAP.*`, `docs/development/IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and any related README wording.
 - `sync web`: GitHub Pages-only sync. This covers Pages HTML summary surfaces such as `pages/progress.html`, localized progress pages, and non-issue landing-page wording. A `sync web` batch is only complete when every maintained language variant of the touched Pages surface is updated together.
 - `sync issue`: GitHub Issues only.
-- `sync plan`: the full sync. This means `sync doc` + `sync web` + `sync issue`. Any multilingual completeness rule that applies to a component sync target also applies to `sync plan`.
+- `sync pr` — Read-only review of external pull requests, including drafts.
+- `sync plan`: the full sync. This means `sync doc` + `sync web` + `sync issue` + `sync pr`. Any multilingual completeness rule that applies to a component sync target also applies to `sync plan`.
 
 ## 1. Scope
 
@@ -268,6 +269,7 @@ Ownership:
 - review affected docs in the same change and leave a planning note if another agent must follow up
 - `sync doc` is due at 30 commits
 - `sync issue` is due at 30 commits
+- Check `sync pr` every 10 first-parent commits since the last `Sync-PR: checked` line in a commit message. Planning edits do not reset this count. Review [external candidates](AGENT-ENVIRONMENT.md#pull-request-review) before picking overlapping work. After successful triage, include the marker in the next ordinary commit. Leave the review due if data is incomplete.
 - `sync web` is due at 50 commits
 
 If it reports `due`, refresh the reported surfaces:

@@ -38,6 +38,9 @@ A shell cannot discover the host's connected accounts. The host must call its au
   "issues": [12, 13],
   "external_only": [13, 7],
   "pull_requests": [15],
+  "pr_details": [
+    {"number": 15, "author": "example-contributor", "title": "Clarify fixture names", "draft": false}
+  ],
   "runs": [
     {
       "workflowName": "CI",
@@ -51,7 +54,7 @@ A shell cannot discover the host's connected accounts. The host must call its au
 
 When fetching runs for a commit on `main`, explicitly set `event=push`. A connector may default to `pull_request` and return an empty list even for a failed push. Match the `CI` workflow to the queried SHA and inspect failed jobs before reporting the result.
 
-Supply up to 20 recent issue and PR numbers, plus completed CI runs newest first. Omit optional fields when a lookup is unavailable. Use `[]` for a successful lookup that found nothing. A missing CI result is never a passing check. Never include credentials or session data. The report conveys observations only. Neither local connector command writes a GitHub ref.
+Supply up to 20 recent issue numbers, all open PRs and completed CI runs newest first. Omit optional fields when a lookup is unavailable. Use `[]` for a successful lookup that found nothing. A missing CI result is never a passing check. Never include credentials or session data. The report conveys observations only. Neither local connector command writes a GitHub ref.
 
 ### Issue selection
 
@@ -60,6 +63,14 @@ For a connector report, fetch **all** open issues labeled `external-only` separa
 Use `internal_issues` for internal selection. The example yields `[12]` and an `external_only_count` of 2, including the older reservation #7. The unfiltered `issues` field is for context. Check ownership and scope before starting. If the reservations are unknown, the candidate list and count are null. Check GitHub before choosing a task.
 
 For `sync issue`, refresh the report and check `issue_notice`. Fewer than three open reservations triggers a reminder. An unknown count calls for verification. Coordinated startup and later `begin` calls also capture the list for filtering numbered handoff steps. Refresh it before acting on an older suggestion.
+
+### Pull request review
+
+Read every page of open PRs, including drafts. Provide all numbers in `pull_requests` and one `pr_details` row per number. Use the GitHub login as `author`. For a confirmed empty result send both arrays empty. Omit incomplete data. Both solo and coordinated startup report `pr_review`. Use `external` as the review queue, with `drafts` as a subset. Missing or mismatched metadata produces `unknown`. Recheck on GitHub before concluding that the queue is empty.
+
+The initial filter excludes `ctf2090`, `Mycel-agent`, Dependabot, Renovate and routine GitHub Actions maintenance. Check source, diff and linked issues for ambiguous candidates. An unfamiliar bot or a dependency label alone does not disqualify a contribution. Review new external work first, including submissions against `external-only`. Keep drafts visible without treating them as ready to merge. Avoid repeat notices for the same PR number.
+
+When `sync pr` is due, `python3 scripts/check-plan-refresh.py` queries the verified CLI. With a connector run `python3 scripts/check-plan-refresh.py --github-context REPORT --json` using fresh data matching HEAD. Check the output even when the exit code is 1, which can mean a review is due. Follow the [checkpoint rule](../AGENTS.md#external-pr-review) only after successful triage. If the checkpoint is outside shallow history, review now. This read-only check and the separate private notification schedule do not write to GitHub.
 
 ### Publish through the connector
 

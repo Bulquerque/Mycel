@@ -81,17 +81,81 @@ def issue_selection(report: dict) -> dict:
             "internal_issues": internal, "issue_notice": notice}
 
 
-def coordinated_selection(root: Path, connector: dict | None) -> dict:
+def open_prs(root: Path, env: dict) -> dict:
+    """Read every page, including drafts. Only pass typed metadata to the classifier."""
+    raw = probe([
+        "gh", "api", "--paginate", f"repos/{REPOSITORY}/pulls?state=open&per_page=100",
+        "--jq", "map({number, author: .user.login, title, draft}) | @json",
+    ], root, env)
+    if not raw:
+        return {}
+    rows = []
+    for line in raw.splitlines():
+        try:
+            page = json.loads(line)
+        except ValueError:
+            return {}
+        if not isinstance(page, list) or not all(valid_pr(row) for row in page):
+            return {}
+        rows.extend(page)
+    return {"pull_requests": [row["number"] for row in rows], "pr_details": rows}
+
+
+def valid_pr(row: object) -> bool:
+    return (isinstance(row, dict) and type(row.get("number")) is int and row["number"] > 0
+            and isinstance(row.get("author"), str) and bool(row["author"].strip())
+            and isinstance(row.get("title"), str) and isinstance(row.get("draft"), bool))
+
+
+def pr_review(report: dict) -> dict:
+    """Triage by provenance. Unknown bots and ambiguous CI contributions stay visible."""
+    rows = report.get("pr_details")
+    unknown = {"status": "unknown", "external": None, "drafts": None, "excluded": None}
+    if "pull_requests" not in report or not isinstance(rows, list) or not all(valid_pr(row) for row in rows):
+        return unknown
+    numbers = {row["number"] for row in rows}
+    if len(numbers) != len(rows) or numbers != set(report["pull_requests"]):
+        return unknown
+    external, drafts, excluded = [], [], []
+    for row in rows:
+        author = row["author"].strip().casefold()
+        number = row["number"]
+        routine_ci = author == "github-actions[bot]" and re.match(
+            r"^(?:(?:ci|chore|build)(?:\([^)]*\))?:\s*)?"
+            r"(?:bump |(?:update|refresh|sync|regenerate) (?:dependencies|lockfiles?|generated |artifacts?|snapshots?))",
+            row["title"].strip(), re.I,
+        )
+        if author in {"ctf2090", ACTOR.casefold(), "dependabot[bot]", "renovate[bot]"} or routine_ci:
+            excluded.append(number)
+        else:
+            external.append(number)
+            if row["draft"]:
+                drafts.append(number)
+    return {"status": "ok", "external": external, "drafts": drafts, "excluded": excluded}
+
+
+def review_open_prs(root: Path, connector: dict | None) -> dict:
     if connector is not None:
-        return issue_selection(connector)
+        return pr_review(connector)
     env = cli_environment()
     if shutil.which("gh") and github_login(root, env) == ACTOR:
-        return issue_selection(open_issues(root, env))
-    return issue_selection({})
+        return pr_review(open_prs(root, env))
+    return pr_review({})
+
+
+def coordinated_selection(root: Path, connector: dict | None) -> dict:
+    if connector is not None:
+        report = connector
+    else:
+        env = cli_environment()
+        report = {}
+        if shutil.which("gh") and github_login(root, env) == ACTOR:
+            report = {**open_issues(root, env), **open_prs(root, env)}
+    return {**issue_selection(report), "pr_review": pr_review(report)}
 
 
 def print_selection(result: dict) -> None:
-    for key in ("external_only", "external_only_count", "internal_issues", "issue_notice"):
+    for key in ("external_only", "external_only_count", "internal_issues", "issue_notice", "pr_review"):
         if result[key] is not None:
             print(f"{key}: {result[key]}")
 
@@ -107,10 +171,7 @@ def cli_report(root: Path, env: dict, task: str) -> dict:
             return rows
         return None
 
-    data = open_issues(root, env)
-    rows = query("pr", "list", "--state", "open", "--json", "number")
-    if rows is not None:
-        data["pull_requests"] = [r["number"] for r in rows if type(r.get("number")) is int]
+    data = {**open_issues(root, env), **open_prs(root, env)}
     if task != "doc":
         data["runs"] = query("run", "list", "--branch", "main", "--workflow", "CI",
                              "--status", "completed", "--json", ",".join(LATEST_CI_GH_FIELDS))
@@ -180,6 +241,7 @@ def discover(root: Path, task: str, *, offline: bool, connector: dict | None) ->
         "recent_commits": (git("log", "-3", "--oneline") or "").splitlines(),
         "branches": (git("branch", "--all", "--format=%(refname:short)") or "").splitlines(),
         **issue_selection(report),
+        "pr_review": pr_review(report),
         "issues": report.get("issues"), "pull_requests": report.get("pull_requests"),
         "latest_completed_ci": ci_result(root, task, report),
         "publication": route, "required_actor": ACTOR,

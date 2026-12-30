@@ -17,7 +17,8 @@
 - `sync doc`：只同步 Markdown。包含 `docs/project/ROADMAP.*`、`docs/development/IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md`，以及相關 README 文案。
 - `sync web`：只同步 GitHub Pages。包含 `pages/progress.html` 與各語系 landing pages 中不屬於 issue 入口的 HTML 摘要文案。
 - `sync issue`：只同步 GitHub Issues。
-- `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue`。所有涉及的多語版本須在同一批次更新。
+- `sync pr` — 唯讀檢查外部貢獻的 PR，包含草稿。
+- `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue` + `sync pr`。所有涉及的多語版本須在同一批次更新。
 
 ## 1. 適用範圍
 
@@ -266,6 +267,7 @@ python3 scripts/check-plan-refresh.py
 
 - `sync doc` 在 30 commits 時到門檻
 - `sync issue` 在 30 commits 時到門檻
+- `sync pr` 從最近一次提交訊息中獨立成行的 `Sync-PR: checked` 起算，沿主線第一父提交每 10 次檢查一次。更新規劃文件不會重設計數。優先檢查[外部 PR](AGENT-ENVIRONMENT.md#pull-request-review)，避免重複開發。成功檢查後，在下一筆正常提交加上標記。資料不完整時保留到期提醒。
 - `sync web` 在 50 commits 時到門檻
 
 若它回報 `due`，則在下一個 planning-sync batch 更新被點名的表面：

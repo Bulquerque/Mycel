@@ -766,23 +766,24 @@ def build_sync_cadence_next_work_item(
             or not isinstance(remaining, int)
         ):
             raise WorkCycleError("sync cadence contains an incomplete surface")
+        distance = raw_surface.get("commit_count", highest_distance)
         if status == "due":
             due_names.append(name)
             if locale == "zh-TW":
                 surface_summaries.append(
-                    f"sync {name} 已到期（{highest_distance}/{threshold} commits）"
+                    f"sync {name} 已到期（{distance}/{threshold} commits）"
                 )
             else:
                 surface_summaries.append(
-                    f"sync {name} is due ({highest_distance}/{threshold} commits)"
+                    f"sync {name} is due ({distance}/{threshold} commits)"
                 )
         elif locale == "zh-TW":
             surface_summaries.append(
-                f"sync {name} 尚未到期（{highest_distance}/{threshold} commits，還有 {remaining} commits）"
+                f"sync {name} 尚未到期（{distance}/{threshold} commits，還有 {remaining} commits）"
             )
         else:
             surface_summaries.append(
-                f"sync {name} is not due ({highest_distance}/{threshold} commits, {remaining} remaining)"
+                f"sync {name} is not due ({distance}/{threshold} commits, {remaining} remaining)"
             )
 
     if locale == "zh-TW":
@@ -1875,6 +1876,8 @@ def close_cycle(args: argparse.Namespace, agent: dict, guard_result: dict, label
     sync_cadence = load_sync_cadence() if task == "doc" or changed else None
     if sync_cadence is not None:
         print(f"sync_cadence: {sync_cadence['status']}")
+        if sync_cadence.get("pr_review") is not None:
+            print("pr_review: " + json.dumps(sync_cadence["pr_review"]))
     snapshot = load_git_state_snapshot(agent_uid, latest_batch) or {}
     same_role_handoff = internal_handoff(same_role_handoff, snapshot.get("external_only"))
     next_work_items_spec, next_work_items_markdown = write_next_work_items_outputs(

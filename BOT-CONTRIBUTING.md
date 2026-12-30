@@ -75,7 +75,8 @@ The JSON output includes:
 - `highest_commit_distance`
 - `remaining_commits`
 - `checks[]`
-- `surfaces[]` with `doc`, `issue`, and `web` thresholds/status
+- `surfaces[]` with `doc`, `issue`, `web` and `pr` thresholds, commit counts and status
+- `pr_review` with [external PR candidates](docs/AGENT-ENVIRONMENT.md#pull-request-review) when checked
 - `due_surfaces[]`
 - `error` when the script itself cannot complete
 

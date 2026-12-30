@@ -100,6 +100,35 @@ class ColdStartTest(unittest.TestCase):
                                      report=self.report)["latest_completed_ci"])
         self.assertFalse((self.root / ".agent-local").exists())
 
+    def test_pr_review_keeps_independent_agents_and_drafts(self):
+        examples = [
+            ("ctf2090", "work"), ("mycel-Agent", "docs"), ("dependabot[bot]", "ci: bump npm"),
+            ("renovate[bot]", "update lockfile"), ("github-actions[bot]", "chore: update dependencies"),
+            ("outside[bot]", "Fix #83"), ("reader", "Improve CI"), ("github-actions[bot]", "Fix replay"),
+        ]
+        rows = [{"number": n, "author": author, "title": title, "draft": n == 6}
+                for n, (author, title) in enumerate(examples, 1)]
+        report = {**self.report, "pull_requests": list(range(1, 9)), "pr_details": rows}
+        result = self.start("--github-context", "-", report=report)
+        self.assertEqual({"status": "ok", "external": [6, 7, 8], "drafts": [6],
+                          "excluded": [1, 2, 3, 4, 5]}, result["pr_review"])
+        for details in ([], rows[:-1], rows + [rows[0]], [{**rows[0], "author": None}] + rows[1:]):
+            self.assertEqual("unknown", environment.pr_review({**report, "pr_details": details})["status"])
+        self.assertIsNone(environment.pr_review(self.report)["external"])
+        self.assertEqual([], environment.pr_review({"pull_requests": [], "pr_details": []})["external"])
+
+    def test_pr_pages_are_complete_or_unknown(self):
+        rows = [{"number": n, "author": "dependabot[bot]", "title": "bump", "draft": False}
+                for n in range(1, 22)]
+        pages = json.dumps(rows) + "\n" + json.dumps([{**rows[0], "number": 22, "author": "dev[bot]"}])
+        with patch.object(environment, "probe", return_value=pages) as probe:
+            result = environment.pr_review(environment.open_prs(self.root, {}))
+        self.assertIn("--paginate", probe.call_args.args[0])
+        self.assertEqual([22], result["external"])
+        for raw in (None, "", pages + "\ninvalid", "[{}]"):
+            with patch.object(environment, "probe", return_value=raw):
+                self.assertEqual({}, environment.open_prs(self.root, {}))
+
     def test_external_only_is_not_an_internal_candidate(self):
         report = {**self.report, "issues": [83, 77, 84], "external_only": [83, 84, 3]}
         result = self.start("--github-context", "-", report=report)
