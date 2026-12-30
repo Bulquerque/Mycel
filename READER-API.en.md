@@ -4,7 +4,7 @@
 
 A reader saves a link to **𠮷野**. A fictional group later selects **吉野**. Reopening the first link must still show the original two characters. This example follows both requests through one published dataset.
 
-The examples use a synthetic document, abbreviated object IDs and invented source notes. They illustrate the wire format. They cannot serve as signed test vectors. R0.5 supplies the implementation and smoke test. R0.6–R0.9 supply the actual collections and profiles.
+The examples use a synthetic document, abbreviated object IDs and invented source notes. They illustrate the wire format. They cannot serve as signed test vectors. The [local preview](apps/reader/README.md#r0-collection-checks) includes both collections and a fictional profile fixture.
 
 ## Transport and versions
 
@@ -48,7 +48,7 @@ The examples use a synthetic document, abbreviated object IDs and invented sourc
 }
 ```
 
-Resolve collection, document and revision by exact membership in that order. Source IDs are local to a collection. Profile IDs are unique within a document. Carry the original full Git commit ID on specification revisions and use null where inapplicable. The revision list is a lookup table. Its order conveys no preference. The R0 release manifest must expose both collections with source notes.
+Resolve collection, document and revision by exact membership in that order. Source IDs are local to a collection. Profile IDs are unique within a document. Carry the original full Git commit ID on specification revisions and use null where inapplicable. The revision list is a lookup table. Its order conveys no preference. The R0 manifest lists `protocol` and `daodejing` with source notes alongside `demo`. The three chapter 1 readings share `doc:daodejing-01` and `blk:source` with separate parentless revisions. Each signed patch carries the [source record](docs/reader/daodejing-01.sources.json) in `metadata.source`. Keep the credit, links, reuse terms and transcription notes with the text.
 
 The [R0.8 protocol import](apps/reader/README.md#protocol-import) adds `git_path` and `git_subject` to each specification revision entry. The client compares these fields and `git_commit` with replayed metadata. History nodes also carry `git_commit`. The exporter lists snapshots oldest first for navigation. No group selection follows from this order.
 
@@ -134,7 +134,7 @@ This lookup loads `b.json`. A pinned tab remains on `a.json`. Copy the resolved 
 
 Each exclusion contains `revision_id` and a text `reason`. Pending proposals use an array of revision IDs, with null for unassessed and an empty array for assessed with none pending.
 
-[R0.10](docs/reader/ACCEPTANCE.en.md#r010-reading-the-labels) defines the evidence for accepted heads, structural tips and pending proposals. Reader profile IDs are document-local lookup names. A v0.1 acceptance claim requires an unambiguous mapping to the governing protocol `policy_hash` and a reproducible decision. Never infer consensus from a winning score, call every unselected edit pending or claim a tie-break reason unsupported by Core.
+[R0.10](docs/reader/ACCEPTANCE.en.md#r010-reading-the-labels) defines the evidence for accepted heads, structural tips and pending proposals. Reader profile IDs are document-local lookup names. A v0.1 acceptance claim requires an unambiguous mapping to the governing protocol `policy_hash` and a reproducible decision. See the [R0.11 timeline](docs/reader/ACCEPTANCE.en.md#r011-support-and-pending-edits) for an example where a selected revision is also under review. Never infer consensus from a winning score, call every unselected edit pending or claim a tie-break reason unsupported by Core.
 
 In the [R0.9 preview](apps/reader/README.md#fictional-groups), `north` and `south` share one document history. Each resolves to a different child of the same original. Only the `selected` outcome is implemented for this fixture. The address bar keeps the profile route while citation links pin the resolved revision and `blk:line`. A fixed passage does not fetch profile results. The browser checks the dataset, document and profile IDs before resolving the selected revision.
 

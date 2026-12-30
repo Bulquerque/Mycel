@@ -6,6 +6,7 @@ import './reader.css'
 function Edition({ passage }: { passage: Passage }) {
   const { selected, data, source, route, pinned, revision, versions, profiles, decision } = passage
   const commit = revision.git_commit
+  const edition = passage.transcription
   const position = versions.findIndex(item => item.id === revision.id)
   const [status, setStatus] = useState('idle')
   const [message, setMessage] = useState('在瀏覽器中檢查簽章並重播修訂。')
@@ -50,6 +51,15 @@ function Edition({ passage }: { passage: Passage }) {
       </select>
       {actions}
       <pre data-block={selected.block_id}>{selected.content}</pre>
+    </section> : edition ? <section className="chapter">
+      <div className="folio"><span>道德經　/　第一章</span><span>數位轉錄</span></div>
+      <label htmlFor="edition">選擇底本</label>
+      <select id="edition" value={route} onChange={event => { location.hash = event.target.value }}>
+        {versions.map(item => <option value={item.route} key={item.id}>{item.label}</option>)}
+      </select>
+      <h1>{edition.label}</h1>
+      <p data-block={selected.block_id}>{selected.content}</p>
+      {actions}
     </section> : <section>
       <div className="folio"><span>測試文集　/　地名</span><span>共用修訂史</span></div>
       <nav className="groups" aria-label="虛構團體">
@@ -68,7 +78,18 @@ function Edition({ passage }: { passage: Passage }) {
     <aside>
       <h2>版本資訊</h2>
       <dl>
-        <dt>來源</dt><dd>{source.origin} · {source.rights}</dd>
+        <dt>來源</dt><dd>{source.origin}{!edition && ' · ' + source.rights}</dd>
+        {edition && <>
+          <dt>轉錄與署名</dt>
+          <dd>{edition.credit} {edition.transcription}</dd>
+          <dd className="references">
+            <a href={edition.url}>原文</a><a href={edition.notes_url}>編輯紀錄</a>
+            {edition.upstream_url && <a href={edition.upstream_url}>合編本</a>}
+            {edition.page_url && <a href={edition.page_url}>轉錄頁</a>}
+            <a href={edition.license_url}>CC BY-SA 4.0</a>
+          </dd>
+          <dt>再利用</dt><dd>{edition.rights}</dd>
+        </>}
         {commit && <>
           <dt>Git 提交</dt>
           <dd><a href={'https://github.com/MycelLayer/Mycel/blob/' + commit + '/' + revision.git_path}>
@@ -82,6 +103,7 @@ function Edition({ passage }: { passage: Passage }) {
         {status === 'checking' ? '驗證中…' : status === 'idle' ? '驗證此版本' : '重新驗證'}
       </button>
       <p role="status" data-state={status}>{message}</p>
+      {edition && <p>簽章可驗證匯入的轉錄與來源紀錄，無法證明古籍真偽。</p>}
       {decision && <p>此處驗證修訂與文字。團體選擇由匯出時的 Core 計算。</p>}
       {commit && <p>簽章來自 Mycel 匯入程序，無法證明原始 Git 作者的身分。</p>}
     </aside>
@@ -101,7 +123,7 @@ function Reader() {
         const item = await readPassage(location.hash)
         if (current !== request) return
         if (location.hash !== item.route) history.replaceState(null, '', item.route)
-        document.title = item.revision.git_commit ? 'Mycel Reader · 協定歷史' : 'Mycel Reader · 地名'
+        document.title = 'Mycel Reader · ' + (item.transcription?.label ?? (item.revision.git_commit ? '協定歷史' : '地名'))
         window.scrollTo(0, 0)
         setPassage(item)
       } catch (cause) {
@@ -122,7 +144,8 @@ function Reader() {
       </a>
       <nav aria-label="文集">
         <a href={import.meta.env.BASE_URL} aria-current={passage?.revision.git_commit ? 'page' : undefined}>協定歷史</a>
-        <a href="#/demo" aria-current={passage?.revision.git_commit === null ? 'page' : undefined}>測試文集</a>
+        <a href="#/daodejing" aria-current={passage?.cid === 'daodejing' ? 'page' : undefined}>道德經</a>
+        <a href="#/demo" aria-current={passage?.cid === 'demo' ? 'page' : undefined}>測試文集</a>
       </nav>
     </header>
     {passage ? <Edition key={passage.route} passage={passage}/> :

@@ -1,0 +1,133 @@
+{
+  "child": {
+    "author": "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A=",
+    "doc_id": "doc:places",
+    "parents": [
+      "rev:046a3a517ad5353e5f523a66c9cf14d323c540ec6e1333ae8919a3595d6ad65c"
+    ],
+    "patches": [
+      "patch:52074ad343e762945450674829d85f65b236c4b58adbe0dc63d4ed5eb327d42a"
+    ],
+    "revision_id": "rev:d52ecd6c9741651d92d5f20299f0995643f4f271b36a853656c192e52dee5cdf",
+    "signature": "sig:ed25519:zoaRTRBTF97oifUhzkyboUQcS7AwRgdEXzLQKhZSM6niUoJtnDA0alRDUWO6jZk4cf8kj4qWphD465h4Ema5DA==",
+    "state_hash": "hash:fdd3c4c1b4bbc8c2e9b7a2380dc25865985cff1cc7c41647df074dc63a101036",
+    "timestamp": 1700000070,
+    "type": "revision",
+    "version": "mycel/0.1"
+  },
+  "patch": {
+    "author": "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A=",
+    "base_revision": "rev:046a3a517ad5353e5f523a66c9cf14d323c540ec6e1333ae8919a3595d6ad65c",
+    "doc_id": "doc:places",
+    "ops": [
+      {
+        "block_id": "blk:line",
+        "new_content": "新𠮷野。",
+        "op": "replace_block"
+      }
+    ],
+    "patch_id": "patch:52074ad343e762945450674829d85f65b236c4b58adbe0dc63d4ed5eb327d42a",
+    "signature": "sig:ed25519:VG+QC6+woynfOoZVUQUWATMIeOpXOZEqa5ViislfWBtczHkKbURi6eWqkX2gxY71Qvqeo6+uLI9t7NG2YHJCDw==",
+    "timestamp": 1700000069,
+    "type": "patch",
+    "version": "mycel/0.1"
+  },
+  "profile": {
+    "admission_window_epochs": 0,
+    "effective_selection_time": 1700000050,
+    "epoch_seconds": 3600,
+    "epoch_zero_timestamp": 1700000000,
+    "min_valid_views_for_admission": 0,
+    "min_valid_views_per_epoch": 1,
+    "policy_hash": "hash:4b9fcf5c5dce75bfbd96de3c952a413f85f36aebdf3f169e4646b86bac9ee5cb",
+    "view_admission": {
+      "admitted_keys": [
+        "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A="
+      ],
+      "mode": "admitted-only"
+    },
+    "weight_cap_per_key": 1
+  },
+  "views": [
+    {
+      "documents": {
+        "doc:places": "rev:a9cac13da92a84c4ed8f0b7a76ef1bd464c56e93c4bdd9d003617596d8120a20"
+      },
+      "maintainer": "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A=",
+      "policy": {
+        "accept_keys": [
+          "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A="
+        ],
+        "merge_rule": "manual-reviewed",
+        "preferred_branches": [
+          "main"
+        ]
+      },
+      "signature": "sig:ed25519:DxomS65oHD0HwaDreICpI7aBebv7QvwmMMM2BV2Csvnfk8sKIeQcQK/4ReZXVkQJ2DhEUReueW/6C+E9SS+GCQ==",
+      "timestamp": 1700000040,
+      "type": "view",
+      "version": "mycel/0.1",
+      "view_id": "view:c54adb8508f7dee3f8d837506a97e01fcae57e377e00fe7dd3c2c28eebef18d9"
+    },
+    {
+      "documents": {
+        "doc:mycel-protocol": "rev:cbc21c28f47817c096170f03e14043010baeff26bdf54661c615cb79f80be999"
+      },
+      "maintainer": "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A=",
+      "policy": {
+        "accept_keys": [
+          "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A="
+        ],
+        "merge_rule": "manual-reviewed",
+        "preferred_branches": [
+          "main"
+        ]
+      },
+      "signature": "sig:ed25519:vnrc3DhsNjA7Wt+DLy8SmeyyyfAhQlUhohz71COAE/Hl7Qoj2dU4IgH/IEAAaDm910IWU9TXw1hEIF8wwX91Aw==",
+      "timestamp": 1700000050,
+      "type": "view",
+      "version": "mycel/0.1",
+      "view_id": "view:d1a3aec8dd9078efe862df51d54539595d628baa3ace08a5ddeeed490d0ba9b9"
+    },
+    {
+      "documents": {
+        "doc:places": "rev:046a3a517ad5353e5f523a66c9cf14d323c540ec6e1333ae8919a3595d6ad65c"
+      },
+      "maintainer": "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A=",
+      "policy": {
+        "accept_keys": [
+          "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A="
+        ],
+        "merge_rule": "manual-reviewed",
+        "preferred_branches": [
+          "main"
+        ]
+      },
+      "signature": "sig:ed25519:mHSYmjh3wCW7LRzhXfcX4kZIY7T27Q0/WsVueg8VJJ188OqN74V/XFvIgz/TOHNzfjNxLob6hDd7h3fRgmIbAA==",
+      "timestamp": 1700000060,
+      "type": "view",
+      "version": "mycel/0.1",
+      "view_id": "view:86e2d23010af5afdf194d1e005143f607575dafc038328ae56e025026f55cb84"
+    },
+    {
+      "documents": {
+        "doc:places": "rev:a9cac13da92a84c4ed8f0b7a76ef1bd464c56e93c4bdd9d003617596d8120a20"
+      },
+      "maintainer": "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A=",
+      "policy": {
+        "accept_keys": [
+          "pk:ed25519:CHw+56NRE8Sd4obAtKJUZ3kpJIb6dp3e8X/l6k6HT+A="
+        ],
+        "merge_rule": "manual-reviewed",
+        "preferred_branches": [
+          "main"
+        ]
+      },
+      "signature": "sig:ed25519:Y3o53cCzQQ7OGqILgncBBrnEobBY+Xk9Ucq8LDpcRfLXw7YUB3EJOuIKJ0eywzhCNCMl7AZGrJqNv9ifP5WHAA==",
+      "timestamp": 1700000080,
+      "type": "view",
+      "version": "mycel/0.1",
+      "view_id": "view:233ed777fd2226e01223897926d310a5e07cb111196c699cf508f8e105c91045"
+    }
+  ]
+}

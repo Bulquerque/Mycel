@@ -1,4 +1,5 @@
 import assert from 'node:assert/strict'
+import { createHash } from 'node:crypto'
 import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
@@ -11,6 +12,15 @@ try {
   const json = async path => JSON.parse(await readFile('dist/' + path, 'utf8'))
   const manifest = await json('v1/manifest.json')
   const group = id => manifest.collections.find(collection => collection.id === id).documents[0]
+  const register = JSON.parse(await readFile('../../docs/reader/daodejing-01.sources.json', 'utf8'))
+  const chapter = group('daodejing')
+  const editions = manifest.collections.find(c => c.id === 'daodejing').sources
+  assert.deepEqual(editions, register.sources)
+  assert.equal(editions.length, 3)
+  assert.deepEqual(chapter.revisions.map(r => r.source_id), editions.map(e => e.id))
+  const roots = (await json(chapter.history)).nodes
+  assert.deepEqual(roots.map(n => n.revision_id), chapter.revisions.map(r => r.id))
+  assert.deepEqual(roots.map(n => n.parents), [[], [], []])
   const spec = group('protocol')
   const history = await json(spec.history)
   const releases = spec.revisions
@@ -182,6 +192,39 @@ try {
   await page.locator('.verify').click()
   await page.locator('[data-state="failed"]').waitFor()
   console.log('Missing block, altered patch and conflicting patch ID rejected')
+  await page.unroute('**/evidence.json')
+  await page.getByRole('link', { name: '道德經', exact: true }).click()
+  for (const [i, edition] of editions.entries()) {
+    const entry = chapter.revisions[i]
+    if (i) await page.locator('#edition').selectOption({ index: i })
+    await page.getByRole('heading', { name: edition.label, exact: true }).waitFor()
+    const text = await page.locator('.chapter [data-block]').textContent()
+    assert.equal(createHash('sha256').update(text).digest('hex'), edition.text_sha256)
+    assert.equal(Buffer.byteLength(text), edition.utf8_bytes)
+    assert.deepEqual(text.split('\n').map(s => [...s].length), edition.segment_scalars)
+    assert.ok(page.url().includes(encodeURIComponent(entry.id)))
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    const notes = await page.locator('aside').textContent()
+    for (const field of ['credit', 'transcription', 'rights']) assert.ok(notes.includes(edition[field]))
+    for (const [key, url] of Object.entries(edition)) {
+      if (key.endsWith('url')) assert.equal(await page.locator('aside a[href="' + url + '"]').count(), 1)
+    }
+    await page.reload()
+    assert.equal(await page.locator('.chapter [data-block]').textContent(), text)
+    await page.locator('.verify').click()
+    await page.locator('[data-state="passed"]').waitFor()
+  }
+  await page.route('**/manifest.json', async route => {
+    const response = await route.fetch()
+    const data = await response.json()
+    data.collections.find(c => c.id === 'daodejing').sources[2].credit = 'incorrect credit'
+    await route.fulfill({ response, json: data })
+  })
+  await page.reload()
+  await page.locator('.verify').click()
+  await page.locator('[data-state="failed"]').waitFor()
+  assert.match(await page.getByRole('status').textContent(), /轉錄來源/)
+  console.log('Three signed chapter 1 readings match the register. Altered credit rejected.')
 } finally {
   await browser?.close()
   await server.close()

@@ -1,0 +1,186 @@
+[
+  {
+    "patch": {
+      "author": "pk:ed25519:LXQnb9qv3Y0o4tWQIvjRd8sy7J/4dcBWtbqt8GP17mE=",
+      "base_revision": "rev:genesis-null",
+      "doc_id": "doc:daodejing-01",
+      "ops": [
+        {
+          "new_block": {
+            "attrs": {},
+            "block_id": "blk:source",
+            "block_type": "paragraph",
+            "children": [],
+            "content": "道可道，非常道，名可名，非常名；\n無名，天地之始，有名，萬物之母。\n故常無欲，以觀其妙，\n常有欲，以觀其徼；\n此兩者，同出而異名，同謂之玄。玄之又玄，眾妙之門。"
+          },
+          "op": "insert_block"
+        },
+        {
+          "metadata": {
+            "source": {
+              "credit": "王弼注本，中文維基文庫編者（含 Arthursilva）。經文節錄，未收注文。",
+              "id": "ddj-wang-bi",
+              "label": "道德經（王弼本）",
+              "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+              "notes_url": "https://zh.wikisource.org/w/index.php?oldid=364149",
+              "origin": "中文維基文庫《道德經 (王弼本)》上篇，一章。討論頁記載《四部備要》本及中國哲學書電子化計畫。",
+              "rights": "古籍正文依來源標示為公有領域。維基文庫轉錄中受保護的編輯貢獻依 CC BY-SA 4.0 再利用。本紀錄不涵蓋其他資料庫、校注或影像。",
+              "segment_scalars": [
+                16,
+                16,
+                10,
+                9,
+                25
+              ],
+              "text_sha256": "545910f22a30f5794d03d550c0913a9a852f2f28891a51e5468edeaed8cacc1d",
+              "transcription": "只取一章的五段經文，排除章名和注文，保留原頁標點，段間以 LF 分隔。",
+              "url": "https://zh.wikisource.org/w/index.php?oldid=14096719",
+              "utf8_bytes": 232
+            }
+          },
+          "op": "set_metadata"
+        }
+      ],
+      "patch_id": "patch:4ba8a2b29af6cc19dcc259ebb0295e3d105da6a25513a27961bbef00aef799ef",
+      "signature": "sig:ed25519:Uc+lNeCNLdYRZaLu+t/0sjpl4807mR0CRr5X1xH8yg/UghTlnWUb3xOpRFeBAjn4swagpb+IpEE0xETdB4xOBg==",
+      "timestamp": 1798593649,
+      "type": "patch",
+      "version": "mycel/0.1"
+    },
+    "revision": {
+      "author": "pk:ed25519:LXQnb9qv3Y0o4tWQIvjRd8sy7J/4dcBWtbqt8GP17mE=",
+      "doc_id": "doc:daodejing-01",
+      "parents": [],
+      "patches": [
+        "patch:4ba8a2b29af6cc19dcc259ebb0295e3d105da6a25513a27961bbef00aef799ef"
+      ],
+      "revision_id": "rev:e6701866e1fa633368458b28d2d34ad0181cc0ed92d8a7114310482f93f1165d",
+      "signature": "sig:ed25519:EFbgstFPa4IC+l4rj7EB10FlamFVOt8y7T4gCAfs1Gye4/VWZfhyYs/92M2gbO9LOkENvEGkqXPpObg2bI6VDg==",
+      "state_hash": "hash:cdadc4fcb34fa5c17963564baa8ecb7da54485fb4eea27aca66ab70113c24b78",
+      "timestamp": 1798593649,
+      "type": "revision",
+      "version": "mycel/0.1"
+    }
+  },
+  {
+    "patch": {
+      "author": "pk:ed25519:LXQnb9qv3Y0o4tWQIvjRd8sy7J/4dcBWtbqt8GP17mE=",
+      "base_revision": "rev:genesis-null",
+      "doc_id": "doc:daodejing-01",
+      "ops": [
+        {
+          "new_block": {
+            "attrs": {},
+            "block_id": "blk:source",
+            "block_type": "paragraph",
+            "children": [],
+            "content": "道可道，非常道。名可名，非常名。無名，天地之始。有名，萬物之母。故常無，欲以觀其妙；常有，欲以觀其徼。此兩者同出而異名。同謂之玄。玄之又玄，眾妙之門。"
+          },
+          "op": "insert_block"
+        },
+        {
+          "metadata": {
+            "source": {
+              "credit": "傅奕校定本，中文維基文庫編者。節錄第一章經文，移除標題與縮排。",
+              "id": "ddj-fu-yi",
+              "label": "道德經古本篇（傅奕校定）",
+              "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+              "notes_url": "https://zh.wikisource.org/w/index.php?oldid=11135348",
+              "origin": "中文維基文庫《道德經古本篇》道經古本篇上，第一章五十九言。《正統道藏》所收本。",
+              "rights": "古籍正文依來源標示為公有領域。保留維基文庫的現代標點，受保護的編輯貢獻依 CC BY-SA 4.0 再利用。未收掃描影像。",
+              "segment_scalars": [
+                75
+              ],
+              "text_sha256": "0de3d8d349a787ca6aa4a3b8e3355532e836afa6325d98d0453843e1606575e9",
+              "transcription": "取章題後第一段，移除段首全形空格，保留原頁句讀，不另行分段。",
+              "url": "https://zh.wikisource.org/w/index.php?oldid=11135762",
+              "utf8_bytes": 225
+            }
+          },
+          "op": "set_metadata"
+        }
+      ],
+      "patch_id": "patch:76113d708bed16ee9b003454d9171af7d57c19e70cd6750f71f53d1d35da0d20",
+      "signature": "sig:ed25519:22v7PPV6ZB0y/SnsgEiBvAyPcFE9udeX0/NnbBUzf6Kd+QWJkCUA6XZMgGDmf7budgccp8nb+sPKI12ALT0KBA==",
+      "timestamp": 1798593649,
+      "type": "patch",
+      "version": "mycel/0.1"
+    },
+    "revision": {
+      "author": "pk:ed25519:LXQnb9qv3Y0o4tWQIvjRd8sy7J/4dcBWtbqt8GP17mE=",
+      "doc_id": "doc:daodejing-01",
+      "parents": [],
+      "patches": [
+        "patch:76113d708bed16ee9b003454d9171af7d57c19e70cd6750f71f53d1d35da0d20"
+      ],
+      "revision_id": "rev:fb54ee7bbc30bd5975f69e327d82463b8d0b1084ea883b89171d387f15f08e1b",
+      "signature": "sig:ed25519:f8OPPOiAlqnUC5Kgk2zpN3gazJ9KWs4jEsMj7ivhTbVgIUzYD7M3+OCu3y5n2gHQKNVjfCYrUB9y3kKFlJoMBw==",
+      "state_hash": "hash:72281d741a8ed84463f56a4140226401476f656503b9225fc601508bca178355",
+      "timestamp": 1798593649,
+      "type": "revision",
+      "version": "mycel/0.1"
+    }
+  },
+  {
+    "patch": {
+      "author": "pk:ed25519:LXQnb9qv3Y0o4tWQIvjRd8sy7J/4dcBWtbqt8GP17mE=",
+      "base_revision": "rev:genesis-null",
+      "doc_id": "doc:daodejing-01",
+      "ops": [
+        {
+          "new_block": {
+            "attrs": {},
+            "block_id": "blk:source",
+            "block_type": "paragraph",
+            "children": [],
+            "content": "道可道也非恆道也名可名也非恆名也無名萬物之始也∠有名萬物之母也□\n恆無欲也以觀其眇∠恆有欲也以觀其所噭兩者同出異名同胃玄之有玄眾眇之□"
+          },
+          "op": "insert_block"
+        },
+        {
+          "metadata": {
+            "source": {
+              "credit": "中文維基文庫《老子 (帛書本)》原頁及甲本編者（含 PacmanD）。行號據《長沙馬王堆漢墓簡帛集成》第一冊，斷行參考識典古籍。節錄兩行，去除網頁標記。",
+              "id": "ddj-mawangdui-a",
+              "label": "老子（馬王堆帛書甲本）",
+              "license_url": "https://creativecommons.org/licenses/by-sa/4.0/",
+              "notes_url": "https://zh.wikisource.org/w/index.php?oldid=11135318",
+              "origin": "中文維基文庫《老子 (帛書甲本)》道經，1 - 章一，第 93、94 行。原頁為《老子 (帛書本)》甲本。未對照圖版校訂。",
+              "page_url": "https://zh.wikisource.org/w/index.php?oldid=11135179",
+              "rights": "維基文庫轉錄中受保護的編輯貢獻依 CC BY-SA 4.0 再利用。未收圖版、現代整理本或第三方資料庫內容。",
+              "segment_scalars": [
+                32,
+                34
+              ],
+              "text_sha256": "933f7245efbf29912ed4e13a6437dee0565772ead7d85fa386441154cb4d3cd2",
+              "transcription": "取甲本第 93、94 行，行間保留一個 LF，排除行號與零寬空格。保留兩處 □ 與兩處 ∠，不以乙本或通行本補字。",
+              "upstream_url": "https://zh.wikisource.org/w/index.php?oldid=11135068",
+              "url": "https://zh.wikisource.org/w/index.php?oldid=11135289",
+              "utf8_bytes": 199
+            }
+          },
+          "op": "set_metadata"
+        }
+      ],
+      "patch_id": "patch:4af0f7f9dde832a355210b085ddbfb853051617583fee3bfda41606f749c9dac",
+      "signature": "sig:ed25519:3OF1/rOXQbwXsWBUTrikOAWemd9sgEIb+45dUjqpB4bs0bbW8JxM4hKriQCRN6vy8fX4sxws0P9Qfqy617fvBA==",
+      "timestamp": 1798593649,
+      "type": "patch",
+      "version": "mycel/0.1"
+    },
+    "revision": {
+      "author": "pk:ed25519:LXQnb9qv3Y0o4tWQIvjRd8sy7J/4dcBWtbqt8GP17mE=",
+      "doc_id": "doc:daodejing-01",
+      "parents": [],
+      "patches": [
+        "patch:4af0f7f9dde832a355210b085ddbfb853051617583fee3bfda41606f749c9dac"
+      ],
+      "revision_id": "rev:38b4c88249cc00ffb37b821416cea0d9ec51dd4d6cb1111102becc43cd014b7d",
+      "signature": "sig:ed25519:9Oaxf22i48Ezowt7qpDh7yL84JQj73bEJNOP/68Hkv3kCEOm/9rQkmSB/4OBBkTvFO/oFhwdX6x1ZN1iMdODBw==",
+      "state_hash": "hash:9dac444b2ef6501c5d8f309208deee3e25423896a672a07f8f2e01dc23012b87",
+      "timestamp": 1798593649,
+      "type": "revision",
+      "version": "mycel/0.1"
+    }
+  }
+]

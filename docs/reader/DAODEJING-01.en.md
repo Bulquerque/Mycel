@@ -16,7 +16,7 @@ Use three **digital transcriptions** of the passage conventionally numbered chap
 
 ## R0.7 Transcription and redistribution
 
-The [JSON register](daodejing-01.sources.json) supplies the five Reader source fields plus credit, links and checks. It contains metadata only. The R0.5 app still serves its signed test fixture. Future imports should carry the source IDs and notes into the manifest and preserve earlier snapshots if an edition changes.
+The [JSON register](daodejing-01.sources.json) supplies the five Reader source fields plus credit, links and checks. It contains metadata only. The [signed readings](../../apps/reader-export/fixture/daodejing.json) bind each transcription to its complete record. The [Reader](../../apps/reader/README.md#r0-collection-checks) exports three independent roots under one document. Preserve earlier snapshots if an edition changes.
 
 ### Reconstruct the checked text
 

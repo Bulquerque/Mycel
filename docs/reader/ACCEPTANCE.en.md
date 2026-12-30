@@ -43,3 +43,32 @@ To reproduce the table, run the [Reader export](../../apps/reader/README.md#run-
 - Report a pending list only for the assessed group and time. In [Reader API v1](../../READER-API.en.md#4-look-up-a-profile), `pending: null` means unassessed, `[]` means assessed with none pending, and listed IDs identify documented pending revisions. The fictional preview exports `null` for both groups.
 - Reserve `no_consensus` for an explicit agreement rule. Use `no_eligible_head` when no candidate qualifies and `blocked` when activation is delayed or frozen for all remaining candidates. A missing dependency or failed verification is a separate evidence problem. Never substitute the newest revision for an absent selection.
 - Keep object checks separate from state verification and avoid unsupported tie-break explanations. The [Core audit](../../READER-CORE-API-AUDIT.en.md#r02-gaps-and-reader-impact) records both limits. R0.11 covers the expected outcomes when support or review status changes.
+
+## R0.11 Support and pending edits
+
+**A reader can see an edit selected while its review is still open.** Preserve both facts. Keep a link to the earlier text available and explain the change in the eligible tips. Do not present the earlier text as today's winner or call an open review an approval.
+
+### What counts as a change
+
+- **Endorsement.** For each admitted maintainer, take the latest verified View for the matching policy in the current epoch at or before the effective time. Resolve equal timestamps by the smaller View ID. A reference to an eligible tip contributes the maintainer's effective weight once. A new reference replaces the earlier one.
+- **Withdrawal.** A newer qualifying View from the same key can omit this document while retaining another document. The omitted document receives no support from this key. An empty `documents` map is [invalid](../../crates/mycel-core/src/protocol.rs). A View naming an ineligible revision also gives no support. Never fall back to an older View. A future View or one for another policy cannot withdraw this signal. Recompute every score, even if the selected ID stays the same.
+- **Pending edit.** Only an explicit assessment can put a revision in `pending`. Review status alone changes no protocol score. An unpublished draft outside the verified set leaves the prior graph intact. A verified child inside the time boundary displaces its parent as a tip. Support for the parent does not transfer to the child. A separate sibling leaves the supported tip eligible.
+
+These rules follow [maintainer signals in §10.1.3](../../PROTOCOL.en.md#1013-maintainer-signals). At the next epoch, recompute support from that epoch's qualifying Views. Preserve old records for audit. A disappearance of support alone establishes neither an explicit rejection nor a lack of consensus.
+
+### One signed timeline
+
+The [regression test](../../apps/reader-export/tests/decisions.rs) reuses the original, A and B from the fictional fork. It substitutes [one test maintainer and four signed Views](../../apps/reader-export/fixture/decisions.json) for the two groups' Views. C is a child of A with the reading 新𠮷野。 and ID `rev:d52ecd6…`. All times below are seconds after 1700000000, within one epoch. The review example assumes a separate record opens review of C at +70 and remains open. Only the last column depends on this assumption.
+
+| Time | Event | Eligible tips and support | Selected revision and reason | Reader pending list |
+| --- | --- | --- | --- | --- |
+| +30 | Both children exist | A 0, B 0 | A by smaller ID | `null` |
+| +40 | Endorse B | A 0, B 1 | B by support | `null` |
+| +50 | A new View lists only the protocol document | A 0, B 0 | A by smaller ID after withdrawal | `null` |
+| +60 | Endorse A | A 1, B 0 | A stays selected, now with support | `null` |
+| +70 | C enters history and review opens | B 0, C 0 | C by newer timestamp, still pending | `[C]` |
+| +80 | Endorse B | B 1, C 0 | B by support, C remains available | `[C]` |
+
+Run `cargo test --locked -p reader-export --test decisions` from the repository root. The test replays all four revisions and checks the complete eligible set, support and winner at each boundary. The pending column specifies expected Reader behavior for R5. Core does not supply review records. Without the assumed record, leave `pending` unassessed throughout. With an explicit assessment finding no open proposal, return `[]`. Use full revision IDs in API responses.
+
+In every row, a saved link to A still resolves to 𠮷野。 Switching profiles or withdrawing support never rewrites this quotation. A missing dependency must surface as incomplete evidence, with no silent substitution.

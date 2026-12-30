@@ -37,9 +37,9 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 - [x] R0.8 — Import specification revisions with their original commit IDs. [Protocol import](apps/reader/README.md#protocol-import)
 - [x] R0.9 — Create two clearly fictional groups sharing one revision history. [Fictional groups](apps/reader/README.md#fictional-groups)
 - [x] R0.10 — Document how accepted heads differ from structural tips and proposals. [Decision labels and worked example](docs/reader/ACCEPTANCE.en.md#r010-reading-the-labels)
-- [ ] R0.11 — Specify expected outcomes for endorsement, withdrawal and pending edits.
+- [x] R0.11 — Specify expected outcomes for endorsement, withdrawal and pending edits. [Support and pending edits](docs/reader/ACCEPTANCE.en.md#r011-support-and-pending-edits)
 
-**Exit test** · Start from a clean checkout and retrieve both collections with sources.
+**Exit test** · Start from a clean checkout and retrieve both collections with sources. [Collection checks](apps/reader/README.md#r0-collection-checks)
 
 ### R1 · Read
 

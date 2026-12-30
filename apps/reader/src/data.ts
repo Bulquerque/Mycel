@@ -8,9 +8,17 @@ const record = z.object({
   git_path: z.enum(['PROTOCOL.md', 'protocol.md', 'PROTOCOL.en.md', 'README.md']).optional(),
   git_subject: id.optional(),
 })
+const sourceRecord = z.object({ id, label: id, origin: id, rights: id, transcription: id })
+const wiki = z.string().regex(/^https:\/\/zh\.wikisource\.org\/w\/index\.php\?oldid=\d+$/)
+const edition = sourceRecord.extend({
+  url: wiki, notes_url: wiki, upstream_url: wiki.optional(), page_url: wiki.optional(),
+  credit: id, license_url: z.literal('https://creativecommons.org/licenses/by-sa/4.0/'),
+  segment_scalars: z.array(z.number().int().positive()), utf8_bytes: z.number().int().positive(),
+  text_sha256: z.string().regex(/^[0-9a-f]{64}$/),
+})
 const manifest = envelope.extend({
   collections: z.array(z.object({
-    id, title: id, sources: z.array(z.object({ id, origin: id, rights: id })),
+    id, title: id, sources: z.array(sourceRecord.passthrough()),
     documents: z.array(z.object({
       doc_id: id, revisions: z.array(record).min(1),
       profiles: z.array(z.object({ id, label: id, result: id })),
@@ -32,7 +40,10 @@ const replay = z.object({
   revision_id: id, recomputed_state_hash: id,
   state: z.object({
     doc_id: id, blocks: z.array(block),
-    metadata: z.object({ git_commit: id, git_path: id, git_subject: id }).optional(),
+    metadata: z.object({
+      git_commit: id.optional(), git_path: id.optional(), git_subject: id.optional(),
+      source: edition.optional(),
+    }).optional(),
   }),
 })
 
@@ -68,10 +79,12 @@ export async function readPassage(hash: string) {
   const catalog = manifest.parse(await (await get('v1/manifest.json')).json())
   const sample = hash === '#/demo'
   let route = hash
-  if (!hash || sample) {
-    const group = unique(catalog.collections, c => c.id === (sample ? 'demo' : 'protocol'))
+  const chapter = hash === '#/daodejing'
+  if (!hash || sample || chapter) {
+    const initial = sample ? 'demo' : chapter ? 'daodejing' : 'protocol'
+    const group = unique(catalog.collections, c => c.id === initial)
     const doc = group.documents[0]
-    const start = sample ? doc.revisions[0] : doc.revisions[doc.revisions.length - 1]
+    const start = sample || chapter ? doc.revisions[0] : doc.revisions[doc.revisions.length - 1]
     route = fixedRoute(group.id, doc.doc_id, start.id, sample ? 'blk:line' : 'blk:source')
   }
   const parts = route.split('/')
@@ -99,6 +112,7 @@ export async function readPassage(hash: string) {
   const revision = unique(document.revisions, r => r.id === rid)
   const pinned = fixedRoute(cid, doc, rid, bid)
   const source = unique(collection.sources, s => s.id === revision.source_id)
+  const transcription = cid === 'daodejing' ? edition.parse(source) : undefined
   const data = view.parse(await (await get(revision.view, catalog.dataset)).json())
   if (data.dataset !== catalog.dataset || data.doc_id !== doc || data.revision_id !== rid) {
     throw new ReaderError('資料與指定版本不符。')
@@ -108,14 +122,15 @@ export async function readPassage(hash: string) {
     throw new ReaderError('缺少原始 Git 提交紀錄。')
   }
   const versions = document.revisions.map(item => ({
-    ...item, route: fixedRoute(cid, doc, item.id, bid),
+    ...item, label: unique(collection.sources, s => s.id === item.source_id).label,
+    route: fixedRoute(cid, doc, item.id, bid),
   }))
-  return { route, pinned, profiles, decision, source, data, selected, revision, versions }
+  return { cid, transcription, route, pinned, profiles, decision, source, data, selected, revision, versions }
 }
 
 export type Passage = Awaited<ReturnType<typeof readPassage>>
 
-export async function checkPassage({ data, revision }: Passage) {
+export async function checkPassage({ data, revision, transcription }: Passage) {
   const index = evidence.parse(await (await get(data.evidence, data.dataset)).json())
   if (index.dataset !== data.dataset || index.revision_id !== data.revision_id ||
       index.doc_id !== data.doc_id) throw new ReaderError('驗證資料與版本不符。')
@@ -131,6 +146,9 @@ export async function checkPassage({ data, revision }: Passage) {
   await core.default()
   // Keep original object text intact. Rust parses protocol numbers and checks the full chain.
   const result = replay.parse(JSON.parse(core.verify(JSON.stringify(entries))))
+  if (JSON.stringify(result.state.metadata?.source) !== JSON.stringify(transcription)) {
+    throw new ReaderError('轉錄來源與簽章紀錄不符。')
+  }
   const git = result.state.metadata
   if (revision.git_commit && (git?.git_commit !== revision.git_commit ||
       git.git_path !== revision.git_path || git.git_subject !== revision.git_subject)) {

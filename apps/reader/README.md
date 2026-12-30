@@ -1,6 +1,6 @@
-# Mycel Reader · R0.9
+# Mycel Reader · R0.11
 
-Browse 23 revisions of the Mycel specification, open the source file at its original Git commit and verify the imported text in your browser.
+Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revisions of the Mycel specification. Open a fixed passage and verify its imported text and source record in your browser.
 
 ## Run from the repository root
 
@@ -26,6 +26,19 @@ Open the printed URL, usually <http://127.0.0.1:5173/Mycel/reader/>. The first b
 3. Choose **驗證此版本** to fetch the evidence and WASM module. Rust verifies and replays the history. The client compares the result with the displayed text, IDs, state hash and source metadata.
 
 The **測試文集** tab (`#/demo`) keeps the [synthetic example](../reader-export/fixture) from R0.5. Its nested paragraph 古𠮷野。 exercises a character outside the Basic Multilingual Plane. Change the final block segment of its copied link to `blk%3Amissing` to test recovery.
+
+## R0 collection checks
+
+Start from a clean full clone using the command above. Open `v1/manifest.json` relative to the printed URL. Follow the paths from that manifest under the same Reader prefix. The two collections below ship alongside the fictional `demo` fixture.
+
+| Collection | What to open | Check |
+| --- | --- | --- |
+| `protocol` | **協定歷史** | 23 revisions with Git commits and paths. The first entry opens the initial Traditional Chinese draft. |
+| `daodejing` | **道德經** (`#/daodejing`) | Switch **選擇底本** between 王弼本, 傅奕校定本 and 馬王堆帛書甲本. Each has an independent genesis revision, a fixed link, credit, transcription notes and reuse terms. |
+
+The chapter uses one block per reading and preserves the source line breaks. Compare the comma in 故常無欲，以觀其妙 and 故常無，欲以觀其妙. The silk text keeps both □ marks and both ∠ signs. Each imported patch signs the text and the corresponding [source record](../../docs/reader/daodejing-01.sources.json). The import timestamp records the digital import. It cannot date the historical source.
+
+The [transcriptions](../reader-export/fixture/daodejing.json) include material credited to Chinese Wikisource contributors. Protectable text contributions and adaptations are available under [CC BY-SA 4.0](https://creativecommons.org/licenses/by-sa/4.0/). Keep each source notice with its excerpt. See [extraction details and reuse](../../docs/reader/DAODEJING-01.en.md#reuse-notice).
 
 ## Fictional groups
 
@@ -68,10 +81,10 @@ npx playwright install --with-deps chromium --only-shell
 npm run smoke
 ```
 
-For an existing Chromium installation, skip the browser download and set `CHROMIUM_PATH` to its executable when running the smoke test. The [CI workflow](../../.github/workflows/reader.yml) runs the [browser check](smoke.mjs) against the production build under the Pages project prefix. It compares all exported snapshots with Git and tests pinned links, delayed evidence loading, browser replay, the nested sample, profile switching, clipboard links and narrow screens. Negative cases include a mismatched profile, a missing block, modified patch, conflicting ID, changed Git SHA and incomplete ancestry.
+For an existing Chromium installation, skip the browser download and set `CHROMIUM_PATH` to its executable when running the smoke test. The [CI workflow](../../.github/workflows/reader.yml) runs the [browser check](smoke.mjs) against the production build under the Pages project prefix. It compares all exported snapshots with Git and tests pinned links, delayed evidence loading, browser replay, the nested sample, profile switching, clipboard links and narrow screens. The test also checks all three chapter fingerprints and credits. Negative cases include an altered credit, a mismatched profile, a missing block, modified patch, conflicting ID, changed Git SHA and incomplete ancestry.
 
 ## Scope
 
 The [exporter](../reader-export/src/main.rs) writes [v1 resources](../../READER-API.en.md) to `public/v1/`. The browser passes the original object text to the [Rust verifier](../reader-export/src/lib.rs). This preview verifies each selected branch as a linear chain of up to 64 revision and patch pairs, one patch per revision, at most 64 KiB per object and 4 MiB for the serialized verification input.
 
-The generated directory, `src/wasm/` and `dist/` are ignored. This local preview does not deploy to Pages. The [Daodejing sources](../../docs/reader/DAODEJING-01.en.md) are documented separately. Full acceptance reporting and portable offline quotation checks remain future work.
+The generated directory, `src/wasm/` and `dist/` are ignored. This local preview does not deploy to Pages. The [support and withdrawal timeline](../../docs/reader/ACCEPTANCE.en.md#r011-support-and-pending-edits) runs as a Rust test. The preview has no review records. Full acceptance reporting and portable offline quotation checks remain future work.
