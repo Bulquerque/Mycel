@@ -1035,7 +1035,7 @@ def build_result(args: argparse.Namespace) -> dict[str, Any]:
         ):
             surfaced_same_role_handoff = None
         if surfaced_same_role_handoff:
-            filtered = internal_handoff(surfaced_same_role_handoff.get("handoff"), selection["external_only"])
+            filtered = internal_handoff(surfaced_same_role_handoff.get("handoff"), selection["internal_issues"])
             surfaced_same_role_handoff = dict(surfaced_same_role_handoff, handoff=filtered) if filtered else None
         next_actions = next_actions_for_task(task, latest_completed_ci, locale=preferred_locale)
         handoff_action = handoff_review_action(

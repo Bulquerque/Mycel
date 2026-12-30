@@ -29,16 +29,16 @@ def accepts_continuation(role: str, heading: str | None) -> bool:
     return heading is not None and heading == CONTINUATION_HEADINGS.get(role)
 
 
-def internal_handoff(handoff: dict | None, reserved: list[int] | None) -> dict | None:
+def internal_handoff(handoff: dict | None, candidates: list[int] | None) -> dict | None:
     """Filter recommendations without modifying the original mailbox."""
     if not handoff:
         return None
 
-    excluded = {str(n) for n in reserved or []}
+    eligible_ids = {str(n) for n in candidates or []}
 
     def eligible(text: str) -> bool:
         refs = re.findall(r"(?:#|/issues/)0*([0-9]+)", text)
-        return not refs or (reserved is not None and excluded.isdisjoint(refs))
+        return eligible_ids.issuperset(refs)
 
     if not eligible(handoff.get("scope") or ""):
         return None

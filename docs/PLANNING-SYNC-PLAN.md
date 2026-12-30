@@ -18,7 +18,8 @@ Use these terms consistently:
 - `sync web`: GitHub Pages-only sync. This covers Pages HTML summary surfaces such as `pages/progress.html`, localized progress pages, and non-issue landing-page wording. A `sync web` batch is only complete when every maintained language variant of the touched Pages surface is updated together.
 - `sync issue`: GitHub Issues only.
 - `sync pr` — Read-only review of external pull requests, including drafts.
-- `sync plan`: the full sync. This means `sync doc` + `sync web` + `sync issue` + `sync pr`. Any multilingual completeness rule that applies to a component sync target also applies to `sync plan`.
+- `sync backlog` — Audit available work, claims, dependencies and overlapping files in all three pools.
+- `sync plan`: the full sync. This means `sync doc` + `sync web` + `sync issue` + `sync pr` + `sync backlog`. Any multilingual completeness rule that applies to a component sync target also applies to `sync plan`.
 
 ## 1. Scope
 
@@ -270,6 +271,7 @@ Ownership:
 - `sync doc` is due at 30 commits
 - `sync issue` is due at 30 commits
 - Check `sync pr` every 10 first-parent commits since the last `Sync-PR: checked` line in a commit message. Planning edits do not reset this count. Review [external candidates](AGENT-ENVIRONMENT.md#pull-request-review) before picking overlapping work. After successful triage, include the marker in the next ordinary commit. Leave the review due if data is incomplete.
+- Run `sync backlog` every 20 first-parent commits since the last `Sync-Backlog: checked` line. Check [pool targets and independence](../AGENTS.md#issue-first-development) with current issue and PR data. Record a complete review in the next normal commit. Keep it due when data is missing. The PR and planning clocks are independent.
 - `sync web` is due at 50 commits
 
 If it reports `due`, refresh the reported surfaces:

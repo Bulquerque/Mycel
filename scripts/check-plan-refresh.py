@@ -28,11 +28,12 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--issue-threshold", type=int, default=30)
     parser.add_argument("--web-threshold", type=int, default=50)
     parser.add_argument("--pr-threshold", type=int, default=10)
-    parser.add_argument("--github-context", help="read complete PR observations from a connector JSON path or -")
+    parser.add_argument("--backlog-threshold", type=int, default=20)
+    parser.add_argument("--github-context", help="read complete issue and PR observations from a connector JSON path or -")
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
-    for field_name in ("doc_threshold", "issue_threshold", "web_threshold", "pr_threshold"):
+    for field_name in ("doc_threshold", "issue_threshold", "web_threshold", "pr_threshold", "backlog_threshold"):
         value = getattr(args, field_name)
         if value < 0:
             parser.error(f"{field_name.upper()} must be a non-negative integer")
@@ -68,6 +69,16 @@ def fail(message: str, *, json_mode: bool, repo_root: Path) -> None:
     else:
         print(message, file=sys.stderr)
     raise SystemExit(1)
+
+
+def checkpoint_distance(root: Path, label: str) -> tuple[str, int, bool]:
+    """Count first-parent transitions independently of planning edits."""
+    checkpoint = git_output(root, "log", "--first-parent", "-1", "--format=%H",
+                            f"--grep=^Sync-{label}: checked$")
+    revision = f"{checkpoint}..HEAD" if checkpoint else "HEAD"
+    count = int(git_output(root, "rev-list", "--first-parent", "--count", revision))
+    partial = not checkpoint and git_output(root, "rev-parse", "--is-shallow-repository") == "true"
+    return checkpoint, count if checkpoint else count - 1, partial
 
 
 def main() -> int:
@@ -114,15 +125,9 @@ def main() -> int:
         if not args.json:
             print(f"ok\t{commit_count} commits since {short_commit}\t{file}")
 
-    # PR reviews are independent of documentation edits. Count mainline merges once.
     try:
-        checkpoint = git_output(repo_root, "log", "--first-parent", "-1", "--format=%H",
-                                "--grep=^Sync-PR: checked$")
-        revision = f"{checkpoint}..HEAD" if checkpoint else "HEAD"
-        pr_count = int(git_output(repo_root, "rev-list", "--first-parent", "--count", revision))
-        partial = not checkpoint and git_output(repo_root, "rev-parse", "--is-shallow-repository") == "true"
-        if not checkpoint:
-            pr_count -= 1  # Count transitions from the oldest visible commit.
+        checkpoint, pr_count, partial = checkpoint_distance(repo_root, "PR")
+        backlog_marker, backlog_count, incomplete = checkpoint_distance(repo_root, "Backlog")
     except SystemExit as exc:
         fail(str(exc), json_mode=args.json, repo_root=repo_root)
 
@@ -131,13 +136,14 @@ def main() -> int:
         ("issue", args.issue_threshold, max_count),
         ("web", args.web_threshold, max_count),
         ("pr", args.pr_threshold, pr_count),
+        ("backlog", args.backlog_threshold, backlog_count),
     ]
     surface_results: list[dict[str, object]] = []
     overall_due = False
     smallest_remaining: int | None = None
 
     for name, threshold, distance in surfaces:
-        if distance >= threshold or (name == "pr" and partial):
+        if distance >= threshold or (name == "pr" and partial) or (name == "backlog" and incomplete):
             status = "due"
             remaining = 0
             overall_due = True
@@ -171,22 +177,33 @@ def main() -> int:
 
     if partial and not args.json:
         print("PR checkpoint unavailable in shallow history. Check open PRs now.")
-    review = None
-    if "pr" in due_surfaces or args.github_context:
-        from agent_environment import review_open_prs
+    if incomplete and not args.json:
+        print("Backlog checkpoint unavailable in shallow history. Check inventory now.")
+    review = backlog = None
+    if "pr" in due_surfaces or "backlog" in due_surfaces or args.github_context:
+        from agent_environment import coordinated_selection, review_open_prs
         from agent_transport import read_connector
         try:
             report = read_connector(args.github_context) if args.github_context else None
             if report and report["head"] != git_output(repo_root, "rev-parse", "HEAD"):
                 raise ValueError("PR observations do not match HEAD")
-            review = review_open_prs(repo_root, report)
+            if "backlog" in due_surfaces or args.github_context:
+                selection = coordinated_selection(repo_root, report)
+                backlog, review = selection["backlog"], selection["pr_review"]
+            else:
+                review = review_open_prs(repo_root, report)
         except (ValueError, OSError, SystemExit) as exc:
             fail(str(exc), json_mode=args.json, repo_root=repo_root)
         if not args.json:
             print("pr_review: " + json.dumps(review))
+            if "backlog" in due_surfaces or args.github_context:
+                print("backlog: " + json.dumps(backlog))
 
     if args.json:
         payload = {
+            "backlog": backlog,
+            "backlog_checkpoint": backlog_marker or None,
+            "backlog_history_incomplete": incomplete,
             "pr_review": review,
             "pr_checkpoint": checkpoint or None,
             "pr_history_incomplete": partial,

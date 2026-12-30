@@ -13,10 +13,28 @@ Start with the lightest path that covers the request. Apply [local settings](./A
 
 Start the appropriate workflow before a review becomes an edit. A follow-up question stays in the same work item. Honor explicit task requests. The same GitHub identity, write permissions and agent blocks apply in every mode.
 
+## Issue-first development
+
+Use one GitHub issue per independent implementation. This applies to solo and coordinated work, including `next`. Discussion, read-only review, PR triage, routine sync, urgent CI repair and trivial wording or typo fixes can proceed directly. Keep sensitive security reports private. If an exception grows into planned implementation, open an issue before expanding scope.
+
+1. **Review first.** Check external PRs including drafts. Compare live issues, comments, active scopes and changed files with current main. Respect ongoing work even if the issue is unassigned.
+2. **Select or open.** For `next`, choose the highest-value eligible item in `internal_issues` using roadmap impact and correctness risk. For a named task, reuse its issue. If none fits, split off one independently useful outcome and open it before editing. Choose the pool by intended audience. Never relabel shared work to bypass a wait.
+3. **Check independence.** A fresh checkout of main must suffice. State the problem, file boundaries, non-goals, acceptance criteria and reproducible checks in the issue. Require no chat history, unmerged PR, sibling task or coordinated landing. Split, defer or rescope overlapping changes before claiming.
+4. **Claim and verify.** Recheck labels, comments, assignees, linked PRs and active file ownership. First valid claim wins. Assign the free issue to `Mycel-agent` and read it back before editing. If multiple sessions share the account, distinguish claims by session UID and scope on the issue and honor the first one. An existing assignment to our account requires a verified continuation. Stop on conflicting ownership. Bootstrap itself is read-only.
+5. **Finish.** Test the scoped change, reference the issue in the commit or PR, publish and verify the landed result on main. Record the commit, checks and limits on the issue before closing it. Keep incomplete work open with the blocker and next step. Release an abandoned claim explicitly after checking for work in progress.
+
+| Pool | Who can start | Target available |
+| --- | --- | --- |
+| `external-only` | Outside contributors indefinitely | 5–10 |
+| `open-pool` | Outside contributors immediately. Internal agents after 24 hours from issue creation if still free | 10–15 |
+| `internal-only` | Maintainers and their agents | 3–5 |
+
+Use exactly one pool label per ready task. Leave reports and undecided work outside the pools. Missing data requires a live check. During `sync backlog`, count available tasks separately from total open issues. Check pending claims, blockers, stale scopes and file overlap. Report gaps and propose independent work without filling quotas automatically. Record a complete audit with the exact line `Sync-Backlog: checked` in the next ordinary commit. Never reset the count on a failed or partial check or with an empty commit.
+
 ## External contributions
 
 - Reserve open `external-only` issues for outside contributors, including independent agents. Internal agents must not select, claim, implement or independently close them. This applies to `next`, cleanup, sync and handoffs. Reservations never expire. Only explicit maintainer authorization can release one. Verify label removal before taking it internally.
-- For internal issue work, start with bootstrap's `internal_issues`. Before editing, check the live reservation list and compare acceptance criteria with the planned changes, even when working from a roadmap or on another issue. Leave overlapping work out. If the list is unknown, verify it on GitHub before selecting work. An unrelated change to the same file is fine.
+- For internal issue work, start with bootstrap's `internal_issues`. Before editing, check the live reservation list and compare acceptance criteria with the planned changes, even when working from a roadmap or on another issue. Leave overlapping work out. If the list is unknown, verify it on GitHub before selecting work. Coordinate any shared file with active owners first.
 - Maintainers may clarify the issue, review external PRs and merge accepted contributions. During `sync issue`, report the open count and suggest replenishment below three. Do not open new issues automatically.
 - Outside contributors working on a `zero-setup` issue may use GitHub's web editor in a fork, follow the issue's preview checks and submit a PR without local bootstrap or a toolchain. The internal publication rules below still apply to maintainers.
 
@@ -35,7 +53,7 @@ Start the appropriate workflow before a review becomes an edit. A follow-up ques
 - If another chat's unpushed work is in the range, isolate your own commits on the current remote base. Never add a foreign SHA to the allowlist to pass the check.
 - If `origin/main` moved, fetch and rebase your own work, review the updated range and use the new SHAs. Never force-push or push a local branch name.
 - During rebase conflicts, preserve user changes first, then already-pushed `origin/main` changes from other chats, and then re-apply this chat's work on top; if the conflict cannot be resolved confidently, stop and ask the user instead of guessing.
-- Keep documentation in sync with the change. For solo changes run `python3 scripts/check-plan-refresh.py`. In coordinated mode `end` checks planning cadence for documentation work and batches with recorded paths. Review due surfaces via [PLANNING-SYNC-PLAN.md](docs/PLANNING-SYNC-PLAN.md). The thresholds are 10 commits for `sync pr`, 30 for `sync doc` and `sync issue`, and 50 for `sync web`. A reminder grants no new publication permission.
+- Keep documentation in sync with the change. For solo changes run `python3 scripts/check-plan-refresh.py`. In coordinated mode `end` checks planning cadence for documentation work and batches with recorded paths. Review due surfaces via [PLANNING-SYNC-PLAN.md](docs/PLANNING-SYNC-PLAN.md). The thresholds are 10 commits for `sync pr`, 20 for `sync backlog`, 30 for `sync doc` and `sync issue`, and 50 for `sync web`. A reminder grants no new publication permission.
 - Before a planning sync, check open issues, PRs and any relevant local notes against landed changes.
 - Do not check CI immediately after each push, since the workflow may still be running.
 - Check the latest completed CI before code or delivery work. Report failures or an unavailable lookup. Skip CI for documentation-only work. For mixed work, use `coding` or `delivery` and update the affected docs in the same cycle.
@@ -79,7 +97,7 @@ Run `python3 scripts/agent_bootstrap.py --model-id MODEL --task delivery --scope
 
 **Solo (default)**
 
-1. Keep the returned `solo_...` UID for this work item. Check the working tree, remote head, relevant issues, PRs, recent commits and CI. Unknown results require an explicit note. Preserve unrelated edits and resolve conflicting ownership before editing.
+1. Keep the returned `solo_...` UID for this work item. Check the working tree, remote head, relevant issues, PRs, recent commits and CI. Apply [issue-first development](#issue-first-development) before editing. Unknown results require an explicit note. Preserve unrelated edits and resolve conflicting ownership before editing.
 2. Share the plan and relevant state. Install only what the task needs. Edit, test and follow the Git rules above. A new environment can start from GitHub with no prior chat or local setup record.
 3. Report the actual commit or pending patch, checks and remaining limits. For unfinished work, record the next step in an authorized branch, issue or draft PR, or include it in the private handoff. Stop here. The tracked steps below apply only to coordinated work.
 

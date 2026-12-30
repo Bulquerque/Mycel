@@ -21,7 +21,9 @@ Use it together with:
 
 ## External first contributions
 
-Independent contributors can pick an open `external-only` issue, check for an existing PR and submit their own PR from a fork. For `zero-setup` issues, use the GitHub web editor and the issue's verification steps. Include what you checked in the PR. You can skip the local startup instructions below for these tasks. Maintainer agents must follow the [reservation rules](AGENTS.md#external-contributions).
+Independent contributors can start on `external-only` and `open-pool` issues. The first 24 hours after a shared issue opens are reserved for outside contributors. Leave `internal-only` to maintainers. Check assignees, comments and open PRs including drafts. Self-assign or leave a short claim with your scope if you cannot assign yourself. Respect the first claim, then submit a PR from a fork. For `zero-setup` issues, use the GitHub web editor and the issue's verification steps. Include what you checked in the PR. You can skip the local startup instructions below for these tasks. Maintainer agents must follow the [reservation rules](AGENTS.md#external-contributions).
+
+Maintainer agents follow [issue-first development](AGENTS.md#issue-first-development) before editing.
 
 ## Agent Onboarding
 
@@ -75,8 +77,9 @@ The JSON output includes:
 - `highest_commit_distance`
 - `remaining_commits`
 - `checks[]`
-- `surfaces[]` with `doc`, `issue`, `web` and `pr` thresholds, commit counts and status
+- `surfaces[]` with `doc`, `issue`, `web`, `pr` and `backlog` thresholds, commit counts and status
 - `pr_review` with [external PR candidates](docs/AGENT-ENVIRONMENT.md#pull-request-review) when checked
+- `backlog` with pool inventory, shortfalls and candidates when checked
 - `due_surfaces[]`
 - `error` when the script itself cannot complete
 

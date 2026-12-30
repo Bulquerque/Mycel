@@ -957,7 +957,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
 
-        def check(expected: int, code: int) -> None:
+        def check(expected: int, code: int, backlog_due: bool = False) -> None:
             head = self.run_git("rev-parse", "HEAD").stdout.strip()
             context = {"repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": head,
                        "pull_requests": [3], "pr_details": [
@@ -967,7 +967,10 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                 input=json.dumps(context), cwd=self.root, capture_output=True, text=True)
             self.assertEqual(code, result.returncode, result.stdout)
             data = json.loads(result.stdout)
-            self.assertEqual(["pr"] if code else [], data["due_surfaces"])
+            due = ["pr"] if expected >= 10 else []
+            if backlog_due:
+                due.append("backlog")
+            self.assertEqual(due, data["due_surfaces"])
             self.assertEqual([3], data["pr_review"]["external"])
             pr = next(s for s in data["surfaces"] if s["name"] == "pr")
             self.assertEqual(expected, pr["commit_count"])
@@ -986,7 +989,9 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         check(0, 0)
         for index in range(10):
             self.run_git("commit", "--allow-empty", "-m", f"next {index}")
-        check(10, 1)
+        check(10, 1, backlog_due=True)
+        self.run_git("commit", "--allow-empty", "-m", "audit\n\nSync-Backlog: checked")
+        check(11, 1)
 
     def test_plan_refresh_detects_stale_simplified_chinese_editions(self) -> None:
         self.install_plan_refresh_checker()
@@ -1048,7 +1053,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                 "目前 sync cadence：sync doc 已到期（30/30 commits）、"
                 "sync issue 已到期（30/30 commits）、"
                 "sync web 尚未到期（30/50 commits，還有 20 commits）、"
-                "sync pr 已到期（30/10 commits）"
+                "sync pr 已到期（30/10 commits）、sync backlog 已到期（30/20 commits）"
             ),
             cadence_item["text"],
         )

@@ -18,7 +18,8 @@
 - `sync web`：只同步 GitHub Pages。包括 `pages/progress.html` 与各语言 landing pages 中不属于 issue 入口的 HTML 摘要文案。
 - `sync issue`：只同步 GitHub Issues。
 - `sync pr` — 只读检查外部贡献的 PR，包括草稿。
-- `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue` + `sync pr`。所有涉及的多语版本须在同一批次更新。
+- `sync backlog` — 盘点三个任务池的可用任务、认领情况、依赖关系和文件重叠。
+- `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue` + `sync pr` + `sync backlog`。所有涉及的多语版本须在同一批次更新。
 
 ## 1. 适用范围
 
@@ -268,6 +269,7 @@ python3 scripts/check-plan-refresh.py
 - `sync doc` 在 30 commits 时到门槛
 - `sync issue` 在 30 commits 时到门槛
 - `sync pr` 从最近一次提交消息中独立成行的 `Sync-PR: checked` 起算，沿主线第一父提交每 10 次检查一次。更新规划文档不会重置计数。优先检查[外部 PR](AGENT-ENVIRONMENT.md#pull-request-review)，避免重复开发。成功检查后，在下一笔正常提交加上标记。数据不完整时保留到期提醒。
+- 每 20 次主线第一父提交执行一次 `sync backlog`，从上次独立成行的 `Sync-Backlog: checked` 起算。以最新 Issue 和 PR 核对[各池目标和任务独立性](../AGENTS.md#issue-first-development)。完成盘点后在下一次正常提交加上标记。数据不足时保留提醒。PR 与规划同步分别计数。
 - `sync web` 在 50 commits 时到门槛
 
 如果它报告 `due`，则在下一次 planning-sync batch 中更新被点名的表面：

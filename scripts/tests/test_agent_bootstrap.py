@@ -458,7 +458,7 @@ class AgentBootstrapCliTest(unittest.TestCase):
                               "--github-context", str(report))
         payload = json.loads(result.stdout)
         self.assertEqual([44], payload["pr_review"]["external"])
-        self.assertEqual([43], payload["internal_issues"])
+        self.assertIsNone(payload["internal_issues"])  # issue metadata missing
         self.assertEqual([42], payload["external_only"])
         ci = payload["latest_completed_ci"]
         self.assertEqual((head, "failure"), (ci["headSha"], ci["conclusion"]))

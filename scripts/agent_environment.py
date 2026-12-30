@@ -6,6 +6,7 @@ import json
 import platform
 import re
 import shutil
+from datetime import datetime, timedelta, timezone
 from pathlib import Path
 from uuid import uuid4
 
@@ -32,60 +33,130 @@ def ci_result(root: Path, task: str, report: dict) -> dict | None:
             "message": "Check the CI workflow for main through the host or run relevant local checks."}
 
 
+POOLS = {"external-only": (5, 10), "open-pool": (10, 15), "internal-only": (3, 5)}
+HOLD = {"blocked", "blocked-by-spec", "claimed", "in progress", "in-progress",
+        "periodic-review", "code-quality-hotspot"}
+
+
 def open_issues(root: Path, env: dict) -> dict:
-    """Read all pages together so old reservations survive the recent-issue limit."""
+    """Read every page so old reservations and claims remain visible."""
     raw = probe([
         "gh", "api", "--paginate", f"repos/{REPOSITORY}/issues?state=open&per_page=100",
-        "--jq", "map(select(.pull_request == null) | [.number, [.labels[].name]]) | @json",
+        "--jq", "map(select(.pull_request == null) | {number, created_at, "
+                "labels: [.labels[].name], assignees: [.assignees[].login]}) | @json",
     ], root, env)
     if not raw:
         return {}
-    issues = []
-    reserved = []
+    rows = []
     for line in raw.splitlines():
         try:
             page = json.loads(line)
         except ValueError:
             return {}
-        if not isinstance(page, list):
+        if not isinstance(page, list) or not all(valid_issue(row) for row in page):
             return {}
-        for row in page:
-            if not isinstance(row, list) or len(row) != 2:
-                return {}
-            number, labels = row
-            if (type(number) is not int or number < 1 or not isinstance(labels, list)
-                    or not all(isinstance(label, str) for label in labels)):
-                return {}
-            issues.append(number)
-            if "external-only" in (label.casefold() for label in labels):
-                reserved.append(number)
-    return {"issues": issues[:20], "external_only": reserved}
+        rows.extend(page)
+    return {"issues": [row["number"] for row in rows], "issue_details": rows,
+            "external_only": [row["number"] for row in rows
+                              if "external-only" in map(str.casefold, row["labels"])]}
+
+
+def valid_issue(row: object) -> bool:
+    return (isinstance(row, dict) and type(row.get("number")) is int and row["number"] > 0
+            and isinstance(row.get("created_at"), str)
+            and all(isinstance(row.get(key), list) and
+                    all(isinstance(s, str) and s.strip() for s in row[key])
+                    for key in ("labels", "assignees")))
+
+
+def backlog_report(report: dict, now: datetime) -> dict | None:
+    """Return a shortlist for live review only when inventory and PR coverage agree."""
+    rows = report.get("issue_details")
+    if (not isinstance(rows, list) or not all(valid_issue(row) for row in rows)
+            or "issues" not in report or "external_only" not in report
+            or pr_review(report)["status"] != "ok"):
+        return None
+    numbers = {row["number"] for row in rows}
+    if len(numbers) != len(rows) or numbers != set(report["issues"]):
+        return None
+    linked = set()
+    for pr in report["pr_details"]:
+        refs = pr.get("linked_issues")
+        if not isinstance(refs, list) or any(type(n) is not int or n < 1 for n in refs):
+            return None
+        linked.update(refs)
+
+    pools = {key: {"target": list(target), "open": 0, "available": []}
+             for key, target in POOLS.items()}
+    reserved, waiting, skipped, candidates = set(), [], [], []
+    for row in rows:
+        number = row["number"]
+        labels = {s.casefold() for s in row["labels"]}
+        if "external-only" in labels:
+            reserved.add(number)
+        matches = labels.intersection(POOLS)
+        if len(matches) != 1:
+            skipped.append(number)
+            continue
+        pool = matches.pop()
+        pools[pool]["open"] += 1
+        if row["assignees"] or labels & HOLD or number in linked:
+            skipped.append(number)
+            continue
+        if pool == "open-pool":
+            try:
+                created = datetime.fromisoformat(row["created_at"].replace("Z", "+00:00"))
+            except ValueError:
+                return None
+            if created.tzinfo is None or created > now:
+                return None
+            if now - created < timedelta(hours=24):
+                waiting.append(number)
+        pools[pool]["available"].append(number)
+        if pool != "external-only" and number not in waiting:
+            candidates.append(number)
+    if reserved != set(report["external_only"]):
+        return None
+    for key, data in pools.items():
+        data["shortfall"] = max(0, POOLS[key][0] - len(data["available"]))
+    return {"pools": pools, "external_priority": waiting, "skipped": skipped,
+            "candidates": candidates}
 
 
 def issue_selection(report: dict) -> dict:
     """Keep incomplete observations distinct from a confirmed empty queue."""
     reserved = report.get("external_only")
-    recent = report.get("issues")
-    internal = None
     count = None
-    if reserved is None:
-        notice = "Check external-only on GitHub before selecting internal work. Inventory unknown."
-    else:
-        excluded = set(reserved)
-        reserved = sorted(excluded)
+    notice = None
+    if reserved is not None:
+        reserved = sorted(set(reserved))
         count = len(reserved)
-        if recent is not None:
-            internal = [number for number in recent if number not in excluded]
-        notice = "sync issue: fewer than 3 external-only issues. Suggest new tasks." if count < 3 else None
+        if count < 3:
+            notice = "sync issue: fewer than 3 external-only issues. Suggest new tasks."
+    backlog = backlog_report(report, datetime.now(timezone.utc))
+    if backlog is None:
+        notice = ((notice + " ") if notice else "") + "Inventory unknown. Check live issues and PRs before claiming."
     return {"external_only": reserved, "external_only_count": count,
-            "internal_issues": internal, "issue_notice": notice}
+            "internal_issues": backlog["candidates"] if backlog else None,
+            "backlog": backlog, "issue_notice": notice}
+
+
+def referenced_issues(title: str, body: str) -> list[int]:
+    """Ignore incidental mentions, such as a list of search results in PR checks."""
+    ref = r"(?:#|(?:https?://github\.com/)?MycelLayer/Mycel(?:/issues/|#))([1-9][0-9]{0,15})\b"
+    intent = r"\b(?:clos(?:e[sd]?|ing)|fix(?:e[sd]|ing)?|resolv(?:e[sd]?|ing)|implements?|addresses|refs?|issue)\b"
+    refs = re.findall(r"(?<![\w/])" + ref, title, re.I)
+    group = ref + r"(?:(?:,\s*(?:and\s+)?|\s+and\s+)" + ref + r")*"
+    for match in re.finditer(intent + r"\s*:?\s*" + group, body, re.I):
+        refs.extend(re.findall(ref, match[0], re.I))
+    return sorted({int(n) for n in refs})
 
 
 def open_prs(root: Path, env: dict) -> dict:
     """Read every page, including drafts. Only pass typed metadata to the classifier."""
     raw = probe([
         "gh", "api", "--paginate", f"repos/{REPOSITORY}/pulls?state=open&per_page=100",
-        "--jq", "map({number, author: .user.login, title, draft}) | @json",
+        "--jq", "map({number, author: .user.login, title, draft, body}) | @json",
     ], root, env)
     if not raw:
         return {}
@@ -97,6 +168,10 @@ def open_prs(root: Path, env: dict) -> dict:
             return {}
         if not isinstance(page, list) or not all(valid_pr(row) for row in page):
             return {}
+        for row in page:
+            body = row.pop("body", None)
+            if body is None or isinstance(body, str):
+                row["linked_issues"] = referenced_issues(row["title"], body or "")
         rows.extend(page)
     return {"pull_requests": [row["number"] for row in rows], "pr_details": rows}
 
@@ -155,7 +230,7 @@ def coordinated_selection(root: Path, connector: dict | None) -> dict:
 
 
 def print_selection(result: dict) -> None:
-    for key in ("external_only", "external_only_count", "internal_issues", "issue_notice", "pr_review"):
+    for key in ("external_only", "external_only_count", "internal_issues", "issue_notice", "pr_review", "backlog"):
         if result[key] is not None:
             print(f"{key}: {result[key]}")
 

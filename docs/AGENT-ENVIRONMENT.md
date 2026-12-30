@@ -35,11 +35,16 @@ A shell cannot discover the host's connected accounts. The host must call its au
   "repository": "MycelLayer/Mycel",
   "login": "Mycel-agent",
   "head": "0123456789abcdef0123456789abcdef01234567",
-  "issues": [12, 13],
+  "issues": [12, 13, 7],
+  "issue_details": [
+    {"number": 12, "labels": ["internal-only"], "created_at": "2026-01-01T00:00:00Z", "assignees": []},
+    {"number": 13, "labels": ["external-only"], "created_at": "2026-01-02T00:00:00Z", "assignees": []},
+    {"number": 7, "labels": ["external-only"], "created_at": "2026-01-01T00:00:00Z", "assignees": []}
+  ],
   "external_only": [13, 7],
   "pull_requests": [15],
   "pr_details": [
-    {"number": 15, "author": "example-contributor", "title": "Clarify fixture names", "draft": false}
+    {"number": 15, "author": "example-contributor", "title": "Clarify fixture names", "draft": false, "linked_issues": [13]}
   ],
   "runs": [
     {
@@ -54,15 +59,15 @@ A shell cannot discover the host's connected accounts. The host must call its au
 
 When fetching runs for a commit on `main`, explicitly set `event=push`. A connector may default to `pull_request` and return an empty list even for a failed push. Match the `CI` workflow to the queried SHA and inspect failed jobs before reporting the result.
 
-Supply up to 20 recent issue numbers, all open PRs and completed CI runs newest first. Omit optional fields when a lookup is unavailable. Use `[]` for a successful lookup that found nothing. A missing CI result is never a passing check. Never include credentials or session data. The report conveys observations only. Neither local connector command writes a GitHub ref.
+Supply all open issue numbers, all open PRs and completed CI runs newest first. Omit optional fields when a lookup is unavailable. Use `[]` for a successful lookup that found nothing. A missing CI result is never a passing check. Never include credentials or session data. The report conveys observations only. Neither local connector command writes a GitHub ref.
 
 ### Issue selection
 
-For a connector report, fetch **all** open issues labeled `external-only` separately from the recent `issues` sample. Search `repo:MycelLayer/Mycel is:issue is:open label:external-only` and include every page in `external_only`. Omit the field if the search is incomplete. The verified CLI path reads all open issue pages and excludes pull requests.
+Fetch **all pages** of open issues and PRs, including drafts. Exclude pull requests from `issues`. Supply the matching `issue_details` rows with label names, GitHub creation timestamps and assignee logins. Include all reservations in `external_only` and all local issue numbers being addressed by each PR in `linked_issues`. Use an empty list only after a successful check. Omit incomplete observations. The CLI checks PR titles and explicit references such as `Closes #13` or `Refs #13` in descriptions. Ignore incidental numbers in examples or search results. Check development links and comments on GitHub before claiming.
 
-Use `internal_issues` for internal selection. The example yields `[12]` and an `external_only_count` of 2, including the older reservation #7. The unfiltered `issues` field is for context. Check ownership and scope before starting. If the reservations are unknown, the candidate list and count are null. Check GitHub before choosing a task.
+The example yields `internal_issues: [12]`. Two issues are reserved and only #7 is still available to outsiders. `backlog.pools` lists open counts, available IDs, targets and shortfalls. `external_priority` lists shared tasks younger than 24 hours. `skipped` includes assigned, PR-linked, blocked and unclassified work. Missing or inconsistent data yields a null backlog and shortlist. Recheck on GitHub before proceeding. Old numeric-only reports still show reservations.
 
-For `sync issue`, refresh the report and check `issue_notice`. Fewer than three open reservations triggers a reminder. An unknown count calls for verification. Coordinated startup and later `begin` calls also capture the list for filtering numbered handoff steps. Refresh it before acting on an older suggestion.
+Follow [issue-first development](../AGENTS.md#issue-first-development) for the live ownership and independence checks. Run `python3 scripts/check-plan-refresh.py --github-context REPORT --json` to inspect the pools and the independent 20-commit backlog clock. A due reminder alone never records a completed audit.
 
 ### Pull request review
 

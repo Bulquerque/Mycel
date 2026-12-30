@@ -8,6 +8,12 @@ labels:
   - name: external-only
     color: "ededed"
     description: ""
+  - name: open-pool
+    color: "ededed"
+    description: ""
+  - name: internal-only
+    color: "ededed"
+    description: ""
   - name: zero-setup
     color: "ededed"
     description: ""
