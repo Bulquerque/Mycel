@@ -42,7 +42,7 @@ The **測試文集** tab (`#/demo`) keeps the [synthetic example](../reader-expo
 
 - In **協定歷史**, open the latest revision. Under **規格目錄**, select **10. View and Acceptance**, then **10.1.2 Eligible Heads**. The Reader highlights the heading. Use **上一節** and **下一節** to move through headings in source order, including the appendix. **回到開頭** restores the start of the file.
 - In **道德經**, use **第一章段落** to jump to a passage. The collection currently contains only chapter 1. 王弼本 has five paragraphs, 傅奕校定本 has one, and 馬王堆帛書甲本 shows manuscript lines 93 and 94. These correspond to lines 1 and 2 in the imported excerpt.
-- Choose **複製段落連結** to save the highlighted location. Reopening the [fixed link](../../READER-API.en.md#2-read-a-fixed-passage) restores the revision and location. Choosing another revision starts at the top of its own text.
+- Choose **複製段落連結** to save the highlighted location. Reopening the [fixed link](../../docs/reader/READER-API.en.md#2-read-a-fixed-passage) restores the revision and location. Choosing another revision starts at the top of its own text.
 
 The Reader builds the menu from each revision's text. It uses Markdown headings at levels 2–6 outside fenced code for the specification and nonblank lines for chapter 1. Moving within a block preserves the verification result. Verification covers the entire signed block, including the text outside the highlight. The [navigation checks](smoke-navigation.mjs) exercise the clipboard, browser history, reloads and the original text.
 
@@ -154,6 +154,6 @@ For an existing Chromium installation, skip the browser download and set `CHROMI
 
 ## Scope
 
-The [exporter](../reader-export/src/main.rs) writes [v1 resources](../../READER-API.en.md) to `public/v1/`. The browser passes the original object text to the [Rust verifier](../reader-export/src/lib.rs). This preview verifies each selected branch as a linear chain of up to 64 revision and patch pairs, one patch per revision, at most 64 KiB per object and 4 MiB for the serialized verification input.
+The [exporter](../reader-export/src/main.rs) writes [v1 resources](../../docs/reader/READER-API.en.md) to `public/v1/`. The browser passes the original object text to the [Rust verifier](../reader-export/src/lib.rs). This preview verifies each selected branch as a linear chain of up to 64 revision and patch pairs, one patch per revision, at most 64 KiB per object and 4 MiB for the serialized verification input.
 
 The generated directory, `src/wasm/` and `dist/` are ignored. This local preview does not deploy to Pages. The [support and withdrawal timeline](../../docs/reader/ACCEPTANCE.en.md#r011-support-and-pending-edits) runs as a Rust test. The preview has no review records. Full acceptance reporting and portable offline quotation checks remain future work.

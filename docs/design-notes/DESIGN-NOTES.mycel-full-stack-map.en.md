@@ -90,7 +90,7 @@ Responsibilities:
 Primary documents:
 
 - `WIRE-PROTOCOL.*`
-- `PROFILE.mycel-over-tor-v0.1.*`
+- `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 - `DESIGN-NOTES.peer-discovery-model.*`
 
 This is where Mycel stops being only a text model and becomes an actual networked system.
@@ -170,7 +170,7 @@ Responsibilities:
 
 Primary documents:
 
-- `PROFILE.fund-auto-disbursement-v0.1.*`
+- `docs/profiles/PROFILE.fund-auto-disbursement-v0.1.*`
 - `DESIGN-NOTES.policy-driven-threshold-custody.*`
 - `DESIGN-NOTES.auto-signer-consent-model.*`
 - `DESIGN-NOTES.sensor-triggered-donation.*`
@@ -193,7 +193,7 @@ Responsibilities:
 Primary documents:
 
 - `DESIGN-NOTES.mycel-anonymity-model.*`
-- `PROFILE.mycel-over-tor-v0.1.*`
+- `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 
 This layer matters because Mycel's verifiable history can otherwise become highly linkable over time.
 

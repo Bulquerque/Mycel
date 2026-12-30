@@ -95,6 +95,8 @@ Open the file named by `report_path` in the second summary. Look for `seed-adver
 
 ## Read By Goal
 
+[Documentation by topic and language](./docs/README.md) · [Reader MVP roadmap](./docs/reader/READER-ROADMAP.en.md)
+
 If you want the shortest useful path:
 
 - Start by understanding the gap Mycel is trying to fill: [docs/MYCEL-GAP.md](./docs/MYCEL-GAP.md)
@@ -142,8 +144,8 @@ If you want the design layer behind current decisions:
 - [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md): transport message format and sync flow draft
 - [ROADMAP.md](./ROADMAP.md): phased build order from first client to later expansion
 - [IMPLEMENTATION-CHECKLIST.en.md](./IMPLEMENTATION-CHECKLIST.en.md): implementation checklist for a narrow interoperable client
-- [PROFILE.fund-auto-disbursement-v0.1.en.md](./PROFILE.fund-auto-disbursement-v0.1.en.md): narrow app-layer custody profile draft
-- [PROFILE.mycel-over-tor-v0.1.en.md](./PROFILE.mycel-over-tor-v0.1.en.md): narrow Tor-oriented deployment profile draft
+- [PROFILE.fund-auto-disbursement-v0.1.en.md](./docs/profiles/PROFILE.fund-auto-disbursement-v0.1.en.md): narrow app-layer custody profile draft
+- [PROFILE.mycel-over-tor-v0.1.en.md](./docs/profiles/PROFILE.mycel-over-tor-v0.1.en.md): narrow Tor-oriented deployment profile draft
 
 ### Design Notes
 

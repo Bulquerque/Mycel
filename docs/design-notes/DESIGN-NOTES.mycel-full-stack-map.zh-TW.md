@@ -90,7 +90,7 @@
 主要文件：
 
 - `WIRE-PROTOCOL.*`
-- `PROFILE.mycel-over-tor-v0.1.*`
+- `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 - `DESIGN-NOTES.peer-discovery-model.*`
 
 這一層代表 Mycel 不再只是文本模型，而是實際的網路系統。
@@ -170,7 +170,7 @@
 
 主要文件：
 
-- `PROFILE.fund-auto-disbursement-v0.1.*`
+- `docs/profiles/PROFILE.fund-auto-disbursement-v0.1.*`
 - `DESIGN-NOTES.policy-driven-threshold-custody.*`
 - `DESIGN-NOTES.auto-signer-consent-model.*`
 - `DESIGN-NOTES.sensor-triggered-donation.*`
@@ -193,7 +193,7 @@
 主要文件：
 
 - `DESIGN-NOTES.mycel-anonymity-model.*`
-- `PROFILE.mycel-over-tor-v0.1.*`
+- `docs/profiles/PROFILE.mycel-over-tor-v0.1.*`
 
 這一層之所以重要，是因為 Mycel 的可驗證歷史很容易在時間上變得高度可連結。
 

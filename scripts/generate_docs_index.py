@@ -56,7 +56,7 @@ CATEGORIES: tuple[Category, ...] = (
         key="reader",
         title="Reader",
         description="Plan the Reader MVP, explore its API and compare the source editions.",
-        patterns=("READER-*.md", "docs/reader/*.md"),
+        patterns=("docs/reader/*.md",),
     ),
     Category(
         key="protocol",
@@ -68,7 +68,7 @@ CATEGORIES: tuple[Category, ...] = (
         key="profiles",
         title="Profiles",
         description="Profile documents that define governed interpretations and application-specific shapes.",
-        patterns=("PROFILE.*.md",),
+        patterns=("docs/profiles/PROFILE.*.md",),
     ),
     Category(
         key="design-notes",

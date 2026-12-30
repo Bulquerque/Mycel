@@ -95,6 +95,8 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 
 ## 按目标阅读
 
+[按主题和语言查找文档](./docs/README.md) · [Reader MVP 路线图](./docs/reader/READER-ROADMAP.zh-CN.md)
+
 当前 `zh-CN` 支持已经覆盖主要入口文件，但还不是全量三语同步。
 
 如果你想用简体中文先建立整体理解，建议按这个顺序读：

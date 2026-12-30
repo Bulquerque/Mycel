@@ -2,7 +2,7 @@
 
 2026-12-29 更新。`M1` 已通过，`M2` 已完成既定范围。第 15、16 节跟踪 `M3` 和 `M4` 的待办工作。
 
-[Reader MVP 草案](READER-ROADMAP.zh-CN.md)另列只读客户端提案与 R0–R7 里程碑。
+[Reader MVP 草案](docs/reader/READER-ROADMAP.zh-CN.md)另列只读客户端提案与 R0–R7 里程碑。
 
 这份清单把 v0.1 规格转成偏实现导向的建置计划，目标是一个最小但可互通的客户端。
 

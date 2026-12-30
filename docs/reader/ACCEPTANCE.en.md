@@ -1,6 +1,6 @@
 # Reader decisions and revision history
 
-[R0.10 roadmap](../../READER-ROADMAP.en.md#r0--foundation) · [Reader API](../../READER-API.en.md#4-look-up-a-profile) · [Protocol §10](../../PROTOCOL.en.md#10-view-and-acceptance)
+[R0.10 roadmap](READER-ROADMAP.en.md#r0--foundation) · [Reader API](READER-API.en.md#4-look-up-a-profile) · [Protocol §10](../../PROTOCOL.en.md#10-view-and-acceptance)
 
 A reader opens **𠮷野。** under North Bank and **吉野。** under South Bank. Both revisions still exist in the same history. Which one can the reader cite? Either one, by its fixed revision and block. To describe a group's position, the reader also needs the governing profile, the time and the evidence for that decision.
 
@@ -40,9 +40,9 @@ To reproduce the table, run the [Reader export](../../apps/reader/README.md#run-
 ### Display rules
 
 - A fixed link resolves its exact revision and block even when a profile changes. Never redirect a citation to a selected tip.
-- Report a pending list only for the assessed group and time. In [Reader API v1](../../READER-API.en.md#4-look-up-a-profile), `pending: null` means unassessed, `[]` means assessed with none pending, and listed IDs identify documented pending revisions. The fictional preview exports `null` for both groups.
+- Report a pending list only for the assessed group and time. In [Reader API v1](READER-API.en.md#4-look-up-a-profile), `pending: null` means unassessed, `[]` means assessed with none pending, and listed IDs identify documented pending revisions. The fictional preview exports `null` for both groups.
 - Reserve `no_consensus` for an explicit agreement rule. Use `no_eligible_head` when no candidate qualifies and `blocked` when activation is delayed or frozen for all remaining candidates. A missing dependency or failed verification is a separate evidence problem. Never substitute the newest revision for an absent selection.
-- Keep object checks separate from state verification and avoid unsupported tie-break explanations. The [Core audit](../../READER-CORE-API-AUDIT.en.md#r02-gaps-and-reader-impact) records both limits. R0.11 covers the expected outcomes when support or review status changes.
+- Keep object checks separate from state verification and avoid unsupported tie-break explanations. The [Core audit](READER-CORE-API-AUDIT.en.md#r02-gaps-and-reader-impact) records both limits. R0.11 covers the expected outcomes when support or review status changes.
 
 ## R0.11 Support and pending edits
 

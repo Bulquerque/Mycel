@@ -95,6 +95,8 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 
 ## 依目的閱讀
 
+[依主題與語言查找文件](./docs/README.md) · [Reader MVP 路線圖](./docs/reader/READER-ROADMAP.zh-TW.md)
+
 如果你想走最短理解路徑：
 
 - 先理解 Mycel 想補上的空缺：[docs/MYCEL-GAP.zh-TW.md](./docs/MYCEL-GAP.zh-TW.md)
@@ -142,8 +144,8 @@ cargo run -p mycel-cli -- sim run sim/tests/three-peer-consistency.example.json 
 - [WIRE-PROTOCOL.zh-TW.md](./WIRE-PROTOCOL.zh-TW.md)：傳輸訊息格式與 sync flow 草案
 - [ROADMAP.zh-TW.md](./ROADMAP.zh-TW.md)：從第一個客戶端到後續擴展的分階段建置順序
 - [IMPLEMENTATION-CHECKLIST.zh-TW.md](./IMPLEMENTATION-CHECKLIST.zh-TW.md)：窄版可互通客戶端的實作檢查清單
-- [PROFILE.fund-auto-disbursement-v0.1.zh-TW.md](./PROFILE.fund-auto-disbursement-v0.1.zh-TW.md)：窄版應用層 custody profile 草案
-- [PROFILE.mycel-over-tor-v0.1.zh-TW.md](./PROFILE.mycel-over-tor-v0.1.zh-TW.md)：窄版 Tor 導向部署 profile 草案
+- [PROFILE.fund-auto-disbursement-v0.1.zh-TW.md](./docs/profiles/PROFILE.fund-auto-disbursement-v0.1.zh-TW.md)：窄版應用層 custody profile 草案
+- [PROFILE.mycel-over-tor-v0.1.zh-TW.md](./docs/profiles/PROFILE.mycel-over-tor-v0.1.zh-TW.md)：窄版 Tor 導向部署 profile 草案
 
 ### Design Notes
 

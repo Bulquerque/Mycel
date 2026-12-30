@@ -2,7 +2,7 @@
 
 2026-12-29 更新。`M1` 已通過，`M2` 的重播、儲存與重建已完成既定範圍。目前推進 `M3` 和 `M4`，`M5` 留待後續。
 
-[Reader MVP 草案](READER-ROADMAP.zh-TW.md)另列唯讀客戶端提案與 R0–R7 里程碑。
+[Reader MVP 草案](docs/reader/READER-ROADMAP.zh-TW.md)另列唯讀客戶端提案與 R0–R7 里程碑。
 
 這份 roadmap 將目前 README 的優先順序、implementation checklist，以及 design-note 的 planning 指引，整理成 repo 層級的實作推進順序。
 
@@ -447,8 +447,8 @@ Implementation anchors：
 
 1. Design 與 spec files:
    `docs/design-notes/`
-   `PROFILE.fund-auto-disbursement-v0.1.en.md`
-   `PROFILE.mycel-over-tor-v0.1.en.md`
+   `docs/profiles/PROFILE.fund-auto-disbursement-v0.1.en.md`
+   `docs/profiles/PROFILE.mycel-over-tor-v0.1.en.md`
    `PROJECT-INTENT.md`
 2. 這個 milestone 的關鍵規則：
    成熟功能應先成為 profiles 或 schemas，再變成 protocol-core work

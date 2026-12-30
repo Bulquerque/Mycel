@@ -138,5 +138,5 @@ These local copies belong to the coordinated workflow.
 - Before calling any `scripts/*.py` tool with a subcommand for the first time in a conversation, always run `python3 scripts/<tool>.py <subcommand> --help` first; only then assemble the real call. Reading `AGENTS.md`, docs, or prior output does not count as confirmed — only a successful call of that exact subcommand in the current conversation confirms the argument syntax. <!-- item-id: scripts.check-help-before-call -->
 
 ## Feature policy
-- Every new protocol feature proposed during the Reader MVP phase must explain which user-facing problem it solves. See the [Reader MVP roadmap](READER-ROADMAP.en.md).
+- Every new protocol feature proposed during the Reader MVP phase must explain which user-facing problem it solves. See the [Reader MVP roadmap](docs/reader/READER-ROADMAP.en.md).
 - For new features, default to no backward compatibility unless the user explicitly requests compatibility support.

@@ -2,7 +2,7 @@
 
 Updated 2026-12-29. The `M1` gate and narrow `M2` replay, storage and rebuild scope are closed. `M3` and `M4` remain active. `M5` is deferred.
 
-[Reader MVP draft](READER-ROADMAP.en.md) covers the proposed read-only client and its separate R0–R7 milestones.
+[Reader MVP draft](docs/reader/READER-ROADMAP.en.md) covers the proposed read-only client and its separate R0–R7 milestones.
 
 This roadmap turns the current README priorities, implementation checklist, and design-note planning guidance into one repo-level build sequence.
 
@@ -490,8 +490,8 @@ Implementation anchors:
 
 1. Design and spec files:
    `docs/design-notes/`
-   `PROFILE.fund-auto-disbursement-v0.1.en.md`
-   `PROFILE.mycel-over-tor-v0.1.en.md`
+   `docs/profiles/PROFILE.fund-auto-disbursement-v0.1.en.md`
+   `docs/profiles/PROFILE.mycel-over-tor-v0.1.en.md`
    `PROJECT-INTENT.md`
 2. Key rule for this milestone:
    mature features should become profiles or schemas before they become protocol-core work
