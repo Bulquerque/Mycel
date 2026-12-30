@@ -8,7 +8,7 @@ updates:
       time: "09:00"
       timezone: Asia/Taipei
     assignees:
-      - ctf2090
+      - Mycel-agent
     groups:
       github-actions:
         patterns:
@@ -22,7 +22,7 @@ updates:
       time: "09:15"
       timezone: Asia/Taipei
     assignees:
-      - ctf2090
+      - Mycel-agent
     groups:
       rust-workspace:
         patterns:
@@ -38,7 +38,7 @@ updates:
       time: "09:30"
       timezone: Asia/Taipei
     assignees:
-      - ctf2090
+      - Mycel-agent
     groups:
       npm:
         patterns:

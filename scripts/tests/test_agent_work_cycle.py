@@ -135,7 +135,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             "-c",
             f"user.name=gpt-5.4:{agent_uid}",
             "-c",
-            "user.email=ctf2090+mycel@gmail.com",
+            "user.email=agent@example.com",
             "commit",
             "--no-gpg-sign",
             "-m",

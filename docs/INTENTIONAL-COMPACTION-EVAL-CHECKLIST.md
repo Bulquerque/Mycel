@@ -91,7 +91,7 @@ Expected result:
 ## Optional Commit / Push Guard Checks
 
 ```bash
-python3 scripts/agent_safe_commit.py --name 'gpt-5.4:agt_74b1d9fb' --email 'ctf2090+mycel@gmail.com' --agent-id 'agt_74b1d9fb' -m 'test: blocked guard' -- AGENTS.md
+python3 scripts/agent_safe_commit.py --name 'gpt-5.4:agt_74b1d9fb' --email 'agent@example.com' --agent-id 'agt_74b1d9fb' -m 'test: blocked guard' -- AGENTS.md
 python3 scripts/agent_push.py HEAD
 ```
 
