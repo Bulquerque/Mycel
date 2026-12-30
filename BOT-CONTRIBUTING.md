@@ -24,7 +24,7 @@ Use it together with:
 Start with [the workflow selector](AGENTS.md#choose-the-workflow). A [fresh solo checkout](docs/AGENT-ENVIRONMENT.md) needs Git and Python 3.10+ for startup. Check the following sources as the task requires.
 
 1. Read [README.md](./README.md) for scope and current positioning.
-2. Read [ROADMAP.md](./ROADMAP.md) and [IMPLEMENTATION-CHECKLIST.en.md](./IMPLEMENTATION-CHECKLIST.en.md) for build order and closure targets.
+2. Read [ROADMAP.md](./docs/project/ROADMAP.md) and [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md) for build order and closure targets.
 3. Read [PROTOCOL.en.md](./PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md) before changing protocol-facing behavior.
 4. Read [`.github/labels.yml`](./.github/labels.yml) and [docs/LABELS.md](./docs/LABELS.md) before creating or triaging bot-ready issues.
 5. Run [`scripts/sync-labels.py`](./scripts/sync-labels.py) only if GitHub labels need to be applied or refreshed.
@@ -99,10 +99,10 @@ Avoid broad cleanup or style-only churn unless it directly supports active imple
 Before changing code, read in this order:
 
 1. [README.md](./README.md) for project scope
-2. [ROADMAP.md](./ROADMAP.md) for milestone order
-3. [IMPLEMENTATION-CHECKLIST.en.md](./IMPLEMENTATION-CHECKLIST.en.md) for closure targets
+2. [ROADMAP.md](./docs/project/ROADMAP.md) for milestone order
+3. [IMPLEMENTATION-CHECKLIST.en.md](./docs/development/IMPLEMENTATION-CHECKLIST.en.md) for closure targets
 4. [PROTOCOL.en.md](./PROTOCOL.en.md) and [WIRE-PROTOCOL.en.md](./WIRE-PROTOCOL.en.md) for normative behavior
-5. [RUST-WORKSPACE.md](./RUST-WORKSPACE.md) for crate layout
+5. [RUST-WORKSPACE.md](./docs/development/RUST-WORKSPACE.md) for crate layout
 6. [fixtures/README.md](./fixtures/README.md) and [sim/README.md](./sim/README.md) for verification surfaces
 
 If a change touches accepted-head behavior or governance semantics, also read:

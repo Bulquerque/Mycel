@@ -4,7 +4,7 @@
 
 這份文件定義 Mycel 如何同步以下幾類介面：
 
-- repo 層級的 planning Markdown，特別是 `ROADMAP.md`、`ROADMAP.zh-TW.md` 與 `IMPLEMENTATION-CHECKLIST.*`
+- repo 層級的 planning Markdown，特別是 `docs/project/ROADMAP.md`、`docs/project/ROADMAP.zh-TW.md` 與 `docs/development/IMPLEMENTATION-CHECKLIST.*`
 - GitHub Issues
 - GitHub Pages 上的 planning 摘要頁面
 
@@ -14,7 +14,7 @@
 
 請固定使用以下名詞：
 
-- `sync doc`：只同步 Markdown。包含 `ROADMAP.*`、`IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md`，以及相關 README 文案。
+- `sync doc`：只同步 Markdown。包含 `docs/project/ROADMAP.*`、`docs/development/IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md`，以及相關 README 文案。
 - `sync web`：只同步 GitHub Pages。包含 `pages/progress.html` 與各語系 landing pages 中不屬於 issue 入口的 HTML 摘要文案。
 - `sync issue`：只同步 GitHub Issues。
 - `sync plan`：完整同步，也就是 `sync doc` + `sync web` + `sync issue`。所有涉及的多語版本須在同一批次更新。
@@ -23,12 +23,12 @@
 
 這份計畫適用於：
 
-- [`ROADMAP.md`](../ROADMAP.md)
-- [`ROADMAP.zh-TW.md`](../ROADMAP.zh-TW.md)
-- [`ROADMAP.zh-CN.md`](../ROADMAP.zh-CN.md)
-- [`IMPLEMENTATION-CHECKLIST.en.md`](../IMPLEMENTATION-CHECKLIST.en.md)
-- [`IMPLEMENTATION-CHECKLIST.zh-TW.md`](../IMPLEMENTATION-CHECKLIST.zh-TW.md)
-- [`IMPLEMENTATION-CHECKLIST.zh-CN.md`](../IMPLEMENTATION-CHECKLIST.zh-CN.md)
+- [`ROADMAP.md`](project/ROADMAP.md)
+- [`ROADMAP.zh-TW.md`](project/ROADMAP.zh-TW.md)
+- [`ROADMAP.zh-CN.md`](project/ROADMAP.zh-CN.md)
+- [`IMPLEMENTATION-CHECKLIST.en.md`](development/IMPLEMENTATION-CHECKLIST.en.md)
+- [`IMPLEMENTATION-CHECKLIST.zh-TW.md`](development/IMPLEMENTATION-CHECKLIST.zh-TW.md)
+- [`IMPLEMENTATION-CHECKLIST.zh-CN.md`](development/IMPLEMENTATION-CHECKLIST.zh-CN.md)
 - [`docs/PROGRESS.md`](./PROGRESS.md)
 - [`pages/progress.html`](../pages/progress.html)
 - [`pages/zh-TW/progress.html`](../pages/zh-TW/progress.html)
@@ -45,16 +45,16 @@
 
 當不同介面彼此不一致時，採用以下權威順序：
 
-1. `ROADMAP.md` 與 `ROADMAP.zh-TW.md`
-2. `IMPLEMENTATION-CHECKLIST.*`
+1. `docs/project/ROADMAP.md` 與 `docs/project/ROADMAP.zh-TW.md`
+2. `docs/development/IMPLEMENTATION-CHECKLIST.*`
 3. GitHub Issues
 4. `docs/PROGRESS.md`
 5. `pages/progress.html`
 6. landing page 或 support page 上的摘要說法
 解讀方式：
 
-- `ROADMAP.md` 與 `ROADMAP.zh-TW.md` 共同決定里程碑的順序、階段範圍與建置順序。簡中版應同步反映兩者的內容。
-- `IMPLEMENTATION-CHECKLIST.*` 擁有 section-level closure 狀態與 readiness gate 的權威性。
+- `docs/project/ROADMAP.md` 與 `docs/project/ROADMAP.zh-TW.md` 共同決定里程碑的順序、階段範圍與建置順序。簡中版應同步反映兩者的內容。
+- `docs/development/IMPLEMENTATION-CHECKLIST.*` 擁有 section-level closure 狀態與 readiness gate 的權威性。
 - GitHub Issues 代表剩餘缺口的可執行切片。
 - `docs/PROGRESS.md` 與 `pages/progress.html` 是衍生摘要，不得自行發明專案狀態。
 
@@ -62,14 +62,14 @@
 
 ### 3.1 `ROADMAP.*`
 
-用 `ROADMAP.md` 與 `ROADMAP.zh-TW.md` 回答：
+用 `docs/project/ROADMAP.md` 與 `docs/project/ROADMAP.zh-TW.md` 回答：
 
 - 我們現在在哪個 phase
 - 下一個 lane 是什麼
 - milestone 順序是什麼
 - 目前 lane 刻意排除哪些東西
 
-以下情況應更新 `ROADMAP.*`：
+以下情況應更新 `docs/project/ROADMAP.*`：
 
 - milestone 重心改變
 - repo 從一個 phase 邊界移動到另一個
@@ -116,8 +116,8 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 依這個順序更新：
 
-1. 三個語言版本的 `ROADMAP.*`
-2. 三個語言版本的 `IMPLEMENTATION-CHECKLIST.*`
+1. 三個語言版本的 `docs/project/ROADMAP.*`
+2. 三個語言版本的 `docs/development/IMPLEMENTATION-CHECKLIST.*`
 3. `docs/PROGRESS.md`
 4. `pages/progress.html` 及其繁、簡中文版本
 5. 關閉或新增相關 GitHub Issues
@@ -131,7 +131,7 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 依這個順序更新：
 
-1. `IMPLEMENTATION-CHECKLIST.*`
+1. `docs/development/IMPLEMENTATION-CHECKLIST.*`
 2. 相關 GitHub Issue 狀態
 3. 若 section-level 狀態改變，再更新 `docs/PROGRESS.md`
 4. 若公開摘要用語改變，再更新 `pages/progress.html`
@@ -145,9 +145,9 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 依這個順序更新：
 
-1. 若這個缺口是真實且持久的，先更新 `IMPLEMENTATION-CHECKLIST.*`
+1. 若這個缺口是真實且持久的，先更新 `docs/development/IMPLEMENTATION-CHECKLIST.*`
 2. 若它夠窄、可執行，再開 GitHub Issue
-3. 除非 milestone 重心改變，否則不要更新 `ROADMAP.md`
+3. 除非 milestone 重心改變，否則不要更新 `docs/project/ROADMAP.md`
 4. 只有在 section 狀態實質改變時才更新 progress 摘要
 
 ### 4.4 若 issue triage 只改變執行形狀
@@ -225,7 +225,7 @@ Pages 必須維持 summary-first。它們應該壓縮 planning 狀態，而不�
 
 它不應該：
 
-- 引入 `ROADMAP.md` 沒有的 milestone 名稱
+- 引入 `docs/project/ROADMAP.md` 沒有的 milestone 名稱
 - 在 checklist 沒有對應依據時把某個區塊標成完成
 - 推測 roadmap 尚未定義的未來 phase
 
@@ -268,12 +268,12 @@ python3 scripts/check-plan-refresh.py
 
 若它回報 `due`，則在下一個 planning-sync batch 更新被點名的表面：
 
-- `ROADMAP.md`
-- `ROADMAP.zh-TW.md`
-- `ROADMAP.zh-CN.md`
-- `IMPLEMENTATION-CHECKLIST.en.md`
-- `IMPLEMENTATION-CHECKLIST.zh-TW.md`
-- `IMPLEMENTATION-CHECKLIST.zh-CN.md`
+- `docs/project/ROADMAP.md`
+- `docs/project/ROADMAP.zh-TW.md`
+- `docs/project/ROADMAP.zh-CN.md`
+- `docs/development/IMPLEMENTATION-CHECKLIST.en.md`
+- `docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md`
+- `docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md`
 - 屬於 Markdown 的 planning 摘要層，例如 `docs/PROGRESS.md`，在 `sync doc` 到門檻時更新
 - 對齊的 GitHub Issues，在 `sync issue` 到門檻時更新
 - GitHub Pages 上的 HTML 摘要層，例如 `pages/progress.html` 與各語系 landing pages 的非 issue 文案，在 `sync web` 到門檻時更新
@@ -301,7 +301,7 @@ python3 scripts/check-plan-refresh.py
    最後才掃 `.agent-local/coding-to-doc.md`、`.agent-local/doc-to-coding.md` 這類 fallback shared mailboxes（若存在）
 2. 除非目前 mailbox 明確指向 archive 裡仍未解決的條目，否則不要回頭掃 archived mailboxes
 3. 執行 `python3 scripts/check-plan-refresh.py` 檢查是否到達更新門檻
-4. 若 `sync doc` 到門檻，refresh `ROADMAP.*`、`IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
+4. 若 `sync doc` 到門檻，refresh `docs/project/ROADMAP.*`、`docs/development/IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
 5. 若 `sync issue` 到門檻，對齊 GitHub Issues
 6. 若 `sync web` 到門檻，再更新 `pages/progress.html` 與各語系 landing pages 的非 issue HTML 摘要
 7. 確認 GitHub Pages 上的 planning 摘要與刷新後的 roadmap/checklist/issues 狀態一致
@@ -315,7 +315,7 @@ python3 scripts/check-plan-refresh.py
    最後才掃 `.agent-local/coding-to-doc.md`、`.agent-local/doc-to-coding.md` 這類 fallback shared mailboxes（若存在）
 2. 除非目前 mailbox 明確指向 archive 裡仍未解決的條目，否則不要回頭掃 archived mailboxes
 3. 執行 `python3 scripts/check-plan-refresh.py` 檢查是否到達更新門檻
-4. refresh `ROADMAP.*`、`IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
+4. refresh `docs/project/ROADMAP.*`、`docs/development/IMPLEMENTATION-CHECKLIST.*`、`docs/PROGRESS.md` 與相關 README 文案
 
 對一個 `sync web` 批次：
 
@@ -354,8 +354,8 @@ python3 scripts/check-plan-refresh.py
 
 目前請採用以下具體規則：
 
-1. 依據 `ROADMAP.md` 和 `ROADMAP.zh-TW.md` 確認里程碑和目前的工作重點
-2. 把 `IMPLEMENTATION-CHECKLIST.*` 當成 closure 狀態的權威來源
+1. 依據 `docs/project/ROADMAP.md` 和 `docs/project/ROADMAP.zh-TW.md` 確認里程碑和目前的工作重點
+2. 把 `docs/development/IMPLEMENTATION-CHECKLIST.*` 當成 closure 狀態的權威來源
 3. 把 open 的 `ai-ready` issues 視為 checklist gaps 的窄執行切片
 4. 把 `docs/PROGRESS.md` 與 `pages/progress.html` 視為公開摘要層
 5. 把 README 的 contributor 指引視為 Markdown 文案；README 只需要指向 GitHub issue 清單，不在那裡精選 starter issues

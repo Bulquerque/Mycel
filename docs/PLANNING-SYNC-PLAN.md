@@ -4,7 +4,7 @@ Status: active working agreement for keeping planning surfaces aligned
 
 This document defines how Mycel keeps these surfaces in sync:
 
-- repo-level planning Markdown, especially `ROADMAP.*` and `IMPLEMENTATION-CHECKLIST.*`
+- repo-level planning Markdown, especially `docs/project/ROADMAP.*` and `docs/development/IMPLEMENTATION-CHECKLIST.*`
 - GitHub Issues
 - GitHub Pages planning summaries
 
@@ -14,7 +14,7 @@ It exists to prevent drift between the authoritative build plan, the open task q
 
 Use these terms consistently:
 
-- `sync doc`: Markdown-only sync. This covers planning/public-summary `.md` files such as `ROADMAP.*`, `IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and any related README wording.
+- `sync doc`: Markdown-only sync. This covers planning/public-summary `.md` files such as `docs/project/ROADMAP.*`, `docs/development/IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and any related README wording.
 - `sync web`: GitHub Pages-only sync. This covers Pages HTML summary surfaces such as `pages/progress.html`, localized progress pages, and non-issue landing-page wording. A `sync web` batch is only complete when every maintained language variant of the touched Pages surface is updated together.
 - `sync issue`: GitHub Issues only.
 - `sync plan`: the full sync. This means `sync doc` + `sync web` + `sync issue`. Any multilingual completeness rule that applies to a component sync target also applies to `sync plan`.
@@ -23,12 +23,12 @@ Use these terms consistently:
 
 This plan applies to:
 
-- [`ROADMAP.md`](../ROADMAP.md)
-- [`ROADMAP.zh-TW.md`](../ROADMAP.zh-TW.md)
-- [`ROADMAP.zh-CN.md`](../ROADMAP.zh-CN.md)
-- [`IMPLEMENTATION-CHECKLIST.en.md`](../IMPLEMENTATION-CHECKLIST.en.md)
-- [`IMPLEMENTATION-CHECKLIST.zh-TW.md`](../IMPLEMENTATION-CHECKLIST.zh-TW.md)
-- [`IMPLEMENTATION-CHECKLIST.zh-CN.md`](../IMPLEMENTATION-CHECKLIST.zh-CN.md)
+- [`ROADMAP.md`](project/ROADMAP.md)
+- [`ROADMAP.zh-TW.md`](project/ROADMAP.zh-TW.md)
+- [`ROADMAP.zh-CN.md`](project/ROADMAP.zh-CN.md)
+- [`IMPLEMENTATION-CHECKLIST.en.md`](development/IMPLEMENTATION-CHECKLIST.en.md)
+- [`IMPLEMENTATION-CHECKLIST.zh-TW.md`](development/IMPLEMENTATION-CHECKLIST.zh-TW.md)
+- [`IMPLEMENTATION-CHECKLIST.zh-CN.md`](development/IMPLEMENTATION-CHECKLIST.zh-CN.md)
 - [`docs/PROGRESS.md`](./PROGRESS.md)
 - [`pages/progress.html`](../pages/progress.html)
 - [`pages/zh-TW/progress.html`](../pages/zh-TW/progress.html)
@@ -45,8 +45,8 @@ It does not apply to:
 
 Use this source-of-truth order whenever surfaces disagree:
 
-1. `ROADMAP.md` and `ROADMAP.zh-TW.md`
-2. `IMPLEMENTATION-CHECKLIST.*`
+1. `docs/project/ROADMAP.md` and `docs/project/ROADMAP.zh-TW.md`
+2. `docs/development/IMPLEMENTATION-CHECKLIST.*`
 3. GitHub Issues
 4. `docs/PROGRESS.md`
 5. `pages/progress.html`
@@ -54,8 +54,8 @@ Use this source-of-truth order whenever surfaces disagree:
 
 Interpretation:
 
-- `ROADMAP.md` and `ROADMAP.zh-TW.md` jointly own milestone order, phase boundaries, and build sequence. Keep the Simplified Chinese translation in sync with both.
-- `IMPLEMENTATION-CHECKLIST.*` owns section-level closure state and concrete implementation gates.
+- `docs/project/ROADMAP.md` and `docs/project/ROADMAP.zh-TW.md` jointly own milestone order, phase boundaries, and build sequence. Keep the Simplified Chinese translation in sync with both.
+- `docs/development/IMPLEMENTATION-CHECKLIST.*` owns section-level closure state and concrete implementation gates.
 - GitHub Issues represent executable slices of the remaining gaps.
 - `docs/PROGRESS.md`, `pages/progress.html`, and localized `pages/*/progress.html` summaries are derived surfaces and must not invent project state.
 
@@ -63,14 +63,14 @@ Interpretation:
 
 ### 3.1 `ROADMAP.*`
 
-Use `ROADMAP.md` and `ROADMAP.zh-TW.md` to answer:
+Use `docs/project/ROADMAP.md` and `docs/project/ROADMAP.zh-TW.md` to answer:
 
 - what phase we are in now
 - what comes next
 - what the milestone sequence is
 - what the current lane excludes on purpose
 
-`ROADMAP.*` should change when:
+`docs/project/ROADMAP.*` should change when:
 
 - milestone emphasis changes
 - the repo moves from one phase boundary to another
@@ -119,8 +119,8 @@ For localized Pages, a `sync web` review should also check visible UI labels suc
 
 Update in this order:
 
-1. all three editions of `ROADMAP.*`
-2. all three editions of `IMPLEMENTATION-CHECKLIST.*`
+1. all three editions of `docs/project/ROADMAP.*`
+2. all three editions of `docs/development/IMPLEMENTATION-CHECKLIST.*`
 3. `docs/PROGRESS.md`
 4. `pages/progress.html` and localized `pages/*/progress.html`
 5. open or close related GitHub Issues
@@ -134,7 +134,7 @@ Example:
 
 Update in this order:
 
-1. `IMPLEMENTATION-CHECKLIST.*`
+1. `docs/development/IMPLEMENTATION-CHECKLIST.*`
 2. related GitHub Issue status
 3. `docs/PROGRESS.md` if section-level status changed
 4. `pages/progress.html` and localized `pages/*/progress.html` if public summary wording changed
@@ -148,9 +148,9 @@ Example:
 
 Update in this order:
 
-1. `IMPLEMENTATION-CHECKLIST.*` if the gap is real and durable
+1. `docs/development/IMPLEMENTATION-CHECKLIST.*` if the gap is real and durable
 2. open a GitHub Issue if the gap is narrow enough to execute
-3. do not update `ROADMAP.md` unless the milestone emphasis changed
+3. do not update `docs/project/ROADMAP.md` unless the milestone emphasis changed
 4. update progress summaries only if section status materially changed, and keep all maintained Pages language variants aligned when those summaries change
 
 ### 4.4 If issue triage changes only execution shape
@@ -228,7 +228,7 @@ It should:
 
 It should not:
 
-- introduce milestone names that do not exist in `ROADMAP.md`
+- introduce milestone names that do not exist in `docs/project/ROADMAP.md`
 - mark a checklist area complete if the checklist does not
 - speculate about future phases beyond what roadmap already says
 
@@ -270,12 +270,12 @@ Ownership:
 
 If it reports `due`, refresh the reported surfaces:
 
-- `ROADMAP.md`
-- `ROADMAP.zh-TW.md`
-- `ROADMAP.zh-CN.md`
-- `IMPLEMENTATION-CHECKLIST.en.md`
-- `IMPLEMENTATION-CHECKLIST.zh-TW.md`
-- `IMPLEMENTATION-CHECKLIST.zh-CN.md`
+- `docs/project/ROADMAP.md`
+- `docs/project/ROADMAP.zh-TW.md`
+- `docs/project/ROADMAP.zh-CN.md`
+- `docs/development/IMPLEMENTATION-CHECKLIST.en.md`
+- `docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md`
+- `docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md`
 - Markdown planning surfaces such as `docs/PROGRESS.md` when `sync doc` is due
 - aligned GitHub Issues when `sync issue` is due
 - GitHub Pages HTML summary surfaces such as `pages/progress.html` and non-issue landing-page wording when `sync web` is due
@@ -305,7 +305,7 @@ For a `sync plan` batch:
    fourth, fallback shared mailboxes such as `.agent-local/coding-to-doc.md` and `.agent-local/doc-to-coding.md` when they exist
 2. ignore archived mailboxes unless a current mailbox explicitly points to an unresolved entry there
 3. run the planning-refresh cadence checker
-4. refresh Markdown planning surfaces such as `ROADMAP.md`, `IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and related README wording when `sync doc` is due
+4. refresh Markdown planning surfaces such as `docs/project/ROADMAP.md`, `docs/development/IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and related README wording when `sync doc` is due
 5. realign GitHub Issues when `sync issue` is due
 6. update GitHub Pages HTML summary surfaces such as `pages/progress.html` and non-issue landing-page wording when `sync web` is due
 7. ensure the GitHub Pages planning summary matches the refreshed roadmap/checklist/issues state
@@ -319,7 +319,7 @@ For a `sync doc` batch:
    fourth, fallback shared mailboxes such as `.agent-local/coding-to-doc.md` and `.agent-local/doc-to-coding.md` when they exist
 2. ignore archived mailboxes unless a current mailbox explicitly points to an unresolved entry there
 3. run the planning-refresh cadence checker
-4. refresh Markdown planning surfaces such as `ROADMAP.md`, `IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and related README wording
+4. refresh Markdown planning surfaces such as `docs/project/ROADMAP.md`, `docs/development/IMPLEMENTATION-CHECKLIST.*`, `docs/PROGRESS.md`, and related README wording
 
 For a `sync web` batch:
 
@@ -358,8 +358,8 @@ Planning surfaces are considered in sync when all of the following are true:
 
 Right now, use this concrete rule:
 
-1. use `ROADMAP.md` and `ROADMAP.zh-TW.md` together for milestone order and current work
-2. treat `IMPLEMENTATION-CHECKLIST.*` as the closure authority
+1. use `docs/project/ROADMAP.md` and `docs/project/ROADMAP.zh-TW.md` together for milestone order and current work
+2. treat `docs/development/IMPLEMENTATION-CHECKLIST.*` as the closure authority
 3. treat open `ai-ready` issues as narrow execution slices of checklist gaps
 4. treat `docs/PROGRESS.md` and `pages/progress.html` as derived public summaries
 5. treat README contributor guidance as Markdown-only doc copy; it should point readers at the GitHub issue list rather than curate starter issues there

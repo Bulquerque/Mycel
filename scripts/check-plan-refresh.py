@@ -11,12 +11,12 @@ from pathlib import Path
 
 
 TRACKED_FILES = (
-    "ROADMAP.md",
-    "ROADMAP.zh-TW.md",
-    "ROADMAP.zh-CN.md",
-    "IMPLEMENTATION-CHECKLIST.en.md",
-    "IMPLEMENTATION-CHECKLIST.zh-TW.md",
-    "IMPLEMENTATION-CHECKLIST.zh-CN.md",
+    "docs/project/ROADMAP.md",
+    "docs/project/ROADMAP.zh-TW.md",
+    "docs/project/ROADMAP.zh-CN.md",
+    "docs/development/IMPLEMENTATION-CHECKLIST.en.md",
+    "docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md",
+    "docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md",
 )
 
 

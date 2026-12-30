@@ -32,7 +32,7 @@ FAST_PATH_STEPS = [
     "run scripts/agent_bootstrap.py --coordinated --model-id <model_id> [--task coding|doc|delivery]",
 ]
 DEFERRED_READS_COMMON = [
-    "ROADMAP.md and other broad planning docs",
+    "docs/project/ROADMAP.md and other broad planning docs",
     "full registry dumps beyond confirming active peers and the claimed agent state",
     "broad markdown sweeps outside the task area",
 ]

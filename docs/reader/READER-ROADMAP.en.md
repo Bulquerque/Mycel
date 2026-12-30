@@ -6,7 +6,7 @@
 
 Can a reader compare two passages, explain whose version they are reading and verify a quotation offline? Test this with chapter 1 of the *Daodejing* and the history of Mycel’s own protocol specification. The public demo should require no installation, account or command line.
 
-R0–R7 track the proposed Reader work separately from the [core roadmap](../../ROADMAP.md) and [implementation checklist](../../IMPLEMENTATION-CHECKLIST.en.md). Existing M3 and M4 work stays active. All dates, allocations and release labels are estimates pending the R0 API review.
+R0–R7 track the proposed Reader work separately from the [core roadmap](../project/ROADMAP.md) and [implementation checklist](../development/IMPLEMENTATION-CHECKLIST.en.md). Existing M3 and M4 work stays active. All dates, allocations and release labels are estimates pending the R0 API review.
 
 ## Milestones and exit tests
 

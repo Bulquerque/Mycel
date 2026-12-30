@@ -6,7 +6,7 @@
 
 读者能否比较两段文字、说明自己读的是谁认可的版本，并离线验证引文？用《道德经》第一章和 Mycel 协议规格的修订历史来测试。公开展示应让访客免安装、免注册，也无须操作命令行。
 
-R0–R7 独立追踪 Reader 提案。[核心路线图](../../ROADMAP.zh-CN.md)与[实现清单](../../IMPLEMENTATION-CHECKLIST.zh-CN.md)中的 M3、M4 照常推进。日期、资源分配及版本标记均为预估，待 R0 盘点 API 后再评估。
+R0–R7 独立追踪 Reader 提案。[核心路线图](../project/ROADMAP.zh-CN.md)与[实现清单](../development/IMPLEMENTATION-CHECKLIST.zh-CN.md)中的 M3、M4 照常推进。日期、资源分配及版本标记均为预估，待 R0 盘点 API 后再评估。
 
 ## 里程碑与验收
 

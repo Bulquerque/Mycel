@@ -70,7 +70,7 @@ Responsibilities:
 
 Primary documents:
 
-- `IMPLEMENTATION-CHECKLIST.*`
+- `docs/development/IMPLEMENTATION-CHECKLIST.*`
 - parts of `PROTOCOL.*`
 
 This is the first concrete implementation layer for a real client or node.
@@ -213,7 +213,7 @@ Responsibilities:
 
 Primary documents:
 
-- `IMPLEMENTATION-CHECKLIST.*`
+- `docs/development/IMPLEMENTATION-CHECKLIST.*`
 - reader-oriented parts of the various design notes
 
 This layer is not yet fully formalized in one UI note, but the current docs imply a reader-first client model.
@@ -231,7 +231,7 @@ Instead, it defines:
 
 Primary documents:
 
-- `PROJECT-INTENT.*`
+- `docs/project/PROJECT-INTENT.*`
 - `DESIGN-NOTES.mycel-protocol-upgrade-philosophy.*`
 - `AGENTS.md`
 

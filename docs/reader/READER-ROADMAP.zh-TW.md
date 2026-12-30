@@ -6,7 +6,7 @@
 
 讀者能否比較兩段文字、說明自己讀的是誰認可的版本，並離線驗證引文？用《道德經》第一章和 Mycel 協定規格的修訂歷史來測試。公開展示應讓訪客免安裝、免註冊，也無須操作命令列。
 
-R0–R7 獨立追蹤 Reader 提案。[核心路線圖](../../ROADMAP.zh-TW.md)與[實作清單](../../IMPLEMENTATION-CHECKLIST.zh-TW.md)中的 M3、M4 照常推進。日期、資源分配及版本標記均為預估，待 R0 盤點 API 後再評估。
+R0–R7 獨立追蹤 Reader 提案。[核心路線圖](../project/ROADMAP.zh-TW.md)與[實作清單](../development/IMPLEMENTATION-CHECKLIST.zh-TW.md)中的 M3、M4 照常推進。日期、資源分配及版本標記均為預估，待 R0 盤點 API 後再評估。
 
 ## 里程碑與驗收
 

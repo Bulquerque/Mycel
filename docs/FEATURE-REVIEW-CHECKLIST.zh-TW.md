@@ -184,8 +184,8 @@
 
 請搭配下列文件一起使用這份檢查清單：
 
-- [ROADMAP.zh-TW.md](../ROADMAP.zh-TW.md)
-- [IMPLEMENTATION-CHECKLIST.zh-TW.md](../IMPLEMENTATION-CHECKLIST.zh-TW.md)
+- [ROADMAP.zh-TW.md](project/ROADMAP.zh-TW.md)
+- [IMPLEMENTATION-CHECKLIST.zh-TW.md](development/IMPLEMENTATION-CHECKLIST.zh-TW.md)
 - [PROTOCOL.zh-TW.md](../PROTOCOL.zh-TW.md)
 - [WIRE-PROTOCOL.zh-TW.md](../WIRE-PROTOCOL.zh-TW.md)
 - [AI-CO-WORKING-MODEL.md](./AI-CO-WORKING-MODEL.md)

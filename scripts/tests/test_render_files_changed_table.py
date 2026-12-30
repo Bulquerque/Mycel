@@ -246,7 +246,8 @@ class RenderFilesChangedTableCliTest(unittest.TestCase):
         self.assertIn("stdin diff path does not exist: missing/file.txt", proc.stderr)
 
     def test_uses_manual_note_overrides_instead_of_path_heuristics(self) -> None:
-        roadmap = self.root / "ROADMAP.zh-TW.md"
+        roadmap = self.root / "docs/project/ROADMAP.zh-TW.md"
+        roadmap.parent.mkdir(parents=True, exist_ok=True)
         roadmap.write_text("roadmap\n", encoding="utf-8")
         progress = self.root / "pages" / "progress.html"
         progress.parent.mkdir(parents=True, exist_ok=True)
@@ -255,10 +256,10 @@ class RenderFilesChangedTableCliTest(unittest.TestCase):
         proc = self.run_cli(
             "--stdin",
             "--note",
-            "ROADMAP.zh-TW.md=Refresh roadmap status and milestone wording.",
+            "docs/project/ROADMAP.zh-TW.md=Refresh roadmap status and milestone wording.",
             "--note",
             "pages/progress.html=Sync public progress summary with current planning state.",
-            stdin_text="8\t2\tROADMAP.zh-TW.md\n5\t4\tpages/progress.html\n",
+            stdin_text="8\t2\tdocs/project/ROADMAP.zh-TW.md\n5\t4\tpages/progress.html\n",
         )
 
         self.assertIn("Refresh roadmap status and milestone wording.", proc.stdout)

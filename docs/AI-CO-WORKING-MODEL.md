@@ -50,10 +50,10 @@ This layer decides:
 
 Primary surfaces:
 
-- [ROADMAP.md](../ROADMAP.md)
-- [ROADMAP.zh-TW.md](../ROADMAP.zh-TW.md)
-- [IMPLEMENTATION-CHECKLIST.en.md](../IMPLEMENTATION-CHECKLIST.en.md)
-- [IMPLEMENTATION-CHECKLIST.zh-TW.md](../IMPLEMENTATION-CHECKLIST.zh-TW.md)
+- [ROADMAP.md](project/ROADMAP.md)
+- [ROADMAP.zh-TW.md](project/ROADMAP.zh-TW.md)
+- [IMPLEMENTATION-CHECKLIST.en.md](development/IMPLEMENTATION-CHECKLIST.en.md)
+- [IMPLEMENTATION-CHECKLIST.zh-TW.md](development/IMPLEMENTATION-CHECKLIST.zh-TW.md)
 
 Humans should lead this layer.
 
@@ -151,8 +151,8 @@ Best for:
 Typical files:
 
 - `README*`
-- `ROADMAP*`
-- `IMPLEMENTATION-CHECKLIST*`
+- `docs/project/ROADMAP*`
+- `docs/development/IMPLEMENTATION-CHECKLIST*`
 - `docs/`
 
 Avoid:

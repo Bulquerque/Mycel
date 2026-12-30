@@ -19,8 +19,8 @@ Use it together with:
 - [AI-CO-WORKING-MODEL.md](./AI-CO-WORKING-MODEL.md)
 - [AGENT-HANDOFF.md](./AGENT-HANDOFF.md)
 - [BOT-CONTRIBUTING.md](../BOT-CONTRIBUTING.md)
-- [ROADMAP.md](../ROADMAP.md)
-- [IMPLEMENTATION-CHECKLIST.en.md](../IMPLEMENTATION-CHECKLIST.en.md)
+- [ROADMAP.md](project/ROADMAP.md)
+- [IMPLEMENTATION-CHECKLIST.en.md](development/IMPLEMENTATION-CHECKLIST.en.md)
 - [docs/PROGRESS.md](./PROGRESS.md)
 - [docs/LABELS.md](./LABELS.md)
 
@@ -228,7 +228,7 @@ Recommended maintainer check:
 
 1. compare the landed commits against the issue scope, not against intent alone
 2. re-run the batch verification commands if the result is unclear
-3. update `ROADMAP.md` and `IMPLEMENTATION-CHECKLIST.*` if the batch meaningfully changed milestone status
+3. update `docs/project/ROADMAP.md` and `docs/development/IMPLEMENTATION-CHECKLIST.*` if the batch meaningfully changed milestone status
 4. only then mark the batch complete in docs, issue tracking, or handoff notes
 
 ## Spec Ambiguity Rule

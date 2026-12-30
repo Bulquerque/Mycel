@@ -70,7 +70,7 @@
 
 主要文件：
 
-- `IMPLEMENTATION-CHECKLIST.*`
+- `docs/development/IMPLEMENTATION-CHECKLIST.*`
 - `PROTOCOL.*` 的部分內容
 
 這是第一個真正落地成 client 或 node 的實作層。
@@ -213,7 +213,7 @@
 
 主要文件：
 
-- `IMPLEMENTATION-CHECKLIST.*`
+- `docs/development/IMPLEMENTATION-CHECKLIST.*`
 - 各種 design notes 中偏 reader-oriented 的部分
 
 這一層目前還沒有被收成單一 UI note，但現有文件已經暗示一個 reader-first client 模型。
@@ -231,7 +231,7 @@
 
 主要文件：
 
-- `PROJECT-INTENT.*`
+- `docs/project/PROJECT-INTENT.*`
 - `DESIGN-NOTES.mycel-protocol-upgrade-philosophy.*`
 - `AGENTS.md`
 

@@ -255,14 +255,16 @@ class AgentWorkCycleCliTest(unittest.TestCase):
 
     def write_plan_refresh_surfaces(self) -> None:
         for relative_path in (
-            "ROADMAP.md",
-            "ROADMAP.zh-TW.md",
-            "ROADMAP.zh-CN.md",
-            "IMPLEMENTATION-CHECKLIST.en.md",
-            "IMPLEMENTATION-CHECKLIST.zh-TW.md",
-            "IMPLEMENTATION-CHECKLIST.zh-CN.md",
+            "docs/project/ROADMAP.md",
+            "docs/project/ROADMAP.zh-TW.md",
+            "docs/project/ROADMAP.zh-CN.md",
+            "docs/development/IMPLEMENTATION-CHECKLIST.en.md",
+            "docs/development/IMPLEMENTATION-CHECKLIST.zh-TW.md",
+            "docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md",
         ):
-            (self.root / relative_path).write_text(f"# {relative_path}\n", encoding="utf-8")
+            path = self.root / relative_path
+            path.parent.mkdir(parents=True, exist_ok=True)
+            path.write_text(f"# {relative_path}\n", encoding="utf-8")
 
     def set_checklist_state(self, relative_path: str, item_id: str, state: str, label: str) -> None:
         path = self.root / relative_path
@@ -954,7 +956,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
-        for edition in self.root.glob("*.md"):
+        for edition in (self.root / "docs").glob("*/*.md"):
             if not edition.name.endswith(".zh-CN.md"):
                 edition.write_text("Updated\n", encoding="utf-8")
         self.run_git("commit", "-am", "refresh only English and Traditional Chinese")
@@ -969,7 +971,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         report = json.loads(result.stdout)
         self.assertEqual(["doc"], report["due_surfaces"])
         self.assertEqual(
-            {"ROADMAP.zh-CN.md", "IMPLEMENTATION-CHECKLIST.zh-CN.md"},
+            {"docs/project/ROADMAP.zh-CN.md", "docs/development/IMPLEMENTATION-CHECKLIST.zh-CN.md"},
             {check["file"] for check in report["checks"] if check["commit_count"] == 1},
         )
 
@@ -1200,8 +1202,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
             "1. (最有價值) tighten docs/ROLE-CHECKLISTS/coding.md so hotspot scans target touched files by default. "
             "Tradeoff: builds on the latest confirmed state (The hotspot checker already accepts repo-relative file or directory paths.), "
             "but it may still need a quick implementation pass to land cleanly\n"
-            "2. review ROADMAP.md and identify the highest-value next coding work Tradeoff: best roadmap alignment, "
-            "but it spends a little time on prioritization before implementation Roadmap: ROADMAP.md / next coding slice\n"
+            "2. review docs/project/ROADMAP.md and identify the highest-value next coding work Tradeoff: best roadmap alignment, "
+            "but it spends a little time on prioritization before implementation Roadmap: docs/project/ROADMAP.md / next coding slice\n"
             "3. review the latest CQH issue and identify high-value work items Tradeoff: usually cheaper to land quickly, "
             "but it may be less directly tied to the main roadmap lane\n",
             self.load_next_work_items_markdown(agent_uid, 1),
@@ -1393,8 +1395,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.assertEqual(
             "1. (最有價值) 檢查最新的同角色 handoff（範圍：locale-fallback），決定是否接手這個後續工作 取捨: "
             "這是延續 coding-1 留下的最新上下文最直接的入口，但開始實作前可能還需要快速重整一次脈絡\n"
-            "2. 檢查 ROADMAP.md，找出最高價值的下一個 coding 工作 取捨: "
-            "和 roadmap 對齊最好，但在開始實作前需要先花一點時間做優先順序判斷 路線圖: ROADMAP.md / next coding slice\n"
+            "2. 檢查 docs/project/ROADMAP.md，找出最高價值的下一個 coding 工作 取捨: "
+            "和 roadmap 對齊最好，但在開始實作前需要先花一點時間做優先順序判斷 路線圖: docs/project/ROADMAP.md / next coding slice\n"
             "3. 檢查最新的 CQH issue，整理高價值工作項目 取捨: 通常比較快能落地，但可能沒有那麼直接貼近主要 roadmap 軌道\n",
             self.load_next_work_items_markdown(agent_uid, 1),
         )
