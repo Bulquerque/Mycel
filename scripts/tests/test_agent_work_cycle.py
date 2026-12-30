@@ -979,11 +979,8 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         self.install_plan_refresh_checker()
         self.write_plan_refresh_surfaces()
         self.init_git_repo()
-        for index in range(11):
-            path = self.root / f"progress-{index}.txt"
-            path.write_text(f"progress {index}\n", encoding="utf-8")
-            self.run_git("add", path.name)
-            self.run_git("commit", "-m", f"progress {index}")
+        for index in range(30):
+            self.run_git("commit", "--allow-empty", "-m", f"progress {index}")
 
         claim = self.run_registry(
             "claim",
@@ -1010,15 +1007,15 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         cadence_item = spec["items"][0]
         self.assertEqual(
             (
-                "目前 sync cadence：sync doc 已到期（11/10 commits）、"
-                "sync issue 已到期（11/10 commits）、"
-                "sync web 尚未到期（11/20 commits，還有 9 commits）"
+                "目前 sync cadence：sync doc 已到期（30/30 commits）、"
+                "sync issue 已到期（30/30 commits）、"
+                "sync web 尚未到期（30/50 commits，還有 20 commits）"
             ),
             cadence_item["text"],
         )
         self.assertIn("應優先處理已到期的 sync doc、sync issue", cadence_item["tradeoff"])
         self.assertIn(
-            "目前 sync cadence：sync doc 已到期（11/10 commits）",
+            "目前 sync cadence：sync doc 已到期（30/30 commits）",
             self.load_next_work_items_markdown(agent_uid, 1),
         )
 

@@ -262,9 +262,9 @@ python3 scripts/check-plan-refresh.py
 
 補充規則：
 
-- `sync doc` 在 10 commits 時到門檻
-- `sync issue` 在 10 commits 時到門檻
-- `sync web` 在 20 commits 時到門檻
+- `sync doc` 在 30 commits 時到門檻
+- `sync issue` 在 30 commits 時到門檻
+- `sync web` 在 50 commits 時到門檻
 
 若它回報 `due`，則在下一個 planning-sync batch 更新被點名的表面：
 

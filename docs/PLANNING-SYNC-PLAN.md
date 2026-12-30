@@ -264,9 +264,9 @@ Ownership:
 - `agent_work_cycle.py end` checks cadence after a documentation task or a batch with recorded paths
 - any agent can run `python3 scripts/check-plan-refresh.py` when planning a sync
 - review affected docs in the same change and leave a planning note if another agent must follow up
-- `sync doc` is due at 10 commits
-- `sync issue` is due at 10 commits
-- `sync web` is due at 20 commits
+- `sync doc` is due at 30 commits
+- `sync issue` is due at 30 commits
+- `sync web` is due at 50 commits
 
 If it reports `due`, refresh the reported surfaces:
 

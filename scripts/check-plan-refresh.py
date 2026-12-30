@@ -24,9 +24,9 @@ def parse_args() -> argparse.Namespace:
     parser = argparse.ArgumentParser(
         description="Check whether planning-surface refresh is due."
     )
-    parser.add_argument("--doc-threshold", type=int, default=10)
-    parser.add_argument("--issue-threshold", type=int, default=10)
-    parser.add_argument("--web-threshold", type=int, default=20)
+    parser.add_argument("--doc-threshold", type=int, default=30)
+    parser.add_argument("--issue-threshold", type=int, default=30)
+    parser.add_argument("--web-threshold", type=int, default=50)
     parser.add_argument("--json", action="store_true")
     args = parser.parse_args()
 
