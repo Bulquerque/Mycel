@@ -24,7 +24,6 @@ Local mailbox files:
 - example template: `.agent-local/mailboxes/EXAMPLE-planning-sync-handoff.md`
 - resolution template: `.agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md`
 - continuation template: `.agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md`
-- delivery continuation template: `.agent-local/mailboxes/EXAMPLE-delivery-continuation-note.md`
 - fallback: `.agent-local/coding-to-doc.md`
 - fallback: `.agent-local/doc-to-coding.md`
 

@@ -1,28 +1,25 @@
 # Example Planning Sync Handoff
 
-This file is a copyable example for mailbox-based planning-sync handoff notes.
-
-Do not treat it as a live agent mailbox.
+Copy the entry below when landed changes require planning follow-up. This example uses the separate planning slot in the same illustrative mailbox.
 
 ## Planning Sync Handoff
 
 - Status: open
-- Date: 2026-03-12 11:30 UTC+8
-- Source agent: coding-2 (agt_coding1234/gpt-5.4/medium)
-- Source role: coding
-- Scope: accepted-head render editor admission
+- Date: 2026-12-30 09:11 UTC+8
+- Source agent: agent-1 (agt_example/example-model)
+- Source role: agent
+- Source task: coding
+- Scope: Reader R0.10 roadmap links
 - Files changed:
-  - apps/<cli-app>/src/head.rs
-  - apps/<cli-app>/tests/head_inspect_smoke.rs
+  - apps/reader/README.md
+  - apps/reader-export/fixture/groups.json
 - Planning impact:
-  - roadmap wording update needed
-  - progress summary update needed
+  - Link the decision guide from all three Reader roadmaps once the guide lands.
 - Checklist impact:
-  - no checkbox change
-  - narrow status wording should mention editor-admission-aware inspect/render flows
+  - Check R0.10 after verifying the guide explains all three labels with the R0.9 example.
 - Issue impact:
-  - no issue change
+  - none
 - Verification:
-  - cargo test -p <cli-package> head_inspect
+  - `git show c2ea0d4 -- apps/reader/README.md READER-ROADMAP.en.md`
 - Notes:
-  - named-profile and store-backed render paths now apply editor admission consistently
+  - A revision that loses selection needs separate review evidence to be labelled pending.

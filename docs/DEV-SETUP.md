@@ -60,7 +60,7 @@ cargo install cargo-nextest --locked
 cargo install ast-grep --locked
 ```
 
-Use `scripts/check-dev-env.py` for a quick base-tool check. Use `scripts/check-dev-env.py --full` to require the CI toolchain and run the CI-parity validation gates. The generated local readiness file uses the full pass, so `Status: ready` means this workspace can reproduce the current CI gates locally.
+Use `scripts/check-dev-env.py` for a quick base-tool check. Use `scripts/check-dev-env.py --full` to require the CI toolchain and run the CI-parity validation gates. The optional local readiness file reports `Status: ready` when both checks pass. Its scope is limited to the commands listed in that file. Check Python, Pages and Reader workflows separately when relevant.
 
 ## 1.1 Local Ready File For New Chats
 
@@ -69,11 +69,11 @@ Use `.agent-local/dev-setup-status.md` as the local readiness record for this wo
 Follow these steps to maintain a full development environment.
 
 - read `.agent-local/dev-setup-status.md` first if it exists
-- skip repeated setup checks when the file says `Status: ready`
+- reuse the recorded checks when the file says `Status: ready` and the workspace and toolchain are unchanged
 - re-run the necessary checks when the file is missing or does not say `Status: ready`
 - keep the file detailed enough to show both tool presence and repo validation coverage
 
-Use [`.agent-local/DEV-SETUP-STATUS.example.md`](../.agent-local/DEV-SETUP-STATUS.example.md) as the format reference.
+Use [`.agent-local/DEV-SETUP-STATUS.example.md`](../.agent-local/DEV-SETUP-STATUS.example.md) as a format reference only. Generate the local record with `python3 scripts/update-dev-setup-status.py --actor agent-1`, substituting your own actor label.
 
 The local status file should at minimum record:
 

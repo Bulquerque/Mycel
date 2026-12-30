@@ -1,38 +1,32 @@
 # Example Work Continuation Handoff
 
-This file is a copyable example for mailbox-based coding continuation notes.
-
-Do not treat it as a live agent mailbox.
+Copy the entry below for unfinished coordinated work on any task. The agent and timestamps are illustrative. Completed solo work needs no mailbox entry.
 
 ## Work Continuation Handoff
 
 - Status: open
-- Date: 2026-03-12 22:30 UTC+8
-- Source agent: coding-2 (agt_coding1234/gpt-5.4/medium)
-- Source role: coding
-- Scope: peer-store sync simulator follow-up
+- Date: 2026-12-30 09:10 UTC+8
+- Source agent: agent-1 (agt_example/example-model)
+- Source role: agent
+- Source task: coding
+- Scope: Reader R0.10 decision labels
 - Files changed:
-  - crates/<sim-crate>/src/run.rs
-  - apps/<cli-app>/tests/sim_run_smoke.rs
+  - apps/reader-export/fixture/groups.json
+  - apps/reader-export/src/groups.rs
+  - apps/reader/src/main.tsx
 - Behavior change:
-  - simulator positive-path runs now execute the shared peer-store sync path instead of fabricating success events
+  - North Bank and South Bank select different revisions from the same signed history.
 - Verification:
-  - cargo test -p <sim-package>
-  - cargo test -p <cli-package> --test sim_run_smoke
+  - `git show c2ea0d4 -- apps/reader-export/fixture/groups.json apps/reader/smoke.mjs`
 - Last landed commit:
-  - 6787919 Integrate simulator with peer-store sync
+  - c2ea0d4 Reader R0.9 fictional groups
 - Current state:
-  - no-fault simulator coverage is landed and pushed
-  - fault-injection cases still use placeholder-mode event fabrication
+  - The example shows two selections. A reader still needs to know when a selection qualifies as an accepted head.
 - Current state (zh-TW):
-  - Traditional Chinese current-state text can go here when zh-TW closeout output needs a localized summary.
-  - Keep the content semantically aligned with the base Current state bullets above.
+  - 範例已展示兩組選取結果，還需說明選出的修訂版何時可稱為接受版本。
 - Next suggested step:
-  - wire the same peer-store sync path into the next fault-injection-compatible simulator case without widening into production transport scheduling
+  - Use the shared history to explain structural tips, accepted heads and pending proposals.
 - Next suggested step (zh-TW):
-  - Traditional Chinese next-step text can go here when zh-TW closeout output needs a localized follow-up.
+  - 用同一份修訂歷史說明分支末端、接受版本與待審提案的差異。
 - Blockers:
   - none
-- Notes:
-  - leave this entry `open` until a later coding agent resumes the same scope or supersedes it with a newer continuation handoff
-  - before adding a newer open continuation entry in the same mailbox, mark this older one `superseded`

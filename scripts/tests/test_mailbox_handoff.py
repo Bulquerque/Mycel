@@ -115,6 +115,41 @@ class MailboxHandoffCliTest(unittest.TestCase):
         self.assertIn("## Planning Sync Handoff\n- Status: open", text)
         self.assertEqual(2, text.count("- Status: open"))
 
+    def test_agent_uses_one_continuation_across_tasks_and_legacy_aliases(self) -> None:
+        entry = self.registry_entry(agent_uid="agt_any", role="agent", display_id="agent-7")
+        for index, (task, kind) in enumerate([
+            ("coding", "work-continuation"), ("doc", "doc-continuation"),
+            ("delivery", "delivery-continuation"),
+        ]):
+            with self.subTest(task=task):
+                entry["task"] = task
+                self.write_registry({"version": 2, "agent_count": 1, "agents": [entry]})
+                result = json.loads(self.run_cli(
+                    "create", "agent-7", kind, "--scope", task, "--current-state", "tested",
+                    "--next-step", "publish", "--verification", "tests", "--evidence", "diff",
+                    "--blockers", "waiting for review", "--json",
+                ).stdout)
+                self.assertEqual("work-continuation", result["template"])
+                self.assertEqual(task, result["source_task"])
+                self.assertEqual(int(index > 0), result["superseded_count"])
+                text = (self.root / entry["mailbox"]).read_text(encoding="utf-8")
+                self.assertEqual(1, text.count("- Status: open"))
+                self.assertEqual(index + 1, text.count("## Work Continuation Handoff"))
+                self.assertIn(f"- Source role: agent\n- Source task: {task}", text)
+                self.assertIn("- Verification:\n  - tests\n  - diff", text)
+                self.assertIn("- Blockers:\n  - waiting for review", text)
+
+    def test_close_legacy_continuations_by_exact_heading(self) -> None:
+        entry = self.registry_entry(agent_uid="agt_any", role="agent", display_id="agent-7")
+        self.write_registry({"version": 2, "agent_count": 1, "agents": [entry]})
+        for task in ("doc", "delivery"):
+            heading = f"{task.title()} Continuation Note"
+            self.write_mailbox(entry["mailbox"], f"## {heading}\n- Status: open\n- Scope: old\n")
+            self.run_cli("close", "agt_any", f"{task}-continuation", "--scope", "old",
+                         "--actor-ref", "agent-7")
+            text = (self.root / entry["mailbox"]).read_text(encoding="utf-8")
+            self.assertIn(f"## {heading}\n- Status: resolved", text)
+
     def test_create_work_continuation_supersedes_existing_open_entry(self) -> None:
         self.write_fake_codex_thread_metadata()
         self.write_registry(

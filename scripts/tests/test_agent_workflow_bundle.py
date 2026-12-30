@@ -27,6 +27,7 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         self.write("AGENTS-LOCAL.md", "# Agents Local\n")
         self.write("docs/DEV-SETUP.md", "# Dev Setup\n")
         self.write("docs/AGENT-ENVIRONMENT.md", "# Portable workflow")
+        self.write("docs/AGENT-HANDOFF.md", "# Agent Handoff\n")
         self.write("docs/AGENT-REGISTRY.md", "# Agent Registry\n")
         self.write("docs/ROLE-CHECKLISTS/README.md", "# Role Checklists\n")
         self.write("docs/ROLE-CHECKLISTS/agent.md", "# Agent\n")
@@ -38,8 +39,6 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         self.write("scripts/agent_bootstrap_ci.py", "# CI lookup\n")
         self.write(".agent-local/DEV-SETUP-STATUS.example.md", "# Dev Setup Status Example\n")
         self.write(".agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md", "# Work Handoff\n")
-        self.write(".agent-local/mailboxes/EXAMPLE-delivery-continuation-note.md", "# Delivery Note\n")
-        self.write(".agent-local/mailboxes/EXAMPLE-doc-continuation-note.md", "# Doc Note\n")
         self.write(".agent-local/mailboxes/EXAMPLE-planning-sync-handoff.md", "# Planning Sync\n")
         self.write(".agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md", "# Planning Resolution\n")
         self.write(".agent-local/dev-setup-status.md", "# Local Dev Setup Status\n")
@@ -114,7 +113,16 @@ class AgentWorkflowBundleCliTest(unittest.TestCase):
         self.assertIn("scripts/agent_tasks.py", paths)
         self.assertIn("scripts/agent_workflow_bundle.py", paths)
         self.assertIn("scripts/check-plan-refresh.py", paths)
-        self.assertNotIn(".agent-local/agents.json", paths)
+        self.assertIn("docs/AGENT-HANDOFF.md", paths)
+        self.assertEqual(
+            {
+                ".agent-local/DEV-SETUP-STATUS.example.md",
+                ".agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md",
+                ".agent-local/mailboxes/EXAMPLE-planning-sync-handoff.md",
+                ".agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md",
+            },
+            {path for path in paths if path.startswith(".agent-local/")},
+        )
         self.assertTrue((output_dir / "files" / "AGENTS.md").is_file())
         self.assertTrue((output_dir / "files" / "scripts" / "agent_workflow_bundle.py").is_file())
 

@@ -10,6 +10,7 @@ from dataclasses import dataclass
 from datetime import datetime, timedelta, timezone
 from pathlib import Path
 
+from agent_tasks import AGENT_ROLE, task_for
 from agent_registry import (
     RegistryError,
     current_display_id,
@@ -168,7 +169,7 @@ def parse_args() -> argparse.Namespace:
     create.add_argument(
         "template",
         choices=sorted(TEMPLATES),
-        help="template kind to render",
+        help="use work-continuation for any task, planning-sync for follow-up or planning-resolution for a reply",
     )
     create.add_argument("--scope", required=True, help="scope label for the mailbox entry")
     create.add_argument("--source-agent", help="override the source agent label")
@@ -239,28 +240,32 @@ def line_block(label: str, value: str) -> list[str]:
     return [f"- {label}: {value}"]
 
 
-def render_work_continuation(*, date_text: str, source_agent: str, source_role: str, args: argparse.Namespace) -> str:
+def render_work_continuation(
+    *, template: TemplateSpec, date_text: str, source_agent: str, source_role: str,
+    source_task: str, args: argparse.Namespace,
+) -> str:
     behavior = normalize_items(args.behavior_change, default="none")
     current_state = normalize_items(args.current_state)
     next_step = normalize_items(args.next_step)
     current_state_zh_tw = normalize_items(args.current_state_zh_tw, default=None)
     next_step_zh_tw = normalize_items(args.next_step_zh_tw, default=None)
     if not current_state:
-        raise MailboxHandoffError("work-continuation requires at least one --current-state")
+        raise MailboxHandoffError(f"{template.kind} requires at least one --current-state")
     if not next_step:
-        raise MailboxHandoffError("work-continuation requires at least one --next-step")
+        raise MailboxHandoffError(f"{template.kind} requires at least one --next-step")
 
     lines = [
-        "## Work Continuation Handoff",
+        f"## {template.heading}",
         "",
         OPEN_STATUS_LINE,
         f"- Date: {date_text}",
         f"- Source agent: {source_agent}",
         f"- Source role: {source_role}",
+        f"- Source task: {source_task}",
         f"- Scope: {args.scope}",
         *list_block("Files changed", args.files_changed),
         *list_block("Behavior change", behavior, default=None),
-        *list_block("Verification", args.verification),
+        *list_block("Verification", [*args.verification, *args.evidence]),
         *list_block("Last landed commit", args.last_landed_commit),
         *list_block(CURRENT_STATE_LABEL, current_state, default=None),
         *([] if not current_state_zh_tw else list_block("Current state (zh-TW)", current_state_zh_tw, default=None)),
@@ -274,7 +279,9 @@ def render_work_continuation(*, date_text: str, source_agent: str, source_role: 
     return "\n".join(lines)
 
 
-def render_planning_sync(*, date_text: str, source_agent: str, source_role: str, args: argparse.Namespace) -> str:
+def render_planning_sync(
+    *, date_text: str, source_agent: str, source_role: str, source_task: str, args: argparse.Namespace,
+) -> str:
     lines = [
         "## Planning Sync Handoff",
         "",
@@ -282,6 +289,7 @@ def render_planning_sync(*, date_text: str, source_agent: str, source_role: str,
         f"- Date: {date_text}",
         f"- Source agent: {source_agent}",
         f"- Source role: {source_role}",
+        f"- Source task: {source_task}",
         f"- Scope: {args.scope}",
         *list_block("Files changed", args.files_changed),
         *list_block("Planning impact", args.planning_impact),
@@ -293,60 +301,7 @@ def render_planning_sync(*, date_text: str, source_agent: str, source_role: str,
     return "\n".join(lines)
 
 
-def render_doc_continuation(*, date_text: str, source_agent: str, source_role: str, args: argparse.Namespace) -> str:
-    current_state = normalize_items(args.current_state)
-    next_step = normalize_items(args.next_step)
-    if not current_state:
-        raise MailboxHandoffError("doc-continuation requires at least one --current-state")
-    if not next_step:
-        raise MailboxHandoffError("doc-continuation requires at least one --next-step")
-
-    lines = [
-        "## Doc Continuation Note",
-        "",
-        OPEN_STATUS_LINE,
-        f"- Date: {date_text}",
-        f"- Source agent: {source_agent}",
-        f"- Source role: {source_role}",
-        f"- Scope: {args.scope}",
-        *list_block(CURRENT_STATE_LABEL, current_state, default=None),
-        *list_block("Evidence", args.evidence),
-        *list_block(NEXT_STEP_LABEL, next_step, default=None),
-    ]
-    notes = normalize_items(args.notes, default=None)
-    if notes:
-        lines.extend(list_block("Notes", notes, default=None))
-    return "\n".join(lines)
-
-
-def render_delivery_continuation(*, date_text: str, source_agent: str, source_role: str, args: argparse.Namespace) -> str:
-    current_state = normalize_items(args.current_state)
-    next_step = normalize_items(args.next_step)
-    if not current_state:
-        raise MailboxHandoffError("delivery-continuation requires at least one --current-state")
-    if not next_step:
-        raise MailboxHandoffError("delivery-continuation requires at least one --next-step")
-
-    lines = [
-        "## Delivery Continuation Note",
-        "",
-        OPEN_STATUS_LINE,
-        f"- Date: {date_text}",
-        f"- Source agent: {source_agent}",
-        f"- Source role: {source_role}",
-        f"- Scope: {args.scope}",
-        *list_block(CURRENT_STATE_LABEL, current_state, default=None),
-        *list_block("Evidence", args.evidence),
-        *list_block(NEXT_STEP_LABEL, next_step, default=None),
-        *list_block("Blockers", args.blockers),
-    ]
-    notes = normalize_items(args.notes, default=None)
-    if notes:
-        lines.extend(list_block("Notes", notes, default=None))
-    return "\n".join(lines)
-
-
-def render_planning_resolution(*, date_text: str, source_agent: str, source_role: str, args: argparse.Namespace) -> str:
+def render_planning_resolution(*, date_text: str, args: argparse.Namespace) -> str:
     source_handoffs = normalize_items(args.source_handoff)
     if not source_handoffs:
         raise MailboxHandoffError("planning-resolution requires at least one --source-handoff")
@@ -370,20 +325,6 @@ def render_planning_resolution(*, date_text: str, source_agent: str, source_role
     if notes:
         lines.extend(list_block("Notes", notes, default=None))
     return "\n".join(lines)
-
-
-def render_entry(template: str, *, date_text: str, source_agent: str, source_role: str, args: argparse.Namespace) -> str:
-    if template == "work-continuation":
-        return render_work_continuation(date_text=date_text, source_agent=source_agent, source_role=source_role, args=args)
-    if template == "planning-sync":
-        return render_planning_sync(date_text=date_text, source_agent=source_agent, source_role=source_role, args=args)
-    if template == "doc-continuation":
-        return render_doc_continuation(date_text=date_text, source_agent=source_agent, source_role=source_role, args=args)
-    if template == "delivery-continuation":
-        return render_delivery_continuation(date_text=date_text, source_agent=source_agent, source_role=source_role, args=args)
-    if template == "planning-resolution":
-        return render_planning_resolution(date_text=date_text, source_agent=source_agent, source_role=source_role, args=args)
-    raise MailboxHandoffError(f"unsupported template: {template}")
 
 
 def supersede_open_entries(content: str, *, open_slot: str) -> tuple[str, int]:
@@ -554,13 +495,24 @@ def create_entry(args: argparse.Namespace) -> dict[str, object]:
     )
     source_role = require_non_empty_str(entry, "role", agent_uid)
     date_text = human_timestamp()
-    entry_text = render_entry(
-        template.kind,
-        date_text=date_text,
-        source_agent=source_agent,
-        source_role=source_role,
-        args=args,
-    )
+    source_task = task_for(entry)
+    open_slot = template.open_slot
+    if template.kind == "planning-resolution":
+        entry_text = render_planning_resolution(date_text=date_text, args=args)
+    elif template.kind == "planning-sync":
+        entry_text = render_planning_sync(
+            date_text=date_text, source_agent=source_agent, source_role=source_role,
+            source_task=source_task, args=args,
+        )
+    else:
+        # Only legacy batches still require a task-specific heading for closeout.
+        if source_role == AGENT_ROLE:
+            template = TEMPLATES["work-continuation"]
+            open_slot = "continuation"
+        entry_text = render_work_continuation(
+            template=template, date_text=date_text, source_agent=source_agent,
+            source_role=source_role, source_task=source_task, args=args,
+        )
 
     if mailbox_path.exists():
         existing_content = mailbox_path.read_text(encoding="utf-8")
@@ -574,11 +526,7 @@ def create_entry(args: argparse.Namespace) -> dict[str, object]:
         existing_content,
         entry_text,
         supersede_open=template.status == "open",
-        open_slot=(
-            "continuation"
-            if source_role == "agent" and template.open_slot in {"coding", "doc", "delivery"}
-            else template.open_slot
-        ),
+        open_slot=open_slot,
     )
     mailbox_path.write_text(updated_content, encoding="utf-8")
 
@@ -593,6 +541,7 @@ def create_entry(args: argparse.Namespace) -> dict[str, object]:
         "date": date_text,
         "source_agent": source_agent,
         "source_role": source_role,
+        "source_task": source_task,
         "superseded_count": superseded_count,
     }
 

@@ -190,11 +190,9 @@ The registry tells agents who exists. Mailboxes carry the actual messages.
 Recommended mailbox pattern:
 
 - `.agent-local/mailboxes/<agent_uid>.md`
-- copyable delivery-continuation example: `.agent-local/mailboxes/EXAMPLE-delivery-continuation-note.md`
 - copyable planning-sync example: `.agent-local/mailboxes/EXAMPLE-planning-sync-handoff.md`
 - copyable planning-sync resolution example: `.agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md`
 - copyable work-continuation example: `.agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md`
-- copyable doc-continuation example: `.agent-local/mailboxes/EXAMPLE-doc-continuation-note.md`
 
 Fallback shared mailboxes such as `.agent-local/coding-to-doc.md` and `.agent-local/doc-to-coding.md` may still be used if the team explicitly wants them, but the registry remains the source of truth for task ownership.
 
@@ -202,38 +200,16 @@ Use a continuation when another session must resume unfinished work, including a
 
 Before a planning sync, check relevant notes against the Git history. Before a takeover, read the source mailbox and confirm the scope is available.
 
-Recommended mailbox handoff template:
-
-```md
 ## Planning Sync Handoff
 
-- Status: open
-- Date: 2026-03-12 11:30 UTC+8
-- Source agent: agent-2
-- Scope: accepted-head render editor admission
-- Files changed:
-  - apps/mycel-cli/src/head.rs
-  - apps/mycel-cli/tests/head_inspect_smoke.rs
-- Planning impact:
-  - roadmap wording update needed
-  - progress summary update needed
-- Checklist impact:
-  - no checkbox change
-  - narrow status wording should mention editor-admission-aware inspect/render flows
-- Issue impact:
-  - no issue change
-- Verification:
-  - cargo test -p mycel-cli head_inspect
-- Notes:
-  - named-profile and store-backed render paths now apply editor admission consistently
-```
+Use the [planning request](../.agent-local/mailboxes/EXAMPLE-planning-sync-handoff.md) and [resolution](../.agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md) examples for separate planning follow-up.
 
 Include changed files, verification and remaining work. A continuation also needs the current state and a concrete next step. Use `scripts/mailbox_handoff.py create` to supersede a previous note of the same kind. Use `close` with the exact source UID, template and scope once the work has been absorbed.
 
 Mailbox retention and cleanup policy:
 
 - active working-set mailboxes stay in `.agent-local/mailboxes/`
-- the tracked example mailbox stays in place and is never a cleanup candidate
+- the three tracked mailbox examples are exempt from cleanup
 - once an agent entry has been removed from `.agent-local/agents.json`, its uid-based mailbox becomes an orphaned mailbox candidate
 - orphaned uid-based mailboxes older than 3 days should be deleted; there is no archive step
 - `scripts/agent_work_cycle.py end` auto-runs mailbox orphan cleanup for stale uid-based mailboxes older than the retention window

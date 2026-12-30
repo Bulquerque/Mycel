@@ -24,6 +24,7 @@ CATEGORY_PATHS: dict[str, tuple[str, ...]] = {
         "AGENTS-LOCAL.md",
         "docs/DEV-SETUP.md",
         "docs/AGENT-REGISTRY.md",
+        "docs/AGENT-HANDOFF.md",
         "docs/AGENT-ENVIRONMENT.md",
         "docs/ROLE-CHECKLISTS/README.md",
         "docs/ROLE-CHECKLISTS/agent.md",
@@ -31,8 +32,6 @@ CATEGORY_PATHS: dict[str, tuple[str, ...]] = {
     "templates": (
         ".agent-local/DEV-SETUP-STATUS.example.md",
         ".agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md",
-        ".agent-local/mailboxes/EXAMPLE-delivery-continuation-note.md",
-        ".agent-local/mailboxes/EXAMPLE-doc-continuation-note.md",
         ".agent-local/mailboxes/EXAMPLE-planning-sync-handoff.md",
         ".agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md",
     ),

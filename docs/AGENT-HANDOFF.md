@@ -18,7 +18,7 @@ Live mailbox files are local and not committed. Each agent should use the mailbo
 
 Use `scripts/mailbox_handoff.py create` when you want the tool to render a tracked mailbox template for you. For open current-state entries, the tool appends the new entry and automatically marks older `Status: open` entries in the same handoff slot as `superseded`. Use `scripts/mailbox_handoff.py close` after an agent absorbs or otherwise closes an exact source handoff; the command records who closed it and when.
 
-The directory is ignored by git through `.gitignore`, except for tracked template examples such as `.agent-local/mailboxes/EXAMPLE-planning-sync-handoff.md`, `.agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md`, `.agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md`, `.agent-local/mailboxes/EXAMPLE-delivery-continuation-note.md`, and `.agent-local/mailboxes/EXAMPLE-doc-continuation-note.md`.
+Git tracks three [mailbox examples](../.agent-local/mailboxes/) and the separate [development setup example](../.agent-local/DEV-SETUP-STATUS.example.md). Keep live records local.
 
 ## Modes
 
@@ -83,26 +83,11 @@ If the work is issue-first, the same summary can also be mirrored into the issue
 
 ## Required Fields
 
-Every mailbox entry should include:
+Record the date, scope and status. For open handoffs include the source agent, role, task, changed files and verification. Choose the fields for the work being handed off.
 
-- date
-- mode
-- scope
-- status
-- files touched
-- behavior change
-- protocol/schema/CLI/fixture impact
-- verify commands
-- docs impacted
-- planning impact
-- remaining follow-up
-
-Every `Work Continuation Handoff` should also include:
-
-- current state
-- next suggested step
-- blockers
-- last landed commit when one exists
+- A continuation describes behavior changes, the last landed commit if any, current state, next suggested step and blockers. Include any protocol, schema, CLI or fixture impact in the behavior change.
+- A planning request describes the planning, checklist and issue impact.
+- A resolution identifies the source handoff, files touched, docs impacted, decisions, verification and remaining follow-up. Writing it leaves the source entry open until explicitly closed.
 
 Optional localized continuation fields:
 
@@ -129,46 +114,21 @@ Suggested `planning impact` values:
 
 ## Entry Template
 
-The [registry guide](AGENT-REGISTRY.md#planning-sync-handoff) includes a planning example. Use `.agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md` for a reply. Existing `Doc Continuation Note` and `Delivery Continuation Note` headings remain readable.
+See the [planning request](../.agent-local/mailboxes/EXAMPLE-planning-sync-handoff.md) and [resolution](../.agent-local/mailboxes/EXAMPLE-planning-sync-resolution.md) examples. Existing `Doc Continuation Note` and `Delivery Continuation Note` headings remain readable.
 
 ## Work Continuation Handoff
 
 Leave a continuation when another session needs to pick up the scope. Record the latest state, any blocker and a concrete next step. Keep the note open until it is resolved, superseded or marked blocked by the agent that takes it over.
 
-Copyable continuation template:
+Use [the shared continuation example](../.agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md) for `coding`, `doc` and `delivery`. The registry supplies the source task. For example, substitute your own UID and scope in this command.
 
-```md
-## Work Continuation Handoff
-
-- Status: open
-- Date: 2026-03-12 22:30 UTC+8
-- Source agent: agent-2 (agt_coding1234/gpt-5.4/medium)
-- Scope: <scope>
-- Files changed:
-  - `<path>`
-  - `<path>`
-- Behavior change:
-  - <one short sentence>
-- Verification:
-  - `<command>`
-  - `<command>`
-- Last landed commit:
-  - <short-sha subject> or `none`
-- Current state:
-  - <what is landed or locally understood now>
-- Current state (zh-TW):
-  - <optional Traditional Chinese current-state text for zh-TW closeout output>
-- Next suggested step:
-  - <best next narrow slice if another agent resumes>
-- Next suggested step (zh-TW):
-  - <optional Traditional Chinese next-step text for zh-TW closeout output>
-- Blockers:
-  - `none` or <one short blocker sentence>
-- Notes:
-  - <optional short context>
+```bash
+python3 scripts/mailbox_handoff.py create agt_example work-continuation \
+  --scope reader-acceptance --current-state "Compared the two groups" \
+  --next-step "Explain each group's accepted head" --verification "Reviewed the group fixture"
 ```
 
-For a ready-made starting point, copy `.agent-local/mailboxes/EXAMPLE-work-continuation-handoff.md`, or use `scripts/mailbox_handoff.py`.
+For the `agent` role, `doc-continuation` and `delivery-continuation` on create also produce `work-continuation`. The tool includes `--evidence` bullets under Verification. To close an entry, use the returned template kind. Use the legacy kinds on close only for entries with the corresponding old headings.
 
 ## Open Slot Rule
 

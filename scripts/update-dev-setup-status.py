@@ -29,7 +29,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument(
         "--actor",
         default="unknown",
-        help="actor label to record in the status file, for example doc-6 or coding-2",
+        help="actor label to record in the status file, for example agent-1",
     )
     parser.add_argument(
         "--output",
@@ -135,7 +135,7 @@ def render_markdown(*, actor: str, quick: dict[str, Any], full: dict[str, Any] |
         [
             "- Notes:",
             "  - This file is generated from the repo-local dev environment checks.",
-            "  - New chats may skip bootstrap dev-setup checks only when this file says `Status: ready`.",
+            "  - Reuse only checks that still apply to this workspace and task.",
             "",
             "## Tool Checks",
             "",
