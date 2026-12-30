@@ -1,4 +1,4 @@
-# Mycel Reader · R0.11
+# Mycel Reader · R1.1
 
 Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revisions of the Mycel specification. Open a fixed passage and verify its imported text and source record in your browser.
 
@@ -21,7 +21,18 @@ npm --prefix apps/reader start
 
 Open the printed URL, usually <http://127.0.0.1:5173/Mycel/reader/>. The first build needs access to package registries. Startup installs the locked npm dependencies, runs the Rust exporter, builds the WASM adapter and starts Vite. Use `npm --prefix apps/reader run dev` to repeat the build without reinstalling npm dependencies.
 
-1. **協定歷史** opens the latest imported revision. Use **選擇修訂版本** to switch snapshots. The full SHA under **Git 提交** links to the original file.
+## Collection index
+
+The Reader opens **文集目錄** at the project root. Expand **來源說明** on either collection before opening a text. The index reads only the manifest for its data and keeps the same dataset across fragment changes. Reload to check for a newer publication.
+
+- **道德經** lists the three chapter 1 transcriptions. Open an edition by its title in the source notes to read that exact revision. Each entry links to the source, editorial notes and license. **閱讀第一章** opens the first listed reading.
+- **Mycel Protocol** lists the revision count, Git origin and reuse terms. Open the initial draft or the latest imported revision, or inspect the pinned file on GitHub.
+
+The [browser test](smoke.mjs) checks both entries, source details, direct links, back navigation and ambiguous source records. Existing passage and group URLs bypass the index. Use **文集目錄** or the Mycel Reader logo to return.
+
+### Read and verify
+
+1. **協定歷史** (`#/protocol`) opens the latest imported revision. Use **選擇修訂版本** to switch snapshots. The full SHA under **Git 提交** links to the original file.
 2. Choose **複製段落連結** and open the link in another tab. It pins the selected revision and block.
 3. Choose **驗證此版本** to fetch the evidence and WASM module. Rust verifies and replays the history. The client compares the result with the displayed text, IDs, state hash and source metadata.
 

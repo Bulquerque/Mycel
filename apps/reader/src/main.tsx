@@ -1,7 +1,9 @@
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
-import { checkPassage, readPassage, ReaderError, type Passage } from './data'
+import { checkPassage, collectionIndex, readManifest, readPassage, ReaderError, type CollectionIndex, type Passage } from './data'
+import { Collections, SourceLinks } from './collections'
 import './reader.css'
+import './collections.css'
 
 function Edition({ passage }: { passage: Passage }) {
   const { selected, data, source, route, pinned, revision, versions, profiles, decision } = passage
@@ -82,12 +84,7 @@ function Edition({ passage }: { passage: Passage }) {
         {edition && <>
           <dt>轉錄與署名</dt>
           <dd>{edition.credit} {edition.transcription}</dd>
-          <dd className="references">
-            <a href={edition.url}>原文</a><a href={edition.notes_url}>編輯紀錄</a>
-            {edition.upstream_url && <a href={edition.upstream_url}>合編本</a>}
-            {edition.page_url && <a href={edition.page_url}>轉錄頁</a>}
-            <a href={edition.license_url}>CC BY-SA 4.0</a>
-          </dd>
+          <dd><SourceLinks source={edition}/></dd>
           <dt>再利用</dt><dd>{edition.rights}</dd>
         </>}
         {commit && <>
@@ -112,22 +109,35 @@ function Edition({ passage }: { passage: Passage }) {
 
 function Reader() {
   const [passage, setPassage] = useState<Passage>()
+  const [catalog, setCatalog] = useState<CollectionIndex>()
   const [error, setError] = useState('')
   useEffect(() => {
     let current = 0
+    // All fragment changes in this tab resolve against the same published dataset.
+    const manifest = readManifest()
     async function load() {
       const request = ++current
+      const hash = location.hash
       setPassage(undefined)
+      setCatalog(undefined)
       setError('')
       try {
-        const item = await readPassage(location.hash)
+        const data = await manifest
+        if (current !== request) return
+        if (!hash) {
+          setCatalog(collectionIndex(data))
+          document.title = 'Mycel Reader · 文集目錄'
+          window.scrollTo(0, 0)
+          return
+        }
+        const item = await readPassage(hash, data)
         if (current !== request) return
         if (location.hash !== item.route) history.replaceState(null, '', item.route)
         document.title = 'Mycel Reader · ' + (item.transcription?.label ?? (item.revision.git_commit ? '協定歷史' : '地名'))
         window.scrollTo(0, 0)
         setPassage(item)
       } catch (cause) {
-        if (current === request) setError(cause instanceof ReaderError ? cause.message : '無法讀取此段落。')
+        if (current === request) setError(cause instanceof ReaderError ? cause.message : '無法讀取文集或段落。')
       }
     }
     void load()
@@ -143,12 +153,13 @@ function Reader() {
         </svg>Mycel <span>Reader</span>
       </a>
       <nav aria-label="文集">
-        <a href={import.meta.env.BASE_URL} aria-current={passage?.revision.git_commit ? 'page' : undefined}>協定歷史</a>
+        <a href={import.meta.env.BASE_URL} aria-current={catalog ? 'page' : undefined}>文集目錄</a>
         <a href="#/daodejing" aria-current={passage?.cid === 'daodejing' ? 'page' : undefined}>道德經</a>
+        <a href="#/protocol" aria-current={passage?.cid === 'protocol' ? 'page' : undefined}>協定歷史</a>
         <a href="#/demo" aria-current={passage?.cid === 'demo' ? 'page' : undefined}>測試文集</a>
       </nav>
     </header>
-    {passage ? <Edition key={passage.route} passage={passage}/> :
+    {catalog ? <Collections catalog={catalog}/> : passage ? <Edition key={passage.route} passage={passage}/> :
       error ? <p role="alert">{error} <a href={import.meta.env.BASE_URL}>返回首頁</a></p> :
       <p>讀取中…</p>}
   </>

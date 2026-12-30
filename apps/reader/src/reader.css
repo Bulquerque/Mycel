@@ -12,7 +12,7 @@ header { padding: 24px 0; border-bottom: 1px solid #92a49a; }
 a { color: var(--ink); }
 header a { font: bold 26px Georgia, serif; text-decoration: none; gap: 6px; }
 header span { font-weight: 400; }
-svg { fill: currentColor; margin-right: 4px; }
+header svg { fill: currentColor; margin-right: 4px; }
 small, .folio, dt { font-size: 13px; letter-spacing: .08em; color: #52665d; }
 main { display: grid; grid-template-columns: minmax(0, 2fr) minmax(280px, 1fr); gap: 5%; margin: 7vh auto; }
 section {

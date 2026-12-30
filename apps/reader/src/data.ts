@@ -75,12 +75,45 @@ function fixedRoute(...ids: string[]) {
   return '#/read/' + ids.map(encodeURIComponent).join('/')
 }
 
-export async function readPassage(hash: string) {
-  const catalog = manifest.parse(await (await get('v1/manifest.json')).json())
+export async function readManifest() {
+  return manifest.parse(await (await get('v1/manifest.json')).json())
+}
+
+type Manifest = z.infer<typeof manifest>
+export type Transcription = z.infer<typeof edition>
+
+export function collectionIndex(catalog: Manifest) {
+  const chapter = unique(catalog.collections, c => c.id === 'daodejing')
+  const protocol = unique(catalog.collections, c => c.id === 'protocol')
+  const readings = unique(chapter.documents, d => d.doc_id === 'doc:daodejing-01')
+  const history = unique(protocol.documents, d => d.doc_id === 'doc:mycel-protocol')
+  const editions = readings.revisions.map(r => ({
+    source: edition.parse(unique(chapter.sources, s => s.id === r.source_id)),
+    route: fixedRoute(chapter.id, readings.doc_id, r.id, 'blk:source'),
+  }))
+  const git = unique(protocol.sources, s => s.id === 'git')
+  const revisions = history.revisions.map(r => {
+    if (r.source_id !== git.id || !r.git_commit || !r.git_path || !r.git_subject) {
+      throw new ReaderError('缺少原始 Git 提交紀錄。')
+    }
+    return {
+      commit: r.git_commit, path: r.git_path, subject: r.git_subject,
+      route: fixedRoute(protocol.id, history.doc_id, r.id, 'blk:source'),
+    }
+  })
+  return {
+    chapter: { title: chapter.title, editions },
+    protocol: { title: protocol.title, source: git, revisions },
+  }
+}
+
+export type CollectionIndex = ReturnType<typeof collectionIndex>
+
+export async function readPassage(hash: string, catalog: Manifest) {
   const sample = hash === '#/demo'
   let route = hash
   const chapter = hash === '#/daodejing'
-  if (!hash || sample || chapter) {
+  if (hash === '#/protocol' || sample || chapter) {
     const initial = sample ? 'demo' : chapter ? 'daodejing' : 'protocol'
     const group = unique(catalog.collections, c => c.id === initial)
     const doc = group.documents[0]
