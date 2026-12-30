@@ -1,4 +1,4 @@
-# Mycel Reader · R1.5
+# Mycel Reader · R1.6
 
 Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revisions of the Mycel specification. Open a fixed passage and verify its imported text and source record in your browser.
 
@@ -79,6 +79,14 @@ Paste this example to open **10.1.2 Eligible Heads** in the last of the 23 impor
 ```
 
 The [link checks](smoke-links.mjs) open a copied URL in a fresh browser context and test local lookup, malformed input, manual copying and a fixed group reading.
+
+## Narrow and wide screens
+
+In **協定歷史**, choose revision 10 of 23 and section **15. Minimal Implementation Architecture**. Narrow the window until the selected revision and section labels wrap. The Reader keeps the highlighted heading in its text pane as the width changes. Scroll away from the heading, then resize again to check that the Reader leaves you in control. The version information moves below the text at 820 CSS pixels and narrower.
+
+The [layout checks](smoke-layout.mjs) run with the Chromium smoke suite at 13 widths from 320 to 1440 CSS pixels. They cover the expanded collection notes, pasted links, ID lookup, manual copy, pinned headings, the silk transcription and a group reading. They check for horizontal overflow, overlapping actions, clipped text and changes in heading visibility. The 820 × 360 case exercises a short landscape viewport.
+
+The browser still supplies the native menu when a picker opens. The selected label wraps on the page. Chapter paragraph labels remain short previews of the full text. Link and ID fields grow with their contents up to 45% of the viewport height, then scroll vertically.
 
 ## R0 collection checks
 

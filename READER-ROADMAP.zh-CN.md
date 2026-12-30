@@ -48,7 +48,7 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](ROADMAP.zh-CN.md)与[实�
 - [x] R1.3 — 切换版本并显示修订标识符。 [版本选择（英文）](apps/reader/README.md#select-a-revision)
 - [x] R1.4 — 依序显示块，保留标点与分段。 [区块阅读（英文）](apps/reader/README.md#read-blocks-in-order)
 - [x] R1.5 — 提供指定修订与段落的固定链接。 [段落固定链接（英文）](apps/reader/README.md#share-a-fixed-passage)
-- [ ] R1.6 — 检查窄屏幕与宽屏幕是否截断文字。
+- [x] R1.6 — 检查窄屏幕与宽屏幕是否截断文字。 [屏幕宽度测试（英文）](apps/reader/README.md#narrow-and-wide-screens)
 - [ ] R1.7 — 提供对比清晰的明暗主题。
 - [ ] R1.8 — 切换英文与繁体中文界面时保留阅读位置。
 - [ ] R1.9 — 版本无法取得时说明原因并提供返回文本清单的方式。

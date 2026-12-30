@@ -1,3 +1,4 @@
+import { Picker, TextField } from './controls'
 import { useState } from 'react'
 import type { Passage } from './data'
 
@@ -40,12 +41,11 @@ export function RevisionPicker({ passage }: { passage: Passage }) {
             onClick={() => { location.hash = versions[position + 1].route }}>下一版</button>
         </>}
       </div>
-      <select id={selectId} value={pinned} onChange={event => { location.hash = event.target.value }}>
-        {(protocol ? versions.slice().reverse() : versions).map(item =>
-          <option value={item.route} key={item.id}>
-            {protocol ? item.id.slice(0, 12) + ' · ' + item.git_subject : item.label}
-          </option>)}
-      </select>
+      <Picker id={selectId} value={pinned} onPick={route => { location.hash = route }}
+        choices={(protocol ? versions.slice().reverse() : versions).map(item => ({
+          value: item.route,
+          label: protocol ? item.id.slice(0, 12) + ' · ' + item.git_subject : item.label,
+        }))}/>
     </>}
     <div className="revision-bar">
       <strong>修訂識別碼</strong>
@@ -61,7 +61,7 @@ export function RevisionPicker({ passage }: { passage: Passage }) {
     }}>
       <label htmlFor="revision-search">輸入本文件的完整修訂識別碼</label>
       <div className="revision-search">
-        <input id="revision-search" autoFocus name="revision" placeholder="rev:…" spellCheck={false}
+        <TextField id="revision-search" autoFocus name="revision" placeholder="rev:…" spellCheck={false}
           autoComplete="off" autoCapitalize="none" onChange={() => setError('')}/>
         <button type="submit">開啟</button>
       </div>

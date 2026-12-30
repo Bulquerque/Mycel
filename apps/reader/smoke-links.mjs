@@ -57,7 +57,7 @@ export async function checkLinks(browser, base, latest, silk, north) {
     assert.equal(await page.locator('.revision-id').textContent(), silk.id)
     assert.match(await page.locator('option:checked').last().textContent(), /第 94 行/)
     await page.getByRole('button', { name: '複製段落連結' }).click()
-    assert.equal(await page.locator('.manual-copy input').inputValue(), page.url())
+    assert.equal(await page.locator('.manual-copy textarea').inputValue(), page.url())
     await page.getByRole('link', { name: '文集目錄' }).click()
     await paste(north)
     await page.locator('[data-block="blk:line"]').waitFor()

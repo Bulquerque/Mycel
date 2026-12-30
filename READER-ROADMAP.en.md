@@ -48,7 +48,7 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 - [x] R1.3 — Select a revision and display its identifier. [Revision picker](apps/reader/README.md#select-a-revision)
 - [x] R1.4 — Render ordered blocks while preserving punctuation and paragraph breaks. [Ordered blocks](apps/reader/README.md#read-blocks-in-order)
 - [x] R1.5 — Link directly to a fixed revision and passage. [Fixed passage links](apps/reader/README.md#share-a-fixed-passage)
-- [ ] R1.6 — Test narrow and wide screens for clipped text.
+- [x] R1.6 — Test narrow and wide screens for clipped text. [Layout checks](apps/reader/README.md#narrow-and-wide-screens)
 - [ ] R1.7 — Support light and dark themes with readable contrast.
 - [ ] R1.8 — Switch between English and Traditional Chinese without losing position.
 - [ ] R1.9 — Explain unavailable revisions and offer a route back to the collection.

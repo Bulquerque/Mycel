@@ -1,3 +1,4 @@
+import { TextField } from './controls'
 import { useState } from 'react'
 import { pastedRoute, shareText } from './links'
 import './passage-links.css'
@@ -20,7 +21,7 @@ export function PassageLink({ citation, block }: { citation: string, block: stri
     <button onClick={copy}>{result === 'copied' ? '已複製連結' : '複製段落連結'}</button>
     {result === 'manual' && <label className="manual-copy">
       瀏覽器無法自動複製，請手動複製下方連結。
-      <input readOnly autoFocus value={value} onFocus={event => event.target.select()}
+      <TextField readOnly autoFocus value={value} onFocus={event => event.target.select()}
         onClick={event => event.currentTarget.select()}/>
     </label>}
     {portable && <p className="link-help">離線分享只複製段落位置。請在文集目錄選「開啟段落連結」貼上。</p>}
@@ -45,7 +46,7 @@ export function OpenPassage() {
     }}>
       <label htmlFor="passage">貼上完整網址或以 #/read/ 開頭的段落位置</label>
       <div>
-        <input name="passage" id="passage" autoFocus autoComplete="off" spellCheck={false}
+        <TextField name="passage" id="passage" autoFocus autoComplete="off" spellCheck={false}
           autoCapitalize="none" placeholder="#/read/…" aria-invalid={invalid}
           onChange={() => setInvalid(false)}/>
         <button type="submit">開啟</button>

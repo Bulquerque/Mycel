@@ -15,18 +15,10 @@
   border: 1px solid var(--rule);
   border-radius: 8px;
 }
-.open-passage > div { display: flex; gap: 8px; }
-.open-passage input, .manual-copy input {
-  width: 100%;
-  min-width: 0;
-  border-radius: 5px;
-  border: 1px solid #a6bdb0;
-  padding: 10px;
-  font: 16px monospace;
-}
+.open-passage > div { display: flex; gap: 8px; align-items: flex-start; }
 .open-passage button { flex: none; color: white; background: var(--ink); }
 .open-passage button:hover { background: #07463c; }
 .manual-copy, .actions .link-help { flex-basis: 100%; margin: 0; font-size: 13px; }
-.manual-copy input { margin-top: 6px; }
+.manual-copy textarea { margin-top: 6px; }
 .open-passage p { margin: 8px 0 0; font-size: 13px; }
 .open-passage [role="alert"] { color: #96301d; }
