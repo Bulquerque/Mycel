@@ -32,6 +32,70 @@ def ci_result(root: Path, task: str, report: dict) -> dict | None:
             "message": "Check the CI workflow for main through the host or run relevant local checks."}
 
 
+def open_issues(root: Path, env: dict) -> dict:
+    """Read all pages together so old reservations survive the recent-issue limit."""
+    raw = probe([
+        "gh", "api", "--paginate", f"repos/{REPOSITORY}/issues?state=open&per_page=100",
+        "--jq", "map(select(.pull_request == null) | [.number, [.labels[].name]]) | @json",
+    ], root, env)
+    if not raw:
+        return {}
+    issues = []
+    reserved = []
+    for line in raw.splitlines():
+        try:
+            page = json.loads(line)
+        except ValueError:
+            return {}
+        if not isinstance(page, list):
+            return {}
+        for row in page:
+            if not isinstance(row, list) or len(row) != 2:
+                return {}
+            number, labels = row
+            if (type(number) is not int or number < 1 or not isinstance(labels, list)
+                    or not all(isinstance(label, str) for label in labels)):
+                return {}
+            issues.append(number)
+            if "external-only" in (label.casefold() for label in labels):
+                reserved.append(number)
+    return {"issues": issues[:20], "external_only": reserved}
+
+
+def issue_selection(report: dict) -> dict:
+    """Keep incomplete observations distinct from a confirmed empty queue."""
+    reserved = report.get("external_only")
+    recent = report.get("issues")
+    internal = None
+    count = None
+    if reserved is None:
+        notice = "Check external-only on GitHub before selecting internal work. Inventory unknown."
+    else:
+        excluded = set(reserved)
+        reserved = sorted(excluded)
+        count = len(reserved)
+        if recent is not None:
+            internal = [number for number in recent if number not in excluded]
+        notice = "sync issue: fewer than 3 external-only issues. Suggest new tasks." if count < 3 else None
+    return {"external_only": reserved, "external_only_count": count,
+            "internal_issues": internal, "issue_notice": notice}
+
+
+def coordinated_selection(root: Path, connector: dict | None) -> dict:
+    if connector is not None:
+        return issue_selection(connector)
+    env = cli_environment()
+    if shutil.which("gh") and github_login(root, env) == ACTOR:
+        return issue_selection(open_issues(root, env))
+    return issue_selection({})
+
+
+def print_selection(result: dict) -> None:
+    for key in ("external_only", "external_only_count", "internal_issues", "issue_notice"):
+        if result[key] is not None:
+            print(f"{key}: {result[key]}")
+
+
 def cli_report(root: Path, env: dict, task: str) -> dict:
     def query(*args: str) -> list | None:
         raw = probe(["gh", *args, "--repo", REPOSITORY, "--limit", "20"], root, env)
@@ -43,11 +107,10 @@ def cli_report(root: Path, env: dict, task: str) -> dict:
             return rows
         return None
 
-    data = {}
-    for name, cmd in (("issues", "issue"), ("pull_requests", "pr")):
-        rows = query(cmd, "list", "--state", "open", "--json", "number")
-        if rows is not None:
-            data[name] = [r["number"] for r in rows if type(r.get("number")) is int]
+    data = open_issues(root, env)
+    rows = query("pr", "list", "--state", "open", "--json", "number")
+    if rows is not None:
+        data["pull_requests"] = [r["number"] for r in rows if type(r.get("number")) is int]
     if task != "doc":
         data["runs"] = query("run", "list", "--branch", "main", "--workflow", "CI",
                              "--status", "completed", "--json", ",".join(LATEST_CI_GH_FIELDS))
@@ -116,6 +179,7 @@ def discover(root: Path, task: str, *, offline: bool, connector: dict | None) ->
         "repo_status": status.splitlines(),
         "recent_commits": (git("log", "-3", "--oneline") or "").splitlines(),
         "branches": (git("branch", "--all", "--format=%(refname:short)") or "").splitlines(),
+        **issue_selection(report),
         "issues": report.get("issues"), "pull_requests": report.get("pull_requests"),
         "latest_completed_ci": ci_result(root, task, report),
         "publication": route, "required_actor": ACTOR,
@@ -140,6 +204,7 @@ def print_portable(result: dict, concise: bool) -> None:
                 "publication", "network", "latest_completed_ci"):
         print(f"{key}: {result[key]}")
     print("\n".join(result["repo_status"]))
+    print_selection(result)
     if result["matches_main"] is False:
         print("Review the divergence from main before editing.")
     if not concise:

@@ -12,6 +12,7 @@ from unittest.mock import patch
 
 from scripts import agent_environment as environment
 from scripts import agent_transport as transport
+from scripts.agent_tasks import internal_handoff
 
 
 ROOT = Path(__file__).resolve().parents[2]
@@ -99,6 +100,54 @@ class ColdStartTest(unittest.TestCase):
                                      report=self.report)["latest_completed_ci"])
         self.assertFalse((self.root / ".agent-local").exists())
 
+    def test_external_only_is_not_an_internal_candidate(self):
+        report = {**self.report, "issues": [83, 77, 84], "external_only": [83, 84, 3]}
+        result = self.start("--github-context", "-", report=report)
+        self.assertEqual([77], result["internal_issues"])
+        self.assertEqual([3, 83, 84], result["external_only"])
+        self.assertEqual(3, result["external_only_count"])
+        self.assertIsNone(result["issue_notice"])
+        report["external_only"] = [83, 84, 83]
+        text = self.script("agent_bootstrap", "--model-id", "test", "--concise",
+                           "--github-context", "-", report=report)
+        self.assertIn("external_only_count: 2", text)
+        self.assertIn("internal_issues: [77]", text)
+        self.assertIn("sync issue", text)
+
+    def test_unknown_inventory_is_not_empty(self):
+        for result in (self.start("--offline"), self.start("--github-context", "-", report=self.report)):
+            self.assertIsNone(result["external_only_count"])
+            self.assertIsNone(result["internal_issues"])
+            self.assertIn("unknown", result["issue_notice"])
+        result = self.start("--github-context", "-", report={**self.report, "external_only": []})
+        self.assertEqual(0, result["external_only_count"])
+        self.assertEqual([12], result["internal_issues"])
+        self.assertIn("sync issue", result["issue_notice"])
+
+    def test_cli_inventory_includes_older_pages_and_rejects_partial_results(self):
+        recent = [[n, []] for n in range(30, 10, -1)]
+        recent[0][1] = ["external-only"]
+        pages = json.dumps(recent) + "\n" + json.dumps([[4, ["External-Only"]]])
+        with patch.object(environment, "probe", return_value=pages) as probe:
+            result = environment.issue_selection(environment.open_issues(self.root, {}))
+        self.assertIn("--paginate", probe.call_args.args[0])
+        self.assertEqual([4, 30], result["external_only"])
+        self.assertEqual(list(range(29, 10, -1)), result["internal_issues"])
+        for raw in (None, "", pages + "\ninvalid", "[[12,null]]", "[[false,[]]]"):
+            with patch.object(environment, "probe", return_value=raw):
+                self.assertEqual({}, environment.open_issues(self.root, {}))
+
+    def test_filter_handoff_without_changing_the_mailbox(self):
+        steps = ["take #83", "take #830", "review the roadmap"]
+        source = {"next_steps": steps, "next_steps_localized": {"zh-TW": ["接手 #83", "檢查規劃"]}}
+        result = internal_handoff(source, [83])
+        self.assertEqual(steps[1:], result["next_steps"])
+        self.assertEqual(["檢查規劃"], result["next_steps_localized"]["zh-TW"])
+        self.assertEqual(steps[2:], internal_handoff(source, None)["next_steps"])
+        self.assertIsNone(internal_handoff({"scope": "https://github.com/MycelLayer/Mycel/issues/83"}, [83]))
+        self.assertIsNone(internal_handoff({"next_suggested_step": ["處理 #83的問題"]}, [83]))
+        self.assertEqual(3, len(source["next_steps"]))
+
     def test_verified_login_cannot_establish_remote_state(self):
         self.git("remote", "set-url", "origin", "https://github.com/MycelLayer/Mycel.git")
         real_probe = transport.probe
@@ -118,7 +167,7 @@ class ColdStartTest(unittest.TestCase):
         self.assertEqual("unavailable", result["latest_completed_ci"]["status"])
 
     def test_invalid_host_observations_cannot_imply_empty_or_passing_results(self):
-        for bad in ({"issues": [True]}, {"pull_requests": "none"},
+        for bad in ({"issues": [True]}, {"pull_requests": "none"}, {"external_only": [0]},
                     {"runs": [{"status": "completed", "workflowName": "CI", "headSha": self.base}]}):
             self.script("agent_bootstrap", "--model-id", "test", "--github-context", "-",
                         report={**self.report, **bad}, error=True)

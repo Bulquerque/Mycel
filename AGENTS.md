@@ -13,6 +13,13 @@ Start with the lightest path that covers the request. Apply [local settings](./A
 
 Start the appropriate workflow before a review becomes an edit. A follow-up question stays in the same work item. Honor explicit task requests. The same GitHub identity, write permissions and agent blocks apply in every mode.
 
+## External contributions
+
+- Reserve open `external-only` issues for outside contributors, including independent agents. Internal agents must not select, claim, implement or independently close them. This applies to `next`, cleanup, sync and handoffs. Reservations never expire. Only explicit maintainer authorization can release one. Verify label removal before taking it internally.
+- For internal issue work, start with bootstrap's `internal_issues`. Before editing, check the live reservation list and compare acceptance criteria with the planned changes, even when working from a roadmap or on another issue. Leave overlapping work out. If the list is unknown, verify it on GitHub before selecting work. An unrelated change to the same file is fine.
+- Maintainers may clarify the issue, review external PRs and merge accepted contributions. During `sync issue`, report the open count and suggest replenishment below three. Do not open new issues automatically.
+- Outside contributors working on a `zero-setup` issue may use GitHub's web editor in a fork, follow the issue's preview checks and submit a PR without local bootstrap or a toolchain. The internal publication rules below still apply to maintainers.
+
 ## Git workflow
 
 - Land only the requested commits for the current work item on `origin/main`. Keep commit and publication serial. Follow [the publication checks](docs/AGENT-ENVIRONMENT.md#choose-a-publication-path) for the available transport. <!-- item-id: git.push-after-own-change -->

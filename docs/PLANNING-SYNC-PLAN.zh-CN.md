@@ -203,6 +203,8 @@ Pages 必须保持 summary-first。它们应该压缩 planning 状态，而不�
 
 ### 5.3 Issue lifecycle
 
+执行 `sync issue` 时，更新[选题报告](AGENT-ENVIRONMENT.md#issue-selection)，报告尚未关闭的 `external-only` 数量。少于 3 题时建议补充，数量未知时先查 GitHub。不得自动补题、解除保留或关闭保留题。维护者可合并外部 PR，或明确解除保留后交由内部处理。
+
 采用以下生命周期：
 
 1. 缺口真实且可执行时开 issue

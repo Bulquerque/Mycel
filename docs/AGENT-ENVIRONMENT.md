@@ -35,7 +35,8 @@ A shell cannot discover the host's connected accounts. The host must call its au
   "repository": "MycelLayer/Mycel",
   "login": "Mycel-agent",
   "head": "0123456789abcdef0123456789abcdef01234567",
-  "issues": [12],
+  "issues": [12, 13],
+  "external_only": [13, 7],
   "pull_requests": [15],
   "runs": [
     {
@@ -51,6 +52,16 @@ A shell cannot discover the host's connected accounts. The host must call its au
 When fetching runs for a commit on `main`, explicitly set `event=push`. A connector may default to `pull_request` and return an empty list even for a failed push. Match the `CI` workflow to the queried SHA and inspect failed jobs before reporting the result.
 
 Supply up to 20 recent issue and PR numbers, plus completed CI runs newest first. Omit optional fields when a lookup is unavailable. Use `[]` for a successful lookup that found nothing. A missing CI result is never a passing check. Never include credentials or session data. The report conveys observations only. Neither local connector command writes a GitHub ref.
+
+### Issue selection
+
+For a connector report, fetch **all** open issues labeled `external-only` separately from the recent `issues` sample. Search `repo:MycelLayer/Mycel is:issue is:open label:external-only` and include every page in `external_only`. Omit the field if the search is incomplete. The verified CLI path reads all open issue pages and excludes pull requests.
+
+Use `internal_issues` for internal selection. The example yields `[12]` and an `external_only_count` of 2, including the older reservation #7. The unfiltered `issues` field is for context. Check ownership and scope before starting. If the reservations are unknown, the candidate list and count are null. Check GitHub before choosing a task.
+
+For `sync issue`, refresh the report and check `issue_notice`. Fewer than three open reservations triggers a reminder. An unknown count calls for verification. Coordinated startup and later `begin` calls also capture the list for filtering numbered handoff steps. Refresh it before acting on an older suggestion.
+
+### Publish through the connector
 
 1. Run `python3 scripts/agent_push.py TIP --agent-id UID --connector REPORT`. Check that `expected_sha` is still the live base. The plan accepts one direct child of that base. Inspect the message and the complete list of changed entries.
 2. For each entry with a blob SHA, read its exact bytes with `git cat-file blob SHA` and upload via the verified connector. Compare the returned SHA. Preserve path and mode. Pass deletions as null SHA entries. Build on `base_tree` and require the resulting tree SHA to equal `tree`.

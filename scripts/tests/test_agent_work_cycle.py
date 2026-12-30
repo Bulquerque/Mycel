@@ -1134,9 +1134,14 @@ class AgentWorkCycleCliTest(unittest.TestCase):
         start = self.run_registry("start", agent_uid)
         self.mark_bootstrap_defaults(start["bootstrap_output"])
 
+        report = self.root / "context.json"
+        report.write_text(json.dumps({
+            "repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": "a" * 40,
+            "issues": [83, 77], "external_only": [83],
+        }))
         begin = self.run_cli(
             "begin",
-            agent_uid,
+            agent_uid, "--github-context", str(report),
             "--scope",
             "hotspot follow-up",
             extra_env={"CODEX_THREAD_ID": "019d23a1-c85f-7d53-a4bb-075ea6504302"},
@@ -1166,6 +1171,7 @@ class AgentWorkCycleCliTest(unittest.TestCase):
                 "- Current state:\n"
                 "  - The hotspot checker already accepts repo-relative file or directory paths.\n"
                 "- Next suggested step:\n"
+                "  - Take #83 as a quick fix.\n"
                 "  - tighten docs/ROLE-CHECKLISTS/coding.md so hotspot scans target touched files by default.\n"
                 "- Blockers:\n"
                 "  - none\n"

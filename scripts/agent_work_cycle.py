@@ -32,7 +32,7 @@ from item_id_checklist import (
 from item_id_checklist_mark import ItemIdChecklistMarkError, update_checklist_items
 from agent_bootstrap_ci import lookup_latest_completed_ci, next_ci_action
 from agent_guard import check_agent
-from agent_tasks import AGENT_ROLE, CONTINUATION_HEADINGS, TASKS, accepts_continuation, task_for
+from agent_tasks import AGENT_ROLE, CONTINUATION_HEADINGS, TASKS, accepts_continuation, internal_handoff, task_for
 from render_next_work_items import NextWorkItemsError, render_payload as render_next_work_items_payload
 
 
@@ -414,11 +414,11 @@ def capture_git_state_snapshot() -> dict[str, object]:
     }
 
 
-def store_git_state_snapshot(agent_uid: str, batch_num: int) -> None:
+def store_git_state_snapshot(agent_uid: str, batch_num: int, reserved: list[int] | None) -> None:
     path = workcycle_git_state_path(agent_uid, batch_num)
     path.parent.mkdir(parents=True, exist_ok=True)
     path.write_text(
-        json.dumps(capture_git_state_snapshot(), indent=2, sort_keys=True) + "\n",
+        json.dumps({**capture_git_state_snapshot(), "external_only": reserved}, indent=2, sort_keys=True) + "\n",
         encoding="utf-8",
     )
 
@@ -1875,6 +1875,8 @@ def close_cycle(args: argparse.Namespace, agent: dict, guard_result: dict, label
     sync_cadence = load_sync_cadence() if task == "doc" or changed else None
     if sync_cadence is not None:
         print(f"sync_cadence: {sync_cadence['status']}")
+    snapshot = load_git_state_snapshot(agent_uid, latest_batch) or {}
+    same_role_handoff = internal_handoff(same_role_handoff, snapshot.get("external_only"))
     next_work_items_spec, next_work_items_markdown = write_next_work_items_outputs(
         agent_uid=agent_uid,
         batch_num=latest_batch,
@@ -2016,8 +2018,11 @@ def main() -> int:
                 if ci is not None:
                     print("latest_completed_ci: " + json.dumps(ci, sort_keys=True))
                     print("ci_action: " + str(next_ci_action(task, ci, locale=resolve_preferred_response_locale())))
+            from agent_environment import coordinated_selection
+            selection = coordinated_selection(ROOT_DIR, args.github_context)
+            print("issue_selection: " + json.dumps(selection))
             started_at = perf_counter()
-            store_git_state_snapshot(agent_uid, batch_num)
+            store_git_state_snapshot(agent_uid, batch_num, selection["external_only"])
             store_owned_paths_snapshot(agent_uid, batch_num, set())
             begin_token_snapshot = store_token_usage_snapshot(agent_uid, batch_num)
             if phase_timings is not None:

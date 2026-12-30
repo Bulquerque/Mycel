@@ -206,6 +206,8 @@ For bot-friendly issues, use:
 
 ### 5.3 Issue lifecycle
 
+During `sync issue`, refresh the [issue selection report](AGENT-ENVIRONMENT.md#issue-selection). Report the open `external-only` count and suggest new tasks if fewer than three remain. If the count is unknown, check GitHub first. Never automatically replenish, release or close a reservation. A maintainer can merge an external PR or explicitly release the issue for internal work.
+
 Use this lifecycle:
 
 1. open when the gap is real and actionable

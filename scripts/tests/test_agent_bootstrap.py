@@ -450,11 +450,15 @@ class AgentBootstrapCliTest(unittest.TestCase):
         report = self.root / "context.json"
         report.write_text(json.dumps({
             "repository": "MycelLayer/Mycel", "login": "Mycel-agent", "head": head,
+            "issues": [42, 43], "external_only": [42],
             "runs": [{"status": "completed", "workflowName": "CI", "headSha": head, "conclusion": "failure"}],
         }))
         result = self.run_cli("--json", "--task", "delivery", "--model-id", "test",
                               "--github-context", str(report))
-        ci = json.loads(result.stdout)["latest_completed_ci"]
+        payload = json.loads(result.stdout)
+        self.assertEqual([43], payload["internal_issues"])
+        self.assertEqual([42], payload["external_only"])
+        ci = payload["latest_completed_ci"]
         self.assertEqual((head, "failure"), (ci["headSha"], ci["conclusion"]))
 
     def test_bootstrap_reports_unavailable_ci_lookup_without_failing(self) -> None:

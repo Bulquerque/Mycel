@@ -46,6 +46,14 @@ Typical signs:
 - limited side effects
 - low ambiguity about what “done” means
 
+### `external-only`
+
+Reserve the issue for outside contributors. This takes precedence over `ai-ready` for internal task selection. The reservation stays active until an external contribution resolves it or a maintainer explicitly releases it. See the [reservation rules](../AGENTS.md#external-contributions).
+
+### `zero-setup`
+
+Use for tasks that can be completed and verified entirely in GitHub. Specify the files, reference material and preview checks in the issue. This describes the setup required and can be combined with `external-only`.
+
 ### `heavy-lift`
 
 Use when the task is substantial even if it is still well-scoped.

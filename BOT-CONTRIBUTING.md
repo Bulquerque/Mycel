@@ -19,6 +19,10 @@ Use it together with:
 - [`scripts/check-labels.py`](./scripts/check-labels.py) to verify GitHub labels still match the tracked set
 - [`scripts/check-plan-refresh.py`](./scripts/check-plan-refresh.py) to check whether planning-surface refresh is due
 
+## External first contributions
+
+Independent contributors can pick an open `external-only` issue, check for an existing PR and submit their own PR from a fork. For `zero-setup` issues, use the GitHub web editor and the issue's verification steps. Include what you checked in the PR. You can skip the local startup instructions below for these tasks. Maintainer agents must follow the [reservation rules](AGENTS.md#external-contributions).
+
 ## Agent Onboarding
 
 Start with [the workflow selector](AGENTS.md#choose-the-workflow). A [fresh solo checkout](docs/AGENT-ENVIRONMENT.md) needs Git and Python 3.10+ for startup. Check the following sources as the task requires.
