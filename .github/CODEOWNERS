@@ -1,2 +1,2 @@
-# Request human review across the repository.
-* @ctf2090
+# Route review requests for every path to the project maintainers.
+* @MycelLayer/maintainers
