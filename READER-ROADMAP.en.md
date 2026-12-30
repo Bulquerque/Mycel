@@ -46,7 +46,7 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 - [x] R1.1 — List both collections with their source notes. [Collection index](apps/reader/README.md#collection-index)
 - [x] R1.2 — Navigate chapters and specification sections. [Navigation](apps/reader/README.md#chapter-and-section-navigation)
 - [x] R1.3 — Select a revision and display its identifier. [Revision picker](apps/reader/README.md#select-a-revision)
-- [ ] R1.4 — Render ordered blocks while preserving punctuation and paragraph breaks.
+- [x] R1.4 — Render ordered blocks while preserving punctuation and paragraph breaks. [Ordered blocks](apps/reader/README.md#read-blocks-in-order)
 - [ ] R1.5 — Link directly to a fixed revision and passage.
 - [ ] R1.6 — Test narrow and wide screens for clipped text.
 - [ ] R1.7 — Support light and dark themes with readable contrast.

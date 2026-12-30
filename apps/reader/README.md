@@ -1,4 +1,4 @@
-# Mycel Reader · R1.3
+# Mycel Reader · R1.4
 
 Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revisions of the Mycel specification. Open a fixed passage and verify its imported text and source record in your browser.
 
@@ -55,6 +55,14 @@ The Reader builds the menu from each revision's text. It uses Markdown headings 
 For **道德經**, select a transcription by name or look up its ID. Each transcription has its own independent root. In **測試文集**, looking up a group's current revision by ID opens a fixed reading, independent of future group choices.
 
 The [revision checks](smoke-revision.mjs) compare all 23 protocol selections with their exported text, check full IDs and fixed links for both collections and the demo, and exercise clipboard lookup and browser history.
+
+## Read blocks in order
+
+Open **測試文集**. The heading 地名 (`blk:ch`) appears above the indented paragraph 古𠮷野。 (`blk:line`). Select **01 · 標題** or **02 · 段落** to change the fixed link. **已選取** marks the target. Copy the link and reopen it to see that block in context. Selecting a block from a group reading pins the underlying revision.
+
+The Reader displays each parent before its children and keeps siblings in their recorded order. It preserves each block's original text, including punctuation, blank lines and empty paragraphs. Block labels and indentation belong to the interface. The single-block specification and chapter 1 transcriptions keep their existing section and paragraph menus.
+
+Moving between blocks in the same loaded revision preserves the verification result. Replay compares the complete block tree, including the surrounding text. A duplicate block ID anywhere in the view prevents display. The [browser checks](smoke-blocks.mjs) cover these cases and use a synthetic view for additional nesting, whitespace and markup rendered as plain text.
 
 ## R0 collection checks
 

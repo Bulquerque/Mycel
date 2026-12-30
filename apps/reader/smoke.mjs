@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { checkBlocks } from './smoke-blocks.mjs'
 import { checkId, checkRevisions } from './smoke-revision.mjs'
 import { checkChapter, checkSections } from './smoke-navigation.mjs'
 
@@ -180,6 +181,7 @@ try {
   assert.ok(requests.every(url => url.startsWith(base.href)))
   console.log('Native and WASM replay agree:', native.revision_id, native.state_hash, nested.content)
   if (process.env.READER_SCREENSHOT) await page.screenshot({ path: process.env.READER_SCREENSHOT })
+  await checkBlocks(page, fixed, native, requests)
 
   await page.setViewportSize({ width: 360, height: 760 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))

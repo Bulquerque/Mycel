@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client'
 import { checkPassage, collectionIndex, readManifest, readPassage, ReaderError, type CollectionIndex, type Passage } from './data'
 import { Collections, SourceLinks } from './collections'
 import { RevisionPicker } from './revision'
-import { ReadingText } from './navigation'
+import { BlockReader } from './blocks'
 import './reader.css'
 import './collections.css'
 
@@ -53,15 +53,15 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
       <h1>Mycel Protocol</h1>
       <RevisionPicker passage={passage}/>
       {actions}
-      <ReadingText passage={passage} line={line}/>
+      <BlockReader passage={passage} line={line}/>
     </section> : edition ? <section className="chapter">
       <div className="folio"><span>道德經　/　第一章</span><span>數位轉錄</span></div>
       <RevisionPicker passage={passage}/>
       <h1>{edition.label}</h1>
-      <ReadingText passage={passage} line={line}/>
+      <BlockReader passage={passage} line={line}/>
       {actions}
-    </section> : <section>
-      <div className="folio"><span>測試文集　/　地名</span><span>共用修訂史</span></div>
+    </section> : <section className="sample">
+      <div className="folio"><span>測試文集　/　虛構地名</span><span>共用修訂史</span></div>
       <nav className="groups" aria-label="虛構團體">
         <a href={versions[0].route} aria-current={!decision && position === 0 ? 'page' : undefined}>共同原稿</a>
         {profiles.map(p => <a key={p.id} href={p.route}
@@ -70,7 +70,7 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
       <RevisionPicker passage={passage}/>
       <article>
         <small>{decision ? decision.label + ' 的選擇' : '固定版本'}</small>
-        <h1 data-block={selected.block_id}>{selected.content}</h1>
+        <BlockReader passage={passage} line={line}/>
         {decision ? <p>{decision.rules}<br/>{decision.reason}</p> :
           <p>這是虛構地名範例。選擇校讀社，比較兩組對同一份原稿的修訂。</p>}
       </article>
@@ -118,7 +118,8 @@ function Reader() {
     async function load() {
       const request = ++current
       const [hash, locator, ...extra] = location.hash.split('?')
-      if (loaded?.route !== hash) setPassage(undefined)
+      const sameView = loaded?.blocks.some(item => item.route === hash)
+      if (loaded?.route !== hash && !sameView) setPassage(undefined)
       setCatalog(undefined)
       setError('')
       try {
@@ -135,13 +136,13 @@ function Reader() {
           window.scrollTo(0, 0)
           return
         }
-        const item = loaded?.route === hash ? loaded : await readPassage(hash, data)
+        const item = loaded?.route === hash ? loaded : await readPassage(hash, data, sameView ? loaded?.data : undefined)
         if (current !== request) return
         if (line && !item.stops.some(stop => stop.line === line)) {
           throw new ReaderError('這個版本找不到指定的章節或段落。')
         }
         if (hash !== item.route) history.replaceState(null, '', item.route)
-        if (loaded !== item) window.scrollTo(0, 0)
+        if (loaded?.data !== item.data) window.scrollTo(0, 0)
         loaded = item
         setLine(line)
         document.title = 'Mycel Reader · ' + (item.transcription?.label ?? (item.revision.git_commit ? '協定歷史' : '地名'))
@@ -171,7 +172,7 @@ function Reader() {
         <a href="#/demo" aria-current={passage?.cid === 'demo' ? 'page' : undefined}>測試文集</a>
       </nav>
     </header>
-    {catalog ? <Collections catalog={catalog}/> : passage ? <Edition key={passage.route} passage={passage} line={line}/> :
+    {catalog ? <Collections catalog={catalog}/> : passage ? <Edition key={passage.data.revision_id} passage={passage} line={line}/> :
       error ? <p role="alert">{error} <a href={import.meta.env.BASE_URL}>返回首頁</a></p> :
       <p>讀取中…</p>}
   </>
