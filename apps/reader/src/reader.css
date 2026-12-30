@@ -70,3 +70,11 @@ select { color: inherit; font: inherit; width: 100%; padding: 10px; border: 1px 
   .protocol aside { position: static; max-height: none; }
   .protocol pre { max-height: 54vh; overflow: auto; }
 }
+
+.groups { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 20px; }
+.groups a { padding: 9px 10px; font-size: 14px; text-decoration: none; border-radius: 5px; }
+.groups a:hover { background: #edf2e9; }
+.groups a[aria-current] { background: var(--ink); color: white; }
+.groups + article { padding: clamp(32px, 6vh, 76px) 0; }
+.actions { flex-wrap: wrap; gap: 8px; }
+.actions a { font-size: 13px; text-underline-offset: 4px; }

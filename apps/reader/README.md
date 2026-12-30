@@ -1,4 +1,4 @@
-# Mycel Reader · R0.8
+# Mycel Reader · R0.9
 
 Browse 23 revisions of the Mycel specification, open the source file at its original Git commit and verify the imported text in your browser.
 
@@ -27,6 +27,22 @@ Open the printed URL, usually <http://127.0.0.1:5173/Mycel/reader/>. The first b
 
 The **測試文集** tab (`#/demo`) keeps the [synthetic example](../reader-export/fixture) from R0.5. Its nested paragraph 古𠮷野。 exercises a character outside the Basic Multilingual Plane. Change the final block segment of its copied link to `blk%3Amissing` to test recovery.
 
+## Fictional groups
+
+Open **測試文集** and switch between the two fictional reading groups. Both see the same document (`doc:places`), the same two signed views and the same three revisions. The two children of 古𠮷野。 have the same timestamp. Compare the lengths of the two horizontal strokes in the first character of each child.
+
+| Choice | Text in `blk:line` | Link fragment |
+| --- | --- | --- |
+| 共同原稿 · shared original | 古𠮷野。 | `#/demo` |
+| 北岸校讀社（虛構） · North Bank | 𠮷野。 (U+20BB7) | `#/profile/demo/doc%3Aplaces/north` |
+| 南岸校讀社（虛構） · South Bank | 吉野。 (U+5409) | `#/profile/demo/doc%3Aplaces/south` |
+
+The [exporter](../reader-export/src/groups.rs) combines the original signed sample and the [signed fork and profiles](../reader-export/fixture/groups.json) in one `v1/<dataset>/groups.json` input. It replays every revision and calls Core's `inspect_heads_from_path` twice. Only the admitted view maintainer differs. Each profile counts one maintainer at weight one. Swapping their admitted keys swaps the results without changing any revisions or views. Both groups, keys and decisions are synthetic.
+
+A profile link follows the exported selection. **固定連結** and **複製段落連結** point directly to the displayed revision. Try copying the North Bank passage, switching to South Bank and reopening the copied URL. It still shows 𠮷野。 even if the profile resource is unavailable.
+
+The browser verifies the selected text and its ancestry. The selector runs at build time. A selection alone says nothing about consensus, acceptance or pending edits. Those rules belong to R0.10–R0.11.
+
 ## Protocol import
 
 The [signed records](../reader-export/fixture/protocol.json) pin the [initial Traditional Chinese draft](https://github.com/MycelLayer/Mycel/blob/54568a253bc4916ff1d4f0c636637de37f7f74d1/PROTOCOL.md) and 22 subsequent English snapshots. To inspect the English lineage, run the following and read from the oldest commit up.
@@ -52,10 +68,10 @@ npx playwright install --with-deps chromium --only-shell
 npm run smoke
 ```
 
-For an existing Chromium installation, skip the browser download and set `CHROMIUM_PATH` to its executable when running the smoke test. The [CI workflow](../../.github/workflows/reader.yml) runs the [browser check](smoke.mjs) against the production build under the Pages project prefix. It compares all exported snapshots with Git and tests pinned links, delayed evidence loading, browser replay, the nested sample and narrow screens. Negative cases include a missing block, modified patch, conflicting ID, changed Git SHA and incomplete ancestry.
+For an existing Chromium installation, skip the browser download and set `CHROMIUM_PATH` to its executable when running the smoke test. The [CI workflow](../../.github/workflows/reader.yml) runs the [browser check](smoke.mjs) against the production build under the Pages project prefix. It compares all exported snapshots with Git and tests pinned links, delayed evidence loading, browser replay, the nested sample, profile switching, clipboard links and narrow screens. Negative cases include a mismatched profile, a missing block, modified patch, conflicting ID, changed Git SHA and incomplete ancestry.
 
 ## Scope
 
-The [exporter](../reader-export/src/main.rs) writes [v1 resources](../../READER-API.en.md) to `public/v1/`. The browser passes the original object text to the [Rust verifier](../reader-export/src/lib.rs). This preview accepts a linear history of up to 64 revision and patch pairs, one patch per revision, at most 64 KiB per object and 4 MiB for the serialized verification input.
+The [exporter](../reader-export/src/main.rs) writes [v1 resources](../../READER-API.en.md) to `public/v1/`. The browser passes the original object text to the [Rust verifier](../reader-export/src/lib.rs). This preview verifies each selected branch as a linear chain of up to 64 revision and patch pairs, one patch per revision, at most 64 KiB per object and 4 MiB for the serialized verification input.
 
-The generated directory, `src/wasm/` and `dist/` are ignored. This local preview does not deploy to Pages. The [Daodejing sources](../../docs/reader/DAODEJING-01.en.md) are documented separately. Group profiles and portable offline quotation checks remain future work.
+The generated directory, `src/wasm/` and `dist/` are ignored. This local preview does not deploy to Pages. The [Daodejing sources](../../docs/reader/DAODEJING-01.en.md) are documented separately. Full acceptance reporting and portable offline quotation checks remain future work.

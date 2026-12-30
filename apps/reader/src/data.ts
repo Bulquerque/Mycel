@@ -13,8 +13,13 @@ const manifest = envelope.extend({
     id, title: id, sources: z.array(z.object({ id, origin: id, rights: id })),
     documents: z.array(z.object({
       doc_id: id, revisions: z.array(record).min(1),
+      profiles: z.array(z.object({ id, label: id, result: id })),
     })),
   })),
+})
+const selection = envelope.extend({
+  doc_id: id, profile_id: id, outcome: z.literal('selected'), selected_revision_id: id,
+  rules: id, reason: id, effective_selection_time: z.string().regex(/^\d+$/),
 })
 const block = z.object({
   block_id: id, block_type: id, content: z.string(),
@@ -66,15 +71,33 @@ export async function readPassage(hash: string) {
   if (!hash || sample) {
     const group = unique(catalog.collections, c => c.id === (sample ? 'demo' : 'protocol'))
     const doc = group.documents[0]
-    const start = doc.revisions[doc.revisions.length - 1]
+    const start = sample ? doc.revisions[0] : doc.revisions[doc.revisions.length - 1]
     route = fixedRoute(group.id, doc.doc_id, start.id, sample ? 'blk:line' : 'blk:source')
   }
   const parts = route.split('/')
-  if (parts.length !== 6 || parts[1] !== 'read') throw new ReaderError('段落連結無效。')
-  const [cid, doc, rid, bid] = parts.slice(2).map(decodeURIComponent)
+  const byProfile = parts[1] === 'profile' && parts.length === 5
+  if (!byProfile && !(parts[1] === 'read' && parts.length === 6)) {
+    throw new ReaderError('段落連結無效。')
+  }
+  const [cid, doc, target, blockId] = parts.slice(2).map(decodeURIComponent)
   const collection = unique(catalog.collections, c => c.id === cid)
   const document = unique(collection.documents, d => d.doc_id === doc)
+  const profiles = document.profiles.map(p => ({
+    ...p, route: '#/profile/' + [cid, doc, p.id].map(encodeURIComponent).join('/'),
+  }))
+  let decision
+  if (byProfile) {
+    const profile = unique(profiles, p => p.id === target)
+    const result = selection.parse(await (await get(profile.result, catalog.dataset)).json())
+    if (result.dataset !== catalog.dataset || result.doc_id !== doc || result.profile_id !== target) {
+      throw new ReaderError('團體選擇與指定資料不符。')
+    }
+    decision = { ...result, label: profile.label }
+  }
+  const rid = decision?.selected_revision_id ?? target
+  const bid = decision ? 'blk:line' : blockId
   const revision = unique(document.revisions, r => r.id === rid)
+  const pinned = fixedRoute(cid, doc, rid, bid)
   const source = unique(collection.sources, s => s.id === revision.source_id)
   const data = view.parse(await (await get(revision.view, catalog.dataset)).json())
   if (data.dataset !== catalog.dataset || data.doc_id !== doc || data.revision_id !== rid) {
@@ -87,7 +110,7 @@ export async function readPassage(hash: string) {
   const versions = document.revisions.map(item => ({
     ...item, route: fixedRoute(cid, doc, item.id, bid),
   }))
-  return { route, source, data, selected, revision, versions }
+  return { route, pinned, profiles, decision, source, data, selected, revision, versions }
 }
 
 export type Passage = Awaited<ReturnType<typeof readPassage>>

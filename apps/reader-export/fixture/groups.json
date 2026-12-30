@@ -1,0 +1,150 @@
+{
+  "objects": [
+    {
+      "author": "pk:ed25519:ReK9SSWHDGSXmv/izZwlUEOoYX2naDwiuvCCpxEbcfg=",
+      "base_revision": "rev:4150638aedeaded6fb29e7b9f6b6e3da4b399dbaef5cd623fe187c3938c1369d",
+      "doc_id": "doc:places",
+      "ops": [
+        {
+          "block_id": "blk:line",
+          "new_content": "𠮷野。",
+          "op": "replace_block"
+        }
+      ],
+      "patch_id": "patch:47cc5c98c0a2d839a058ebdf2845aee7c1e36cca06ffd9df06f9efb1bf45bf7c",
+      "signature": "sig:ed25519:pM+a+nLWDEXoSKzzcN0Ju1cqVAGDyVh2UvzWaU9FFIcpuHDHc2Iw0y5ppGv6WluVMcfsn3n5xO+DIrhCWXzFAA==",
+      "timestamp": 1700000020,
+      "type": "patch",
+      "version": "mycel/0.1"
+    },
+    {
+      "author": "pk:ed25519:gMCGpRPzS3/12fEqbIWlwCAVqK5ih00+XfOAv7ViUK0=",
+      "base_revision": "rev:4150638aedeaded6fb29e7b9f6b6e3da4b399dbaef5cd623fe187c3938c1369d",
+      "doc_id": "doc:places",
+      "ops": [
+        {
+          "block_id": "blk:line",
+          "new_content": "吉野。",
+          "op": "replace_block"
+        }
+      ],
+      "patch_id": "patch:98cf6dc03608446b1f872983940a94fe3f490958453cf72ed87eba8423ce7e94",
+      "signature": "sig:ed25519:8Yx9dh5rz9L6smHvcQS3a21UBcQfe7opIczR+WTkeuSmMqW7y/nHu6rCGT8bx0tja7dY9Zyc1thed/59QaaaAA==",
+      "timestamp": 1700000020,
+      "type": "patch",
+      "version": "mycel/0.1"
+    }
+  ],
+  "profiles": {
+    "north": {
+      "admission_window_epochs": 0,
+      "effective_selection_time": 1700000050,
+      "epoch_seconds": 3600,
+      "epoch_zero_timestamp": 1700000000,
+      "min_valid_views_for_admission": 0,
+      "min_valid_views_per_epoch": 1,
+      "policy_hash": "hash:2f3da774b7692c3994d212ae4dae0eb2695f6f24ffd02ec1dfacc02fe56ee68c",
+      "view_admission": {
+        "admitted_keys": [
+          "pk:ed25519:ReK9SSWHDGSXmv/izZwlUEOoYX2naDwiuvCCpxEbcfg="
+        ],
+        "mode": "admitted-only"
+      },
+      "weight_cap_per_key": 1
+    },
+    "south": {
+      "admission_window_epochs": 0,
+      "effective_selection_time": 1700000050,
+      "epoch_seconds": 3600,
+      "epoch_zero_timestamp": 1700000000,
+      "min_valid_views_for_admission": 0,
+      "min_valid_views_per_epoch": 1,
+      "policy_hash": "hash:2f3da774b7692c3994d212ae4dae0eb2695f6f24ffd02ec1dfacc02fe56ee68c",
+      "view_admission": {
+        "admitted_keys": [
+          "pk:ed25519:gMCGpRPzS3/12fEqbIWlwCAVqK5ih00+XfOAv7ViUK0="
+        ],
+        "mode": "admitted-only"
+      },
+      "weight_cap_per_key": 1
+    }
+  },
+  "revisions": [
+    {
+      "author": "pk:ed25519:ReK9SSWHDGSXmv/izZwlUEOoYX2naDwiuvCCpxEbcfg=",
+      "doc_id": "doc:places",
+      "parents": [
+        "rev:4150638aedeaded6fb29e7b9f6b6e3da4b399dbaef5cd623fe187c3938c1369d"
+      ],
+      "patches": [
+        "patch:47cc5c98c0a2d839a058ebdf2845aee7c1e36cca06ffd9df06f9efb1bf45bf7c"
+      ],
+      "revision_id": "rev:046a3a517ad5353e5f523a66c9cf14d323c540ec6e1333ae8919a3595d6ad65c",
+      "signature": "sig:ed25519:5A7GuG3aiG6RxdDVTTKvA0Kmqoe6NS97O9zg8ZKGf6YF3s1q9s8ZSk9bb/YxiVlZ6+oVQos7ZkkL+JYzdWxUDA==",
+      "state_hash": "hash:10847a9cfc44700c38e7844632af2970832d14e89947ed304690741da855961f",
+      "timestamp": 1700000030,
+      "type": "revision",
+      "version": "mycel/0.1"
+    },
+    {
+      "author": "pk:ed25519:gMCGpRPzS3/12fEqbIWlwCAVqK5ih00+XfOAv7ViUK0=",
+      "doc_id": "doc:places",
+      "parents": [
+        "rev:4150638aedeaded6fb29e7b9f6b6e3da4b399dbaef5cd623fe187c3938c1369d"
+      ],
+      "patches": [
+        "patch:98cf6dc03608446b1f872983940a94fe3f490958453cf72ed87eba8423ce7e94"
+      ],
+      "revision_id": "rev:a9cac13da92a84c4ed8f0b7a76ef1bd464c56e93c4bdd9d003617596d8120a20",
+      "signature": "sig:ed25519:MDKU3XtBRQ/9aKZo097Twc1jWCkoOGnK33azYfF0TRi86JoT98k+7tQRTHANce+QUSzr2TnBUp+CrIq8aPcEAQ==",
+      "state_hash": "hash:80c4ab0b20887dc91da25d68584f3d8a235ba43951b6f9e2cea6d07735666109",
+      "timestamp": 1700000030,
+      "type": "revision",
+      "version": "mycel/0.1"
+    }
+  ],
+  "views": [
+    {
+      "documents": {
+        "doc:places": "rev:046a3a517ad5353e5f523a66c9cf14d323c540ec6e1333ae8919a3595d6ad65c"
+      },
+      "maintainer": "pk:ed25519:ReK9SSWHDGSXmv/izZwlUEOoYX2naDwiuvCCpxEbcfg=",
+      "policy": {
+        "accept_keys": [
+          "pk:ed25519:ReK9SSWHDGSXmv/izZwlUEOoYX2naDwiuvCCpxEbcfg=",
+          "pk:ed25519:gMCGpRPzS3/12fEqbIWlwCAVqK5ih00+XfOAv7ViUK0="
+        ],
+        "merge_rule": "manual-reviewed",
+        "preferred_branches": [
+          "main"
+        ]
+      },
+      "signature": "sig:ed25519:fY3OLzR1QTx+OxolnoN1qvw2uyAP4TLH/JCWfGEHM4v0374XxkpwHudw4b36plsTxl5n7o3jv8znFTNOGHPIAA==",
+      "timestamp": 1700000040,
+      "type": "view",
+      "version": "mycel/0.1",
+      "view_id": "view:56451e289a9d46b012205164e6adc2e62c60e4c1e3d7c681d7934027313a8c34"
+    },
+    {
+      "documents": {
+        "doc:places": "rev:a9cac13da92a84c4ed8f0b7a76ef1bd464c56e93c4bdd9d003617596d8120a20"
+      },
+      "maintainer": "pk:ed25519:gMCGpRPzS3/12fEqbIWlwCAVqK5ih00+XfOAv7ViUK0=",
+      "policy": {
+        "accept_keys": [
+          "pk:ed25519:ReK9SSWHDGSXmv/izZwlUEOoYX2naDwiuvCCpxEbcfg=",
+          "pk:ed25519:gMCGpRPzS3/12fEqbIWlwCAVqK5ih00+XfOAv7ViUK0="
+        ],
+        "merge_rule": "manual-reviewed",
+        "preferred_branches": [
+          "main"
+        ]
+      },
+      "signature": "sig:ed25519:BJ0Q60WkVCfYwvvvYlwPT4L/0OT8bf84Sowm+SdMKwHkyaKjh4sVGAJGhDvpc5Wl95WHnoETOszW3n1Q9y2rCg==",
+      "timestamp": 1700000040,
+      "type": "view",
+      "version": "mycel/0.1",
+      "view_id": "view:5cb658610304b4ebaaaa83a7b43b5cfc932d954d5b7b551e378eed558fbf096b"
+    }
+  ]
+}

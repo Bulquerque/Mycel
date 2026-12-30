@@ -31,7 +31,32 @@ try {
     assert.equal(node.claimed_at + ' ' + entry.git_subject, git('show', '-s', '--format=%at %s', entry.git_commit).trim())
     assert.equal((await json(view.evidence)).objects.length, 2 * (i + 1))
   }
-  const revision = group('demo').revisions[0]
+  const demo = group('demo')
+  const revision = demo.revisions[0]
+  const fork = await json(demo.history)
+  assert.deepEqual(fork.nodes.map(n => n.revision_id), demo.revisions.map(r => r.id))
+  assert.deepEqual(fork.nodes.map(n => n.parents), [[], [revision.id], [revision.id]])
+  const bundle = await json('v1/' + manifest.dataset + '/groups.json')
+  assert.deepEqual(bundle.revisions.map(r => r.revision_id), fork.nodes.map(n => n.revision_id))
+  const { north, south } = bundle.profiles
+  assert.deepEqual({ ...north, view_admission: south.view_admission }, south)
+  assert.notDeepEqual(north.view_admission, south.view_admission)
+  assert.deepEqual(demo.profiles.map(p => p.id), ['north', 'south'])
+  const choices = []
+  for (const profile of demo.profiles) {
+    assert.match(profile.label, /（虛構）$/)
+    const result = await json(profile.result)
+    assert.equal(result.profile_id, profile.id)
+    assert.equal(result.doc_id, demo.doc_id)
+    assert.equal(result.dataset, manifest.dataset)
+    assert.equal(result.outcome, 'selected')
+    assert.equal(result.pending, null)
+    const [key] = bundle.profiles[profile.id].view_admission.admitted_keys
+    const vote = bundle.views.find(v => v.maintainer === key)
+    assert.equal(result.selected_revision_id, vote.documents[demo.doc_id])
+    choices.push(result.selected_revision_id)
+  }
+  assert.deepEqual(new Set(choices), new Set(demo.revisions.slice(1).map(r => r.id)))
   const native = await json(revision.view)
   assert.equal(native.revision_id, revision.id)
   const nested = native.blocks[0].children[0]
@@ -102,6 +127,39 @@ try {
 
   await page.setViewportSize({ width: 360, height: 760 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base.origin })
+  const pinned = []
+  for (const [i, profile] of demo.profiles.entries()) {
+    await page.getByRole('link', { name: profile.label }).click()
+    await page.locator('.groups [aria-current][href$="/' + profile.id + '"]').waitFor()
+    assert.equal(await line.textContent(), ['𠮷野。', '吉野。'][i])
+    assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
+    await page.locator('.verify').click()
+    await page.locator('[data-state="passed"]').waitFor()
+    const link = await page.locator('.actions a').getAttribute('href')
+    assert.equal(base.href + link, fixed.replace(encodeURIComponent(revision.id), encodeURIComponent(choices[i])))
+    await page.getByRole('button', { name: '複製段落連結' }).click()
+    await page.getByRole('button', { name: '已複製連結' }).waitFor()
+    assert.equal(await page.evaluate(() => navigator.clipboard.readText()), base.href + link)
+    pinned.push(link)
+  }
+  // A citation must still resolve even if the profile result changes or becomes invalid.
+  await page.route('**/north.json', async route => {
+    await route.fulfill({ json: await json(demo.profiles[1].result) })
+  })
+  await page.getByRole('link', { name: demo.profiles[0].label }).click()
+  await page.getByRole('alert').waitFor()
+  assert.equal(await line.count(), 0)
+  await page.goto(base.href + pinned[0])
+  assert.equal(await line.textContent(), '𠮷野。')
+  await page.reload()
+  assert.equal(await line.textContent(), '𠮷野。')
+  await page.unroute('**/north.json')
+  await page.getByRole('link', { name: '共同原稿' }).click()
+  await page.locator('.groups [aria-current]').waitFor()
+  assert.equal(page.url(), fixed)
+  assert.equal(await line.textContent(), nested.content)
+  console.log('Fictional groups select both siblings, reject a mismatched profile and preserve fixed links')
   await page.goto(fixed.replace('blk%3Aline', 'blk%3Amissing'))
   await page.getByRole('alert').waitFor()
   assert.equal(await line.count(), 0)

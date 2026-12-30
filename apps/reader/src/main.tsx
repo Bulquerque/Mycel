@@ -4,7 +4,7 @@ import { checkPassage, readPassage, ReaderError, type Passage } from './data'
 import './reader.css'
 
 function Edition({ passage }: { passage: Passage }) {
-  const { selected, data, source, route, revision, versions } = passage
+  const { selected, data, source, route, pinned, revision, versions, profiles, decision } = passage
   const commit = revision.git_commit
   const position = versions.findIndex(item => item.id === revision.id)
   const [status, setStatus] = useState('idle')
@@ -26,15 +26,15 @@ function Edition({ passage }: { passage: Passage }) {
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(new URL(route, location.href).href)
+      await navigator.clipboard.writeText(new URL(pinned, location.href).href)
       setCopy('已複製連結')
     } catch {
-      setCopy('請複製網址列的連結')
+      setCopy('請手動複製固定連結')
     }
   }
 
   const actions = <div className="actions">
-    <code>{selected.block_id}</code>
+    <a href={pinned}><code>{selected.block_id}</code> 固定連結</a>
     <button onClick={copyLink}>{copy}</button>
   </div>
   return <main className={commit ? 'protocol' : undefined}>
@@ -51,11 +51,17 @@ function Edition({ passage }: { passage: Passage }) {
       {actions}
       <pre data-block={selected.block_id}>{selected.content}</pre>
     </section> : <section>
-      <div className="folio"><span>測試文集　/　地名</span><span>01</span></div>
+      <div className="folio"><span>測試文集　/　地名</span><span>共用修訂史</span></div>
+      <nav className="groups" aria-label="虛構團體">
+        <a href={versions[0].route} aria-current={!decision && position === 0 ? 'page' : undefined}>共同原稿</a>
+        {profiles.map(p => <a key={p.id} href={p.route}
+          aria-current={p.id === decision?.profile_id ? 'page' : undefined}>{p.label}</a>)}
+      </nav>
       <article>
-        <small>簽章測試文本</small>
+        <small>{decision ? decision.label + ' 的選擇' : '固定版本'}</small>
         <h1 data-block={selected.block_id}>{selected.content}</h1>
-        <p>虛構範例，僅供檢查文字與版本。</p>
+        {decision ? <p>{decision.rules}<br/>{decision.reason}</p> :
+          <p>這是虛構地名範例。選擇校讀社，比較兩組對同一份原稿的修訂。</p>}
       </article>
       {actions}
     </section>}
@@ -76,6 +82,7 @@ function Edition({ passage }: { passage: Passage }) {
         {status === 'checking' ? '驗證中…' : status === 'idle' ? '驗證此版本' : '重新驗證'}
       </button>
       <p role="status" data-state={status}>{message}</p>
+      {decision && <p>此處驗證修訂與文字。團體選擇由匯出時的 Core 計算。</p>}
       {commit && <p>簽章來自 Mycel 匯入程序，無法證明原始 Git 作者的身分。</p>}
     </aside>
   </main>

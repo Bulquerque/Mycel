@@ -134,6 +134,8 @@ This lookup loads `b.json`. A pinned tab remains on `a.json`. Copy the resolved 
 
 Each exclusion contains `revision_id` and a text `reason`. Pending proposals use an array of revision IDs, with null for unassessed and an empty array for assessed with none pending. R0.10–R0.11 define acceptance rules. Never infer consensus from a winning score, call every unselected edit pending or claim a tie-break reason unsupported by Core.
 
+In the [R0.9 preview](apps/reader/README.md#fictional-groups), `north` and `south` share one document history. Each resolves to a different child of the same original. Only the `selected` outcome is implemented for this fixture. The address bar keeps the profile route while citation links pin the resolved revision and `blk:line`. A fixed passage does not fetch profile results. The browser checks the dataset, document and profile IDs before resolving the selected revision.
+
 ## 5. Locate evidence and select a quotation
 
 `GET v1/sample-01/a-evidence.json`
