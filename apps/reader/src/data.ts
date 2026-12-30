@@ -1,3 +1,4 @@
+import { fixedRoute } from './links'
 import { outline } from './outline'
 import { z } from 'zod'
 
@@ -81,10 +82,6 @@ function unique<T>(items: T[], matches: (item: T) => boolean): T {
   const found = items.filter(matches)
   if (found.length !== 1) throw new ReaderError('找不到唯一對應的版本或段落。')
   return found[0]
-}
-
-function fixedRoute(...ids: string[]) {
-  return '#/read/' + ids.map(encodeURIComponent).join('/')
 }
 
 export async function readManifest() {

@@ -60,6 +60,8 @@ A fixed `#/read/` link may append `?line=758` after its block segment, inside th
 
 Accept only a line listed in the [chapter or section menu](apps/reader/README.md#chapter-and-section-navigation) for that revision and block. Reject unknown positions, malformed suffixes and locators on other routes. The position changes only the display. It leaves all four IDs and the signed text intact and requires no server query.
 
+The [Reader link field](apps/reader/README.md#share-a-fixed-passage) accepts a fixed fragment alone or inside an HTTP, HTTPS or local file URL. Extract only the fragment and resolve the IDs against the receiving Reader's manifest. Never use the input address as a resource base. Reject collection aliases and group routes in this field because their choices can change. A standalone file shares only the fixed fragment.
+
 `GET v1/sample-01/a.json`
 
 ```json

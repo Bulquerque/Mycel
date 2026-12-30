@@ -1,3 +1,4 @@
+import { OpenPassage } from './passage-links'
 import type { CollectionIndex, Transcription } from './data'
 
 export function SourceLinks({ source }: { source: Transcription }) {
@@ -14,7 +15,7 @@ export function Collections({ catalog }: { catalog: CollectionIndex }) {
   const first = protocol.revisions[0]
   const latest = protocol.revisions[protocol.revisions.length - 1]
   return <main className="catalog">
-    <h1>文集目錄</h1>
+    <OpenPassage/>
     <div className="shelf">
       <section aria-labelledby="classic">
         <div className="cover landscape" aria-hidden="true"/>

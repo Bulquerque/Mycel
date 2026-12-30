@@ -1,3 +1,4 @@
+import { atLine } from './links'
 import { useLayoutEffect, useRef } from 'react'
 import type { Passage } from './data'
 
@@ -24,7 +25,7 @@ export function ReadingText({ passage, line }: { passage: Passage, line: number 
   const begin = sections[chapter]?.index ?? 0
   const end = sections[chapter + 1]?.index ?? stops.length
   function jump(index: number) {
-    location.hash = index < 0 ? pinned : pinned + '?line=' + stops[index].line
+    location.hash = index < 0 ? pinned : atLine(pinned, stops[index].line)
   }
   const label = protocol ? '規格目錄' : '第一章段落'
   return <>

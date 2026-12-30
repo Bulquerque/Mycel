@@ -1,4 +1,4 @@
-# Mycel Reader · R1.4
+# Mycel Reader · R1.5
 
 Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revisions of the Mycel specification. Open a fixed passage and verify its imported text and source record in your browser.
 
@@ -33,7 +33,7 @@ The [browser test](smoke.mjs) checks both entries, source details, direct links,
 ### Read and verify
 
 1. **協定歷史** (`#/protocol`) opens the latest imported revision. Use **選擇修訂版本** to switch snapshots. The full SHA under **Git 提交** links to the original file.
-2. Choose **複製段落連結** and open the link in another tab. It pins the selected revision and block.
+2. Choose **複製段落連結** to [share the selected revision and block](#share-a-fixed-passage).
 3. Choose **驗證此版本** to fetch the evidence and WASM module. Rust verifies and replays the history. The client compares the result with the displayed text, IDs, state hash and source metadata.
 
 The **測試文集** tab (`#/demo`) keeps the [synthetic example](../reader-export/fixture) from R0.5. Its nested paragraph 古𠮷野。 exercises a character outside the Basic Multilingual Plane. Change the final block segment of its copied link to `blk%3Amissing` to test recovery.
@@ -63,6 +63,22 @@ Open **測試文集**. The heading 地名 (`blk:ch`) appears above the indented 
 The Reader displays each parent before its children and keeps siblings in their recorded order. It preserves each block's original text, including punctuation, blank lines and empty paragraphs. Block labels and indentation belong to the interface. The single-block specification and chapter 1 transcriptions keep their existing section and paragraph menus.
 
 Moving between blocks in the same loaded revision preserves the verification result. Replay compares the complete block tree, including the surrounding text. A duplicate block ID anywhere in the view prevents display. The [browser checks](smoke-blocks.mjs) cover these cases and use a synthetic view for additional nesting, whitespace and markup rendered as plain text.
+
+## Share a fixed passage
+
+Select a block, chapter paragraph or specification heading and choose **複製段落連結**. The link pins the collection, document, revision, block and any selected line. A reading group link is resolved to its displayed revision before copying. If clipboard access fails, copy the selected text from the field that appears.
+
+- On the web, open the copied URL in a fresh browser session. It preserves the Reader path and omits page query parameters. The recipient needs access to that site.
+- In a standalone HTML copy, the button copies only the `#/read/` fragment so the sender's local path stays private. Open another Reader copy containing the revision, choose **文集目錄 → 開啟段落連結**, paste the fragment and press Enter. A browser's own address bar or context menu may still copy a local path.
+- The same field accepts a complete Reader URL. The Reader uses its fragment with the current dataset. It never visits the pasted host. A missing revision or location produces an error. Run **驗證此版本** to check the signed data independently.
+
+Paste this example to open **10.1.2 Eligible Heads** in the last of the 23 imported protocol revisions.
+
+```text
+#/read/protocol/doc%3Amycel-protocol/rev%3A6ed31642913153921b83f2fb2a869d2a02687b3d25c8270400b5ef8ccd8a36b0/blk%3Asource?line=758
+```
+
+The [link checks](smoke-links.mjs) open a copied URL in a fresh browser context and test local lookup, malformed input, manual copying and a fixed group reading.
 
 ## R0 collection checks
 

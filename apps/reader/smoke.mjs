@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { checkLinks } from './smoke-links.mjs'
 import { checkBlocks } from './smoke-blocks.mjs'
 import { checkId, checkRevisions } from './smoke-revision.mjs'
 import { checkChapter, checkSections } from './smoke-navigation.mjs'
@@ -291,6 +292,7 @@ try {
   await page.getByRole('alert').waitFor()
   assert.equal(await page.locator('.shelf').count(), 0)
   console.log('Ambiguous edition source rejected at the collection index')
+  await checkLinks(browser, base, latest, chapter.revisions[2], pinned[0])
 } finally {
   await browser?.close()
   await server.close()

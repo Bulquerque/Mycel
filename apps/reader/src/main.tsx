@@ -4,21 +4,19 @@ import { checkPassage, collectionIndex, readManifest, readPassage, ReaderError, 
 import { Collections, SourceLinks } from './collections'
 import { RevisionPicker } from './revision'
 import { BlockReader } from './blocks'
+import { atLine, splitLocation } from './links'
+import { PassageLink } from './passage-links'
 import './reader.css'
 import './collections.css'
 
 function Edition({ passage, line }: { passage: Passage, line: number }) {
   const { selected, data, source, pinned, revision, versions, profiles, decision } = passage
-  const citation = line ? pinned + '?line=' + line : pinned
+  const citation = atLine(pinned, line)
   const commit = revision.git_commit
   const edition = passage.transcription
   const position = versions.findIndex(item => item.id === revision.id)
   const [status, setStatus] = useState('idle')
   const [message, setMessage] = useState('在瀏覽器中檢查簽章並重播修訂。')
-  const [copy, setCopy] = useState('複製段落連結')
-
-  useEffect(() => setCopy('複製段落連結'), [citation])
-
   async function verify() {
     setStatus('checking')
     setMessage('正在驗證簽章與文字…')
@@ -32,19 +30,7 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
     }
   }
 
-  async function copyLink() {
-    try {
-      await navigator.clipboard.writeText(new URL(citation, location.href).href)
-      setCopy('已複製連結')
-    } catch {
-      setCopy('請手動複製固定連結')
-    }
-  }
-
-  const actions = <div className="actions">
-    <a href={citation}><code>{selected.block_id}</code> 固定連結</a>
-    <button onClick={copyLink}>{copy}</button>
-  </div>
+  const actions = <PassageLink key={citation} citation={citation} block={selected.block_id}/>
   return <main className={commit ? 'protocol' : undefined}>
     {commit ? <section>
       <div className="folio"><span>協定歷史　/　{revision.git_path}</span>
@@ -117,7 +103,8 @@ function Reader() {
     const manifest = readManifest()
     async function load() {
       const request = ++current
-      const [hash, locator, ...extra] = location.hash.split('?')
+      const parsed = splitLocation(location.hash)
+      const hash = parsed?.hash ?? ''
       const sameView = loaded?.blocks.some(item => item.route === hash)
       if (loaded?.route !== hash && !sameView) setPassage(undefined)
       setCatalog(undefined)
@@ -125,10 +112,8 @@ function Reader() {
       try {
         const data = await manifest
         if (current !== request) return
-        if (locator !== undefined && (!hash.startsWith('#/read/') || extra.length || !/^line=[1-9]\d*$/.test(locator))) {
-          throw new ReaderError('段落位置無效。')
-        }
-        const line = locator ? Number(locator.slice(5)) : 0
+        if (!parsed) throw new ReaderError('段落位置無效。')
+        const { line } = parsed
         if (!hash) {
           loaded = undefined
           setCatalog(collectionIndex(data))

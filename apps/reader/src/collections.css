@@ -1,5 +1,5 @@
 .catalog { display: block; margin: clamp(30px, 6vh, 68px) 0 72px; }
-.catalog h1 { font-size: clamp(32px, 4vw, 44px); letter-spacing: .08em; margin: 0 0 26px; }
+.catalog h1 { font-size: clamp(32px, 4vw, 44px); letter-spacing: .08em; }
 .shelf { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 32px; align-items: start; }
 .shelf section { padding: 0; border-radius: 8px; overflow: hidden; }
 .cover { background-size: cover; background-position: center; aspect-ratio: 2.5; }
@@ -34,7 +34,6 @@
 @media (max-width: 780px) {
   .shelf { grid-template-columns: minmax(0, 1fr); gap: 28px; }
   .book > p { min-height: 0; }
-  .catalog h1 { margin-bottom: 18px; }
 }
 @media (max-width: 540px) {
   header nav { width: 100%; justify-content: space-between; }
