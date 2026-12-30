@@ -13,11 +13,11 @@
 .open-book { position: relative; border-top: 1px solid var(--rule); padding-top: 18px; }
 .open-book > a {
   position: absolute; left: 0; display: inline-flex; gap: 16px; align-items: center;
-  padding: 0 17px; line-height: 44px; background: var(--ink); color: white;
+  padding: 0 17px; line-height: 44px; background: var(--ink); color: var(--on-ink);
   text-decoration: none; border-radius: 5px; font-size: 15px; font-weight: 500;
 }
 .open-book > a span { font-size: 20px; }
-.open-book > a:hover { background: #07463c; }
+.open-book > a:hover { background: var(--ink-hover); }
 .open-book summary {
   width: fit-content; margin-left: auto; line-height: 44px;
   font-size: 14px; cursor: pointer; list-style: none; color: var(--ink);

@@ -8,7 +8,7 @@
 }
 .block-row:has(.block-link[aria-current]) {
   border-color: var(--ink);
-  background: #f2f5ef;
+  background: var(--tint);
 }
 .block-link {
   display: inline-block;
@@ -31,7 +31,7 @@ blockquote.block-content { border-inline-start: 2px solid var(--rule); padding-i
 [data-kind="verse"] .block-content { line-height: 2.1; }
 [data-kind="annotation"] .block-content, [data-kind="metadata"] .block-content {
   font: 14px/1.75 system-ui, sans-serif;
-  color: #52665d;
+  color: var(--muted);
 }
 .sample { min-width: 0; }
 .sample article { padding: 22px 0 12px; }

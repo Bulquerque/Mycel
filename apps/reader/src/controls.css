@@ -1,7 +1,7 @@
 .picker {
   position: relative;
-  background: white;
-  border: 1px solid #a6bdb0;
+  background: var(--field);
+  border: 1px solid var(--border);
   border-radius: 5px;
   padding: 10px 36px 10px 12px;
   font-size: 15px;
@@ -30,11 +30,13 @@
   font: 16px system-ui, sans-serif;
 }
 .picker:focus-within { outline: 2px solid var(--ink); outline-offset: 2px; }
-.picker:has(select:disabled) { background: transparent; color: #52665d; }
+.picker:has(select:disabled) { background: transparent; color: var(--muted); }
 .picker select:disabled { cursor: default; }
 .outline .picker { margin-top: 6px; font-size: 14px; }
 
 textarea {
+  background: var(--field);
+  color: var(--text);
   display: block;
   resize: none;
   flex: 1;
@@ -42,7 +44,7 @@ textarea {
   width: 100%;
   max-height: 45vh;
   padding: 9px;
-  border: 1px solid #a6bdb0;
+  border: 1px solid var(--border);
   border-radius: 5px;
   font: 16px/1.45 monospace;
   overflow-wrap: anywhere;

@@ -5,6 +5,7 @@ import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { checkLayout } from './smoke-layout.mjs'
+import { checkThemes } from './smoke-theme.mjs'
 import { checkLinks } from './smoke-links.mjs'
 import { checkBlocks } from './smoke-blocks.mjs'
 import { checkId, checkRevisions } from './smoke-revision.mjs'
@@ -295,6 +296,7 @@ try {
   console.log('Ambiguous edition source rejected at the collection index')
   await checkLinks(browser, base, latest, chapter.revisions[2], pinned[0])
   await checkLayout(browser, base, releases)
+  await checkThemes(browser, base, latest)
 } finally {
   await browser?.close()
   await server.close()

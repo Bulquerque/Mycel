@@ -8,6 +8,7 @@ import { atLine, splitLocation } from './links'
 import { PassageLink } from './passage-links'
 import './reader.css'
 import './collections.css'
+import { ThemeSwitch } from './theme'
 
 function Edition({ passage, line }: { passage: Passage, line: number }) {
   const { selected, data, source, pinned, revision, versions, profiles, decision } = passage
@@ -156,6 +157,7 @@ function Reader() {
         <a href="#/protocol" aria-current={passage?.cid === 'protocol' ? 'page' : undefined}>協定歷史</a>
         <a href="#/demo" aria-current={passage?.cid === 'demo' ? 'page' : undefined}>測試文集</a>
       </nav>
+      <ThemeSwitch/>
     </header>
     {catalog ? <Collections catalog={catalog}/> : passage ? <Edition key={passage.data.revision_id} passage={passage} line={line}/> :
       error ? <p role="alert">{error} <a href={import.meta.env.BASE_URL}>返回首頁</a></p> :
