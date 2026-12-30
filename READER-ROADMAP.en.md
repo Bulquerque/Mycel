@@ -44,7 +44,7 @@ Track progress here. Keep IDs stable and append new numbers within each mileston
 ### R1 · Read
 
 - [x] R1.1 — List both collections with their source notes. [Collection index](apps/reader/README.md#collection-index)
-- [ ] R1.2 — Navigate chapters and specification sections.
+- [x] R1.2 — Navigate chapters and specification sections. [Navigation](apps/reader/README.md#chapter-and-section-navigation)
 - [ ] R1.3 — Select a revision and display its identifier.
 - [ ] R1.4 — Render ordered blocks while preserving punctuation and paragraph breaks.
 - [ ] R1.5 — Link directly to a fixed revision and passage.

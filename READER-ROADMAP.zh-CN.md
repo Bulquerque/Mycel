@@ -44,7 +44,7 @@ R0–R7 独立追踪 Reader 提案。[核心路线图](ROADMAP.zh-CN.md)与[实�
 ### R1 · 阅读
 
 - [x] R1.1 — 列出两组文本及来源说明。 [文集目录（英文）](apps/reader/README.md#collection-index)
-- [ ] R1.2 — 提供章节与规格小节导航。
+- [x] R1.2 — 提供章节与规格小节导航。 [章节导航（英文）](apps/reader/README.md#chapter-and-section-navigation)
 - [ ] R1.3 — 切换版本并显示修订标识符。
 - [ ] R1.4 — 依序显示块，保留标点与分段。
 - [ ] R1.5 — 提供指定修订与段落的固定链接。

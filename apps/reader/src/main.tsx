@@ -2,17 +2,21 @@ import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { checkPassage, collectionIndex, readManifest, readPassage, ReaderError, type CollectionIndex, type Passage } from './data'
 import { Collections, SourceLinks } from './collections'
+import { ReadingText } from './navigation'
 import './reader.css'
 import './collections.css'
 
-function Edition({ passage }: { passage: Passage }) {
+function Edition({ passage, line }: { passage: Passage, line: number }) {
   const { selected, data, source, route, pinned, revision, versions, profiles, decision } = passage
+  const citation = line ? pinned + '?line=' + line : pinned
   const commit = revision.git_commit
   const edition = passage.transcription
   const position = versions.findIndex(item => item.id === revision.id)
   const [status, setStatus] = useState('idle')
   const [message, setMessage] = useState('在瀏覽器中檢查簽章並重播修訂。')
   const [copy, setCopy] = useState('複製段落連結')
+
+  useEffect(() => setCopy('複製段落連結'), [citation])
 
   async function verify() {
     setStatus('checking')
@@ -29,7 +33,7 @@ function Edition({ passage }: { passage: Passage }) {
 
   async function copyLink() {
     try {
-      await navigator.clipboard.writeText(new URL(pinned, location.href).href)
+      await navigator.clipboard.writeText(new URL(citation, location.href).href)
       setCopy('已複製連結')
     } catch {
       setCopy('請手動複製固定連結')
@@ -37,7 +41,7 @@ function Edition({ passage }: { passage: Passage }) {
   }
 
   const actions = <div className="actions">
-    <a href={pinned}><code>{selected.block_id}</code> 固定連結</a>
+    <a href={citation}><code>{selected.block_id}</code> 固定連結</a>
     <button onClick={copyLink}>{copy}</button>
   </div>
   return <main className={commit ? 'protocol' : undefined}>
@@ -52,7 +56,7 @@ function Edition({ passage }: { passage: Passage }) {
           <option value={item.route} key={item.id}>{item.git_commit?.slice(0, 7)} · {item.git_subject}</option>)}
       </select>
       {actions}
-      <pre data-block={selected.block_id}>{selected.content}</pre>
+      <ReadingText passage={passage} line={line}/>
     </section> : edition ? <section className="chapter">
       <div className="folio"><span>道德經　/　第一章</span><span>數位轉錄</span></div>
       <label htmlFor="edition">選擇底本</label>
@@ -60,7 +64,7 @@ function Edition({ passage }: { passage: Passage }) {
         {versions.map(item => <option value={item.route} key={item.id}>{item.label}</option>)}
       </select>
       <h1>{edition.label}</h1>
-      <p data-block={selected.block_id}>{selected.content}</p>
+      <ReadingText passage={passage} line={line}/>
       {actions}
     </section> : <section>
       <div className="folio"><span>測試文集　/　地名</span><span>共用修訂史</span></div>
@@ -109,35 +113,49 @@ function Edition({ passage }: { passage: Passage }) {
 
 function Reader() {
   const [passage, setPassage] = useState<Passage>()
+  const [line, setLine] = useState(0)
   const [catalog, setCatalog] = useState<CollectionIndex>()
   const [error, setError] = useState('')
   useEffect(() => {
     let current = 0
+    let loaded: Passage | undefined
     // All fragment changes in this tab resolve against the same published dataset.
     const manifest = readManifest()
     async function load() {
       const request = ++current
-      const hash = location.hash
-      setPassage(undefined)
+      const [hash, locator, ...extra] = location.hash.split('?')
+      if (loaded?.route !== hash) setPassage(undefined)
       setCatalog(undefined)
       setError('')
       try {
         const data = await manifest
         if (current !== request) return
+        if (locator !== undefined && (!hash.startsWith('#/read/') || extra.length || !/^line=[1-9]\d*$/.test(locator))) {
+          throw new ReaderError('段落位置無效。')
+        }
+        const line = locator ? Number(locator.slice(5)) : 0
         if (!hash) {
+          loaded = undefined
           setCatalog(collectionIndex(data))
           document.title = 'Mycel Reader · 文集目錄'
           window.scrollTo(0, 0)
           return
         }
-        const item = await readPassage(hash, data)
+        const item = loaded?.route === hash ? loaded : await readPassage(hash, data)
         if (current !== request) return
-        if (location.hash !== item.route) history.replaceState(null, '', item.route)
+        if (line && !item.stops.some(stop => stop.line === line)) {
+          throw new ReaderError('這個版本找不到指定的章節或段落。')
+        }
+        if (hash !== item.route) history.replaceState(null, '', item.route)
+        if (loaded !== item) window.scrollTo(0, 0)
+        loaded = item
+        setLine(line)
         document.title = 'Mycel Reader · ' + (item.transcription?.label ?? (item.revision.git_commit ? '協定歷史' : '地名'))
-        window.scrollTo(0, 0)
         setPassage(item)
       } catch (cause) {
-        if (current === request) setError(cause instanceof ReaderError ? cause.message : '無法讀取文集或段落。')
+        if (current !== request) return
+        setPassage(undefined)
+        setError(cause instanceof ReaderError ? cause.message : '無法讀取文集或段落。')
       }
     }
     void load()
@@ -159,7 +177,7 @@ function Reader() {
         <a href="#/demo" aria-current={passage?.cid === 'demo' ? 'page' : undefined}>測試文集</a>
       </nav>
     </header>
-    {catalog ? <Collections catalog={catalog}/> : passage ? <Edition key={passage.route} passage={passage}/> :
+    {catalog ? <Collections catalog={catalog}/> : passage ? <Edition key={passage.route} passage={passage} line={line}/> :
       error ? <p role="alert">{error} <a href={import.meta.env.BASE_URL}>返回首頁</a></p> :
       <p>讀取中…</p>}
   </>

@@ -44,7 +44,7 @@ R0–R7 獨立追蹤 Reader 提案。[核心路線圖](ROADMAP.zh-TW.md)與[實�
 ### R1 · 閱讀
 
 - [x] R1.1 — 列出兩組文本及來源說明。 [文集目錄（英文）](apps/reader/README.md#collection-index)
-- [ ] R1.2 — 提供章節與規格小節導覽。
+- [x] R1.2 — 提供章節與規格小節導覽。 [章節導覽（英文）](apps/reader/README.md#chapter-and-section-navigation)
 - [ ] R1.3 — 切換版本並顯示修訂識別碼。
 - [ ] R1.4 — 依序顯示區塊，保留標點與分段。
 - [ ] R1.5 — 提供指定修訂與段落的固定連結。

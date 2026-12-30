@@ -4,6 +4,7 @@ import { execFileSync } from 'node:child_process'
 import { readFile } from 'node:fs/promises'
 import { chromium } from 'playwright'
 import { preview } from 'vite'
+import { checkChapter, checkSections } from './smoke-navigation.mjs'
 
 const server = await preview({ preview: { host: '127.0.0.1', port: 0 } })
 let browser
@@ -126,10 +127,14 @@ try {
   await page.locator('.verify').click()
   await page.locator('[data-state="passed"]').waitFor()
   if (process.env.SPEC_SCREENSHOT) await page.screenshot({ path: process.env.SPEC_SCREENSHOT })
+  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base.origin })
+  await checkSections(page, requests)
   const first = releases[0]
   await page.locator('#version').selectOption({ index: releases.length - 1 })
   await page.locator('aside a[href="' + original(first) + '"]').waitFor()
   assert.ok(page.url().includes(encodeURIComponent(first.id)))
+  assert.equal(await page.getByLabel('選擇章節').locator('option').count(), 21)
+  assert.equal(await page.locator('.reading-text [aria-current]').count(), 0)
   await page.reload()
   assert.equal(await source.textContent(), (await json(first.view)).blocks[0].content)
   await page.setViewportSize({ width: 360, height: 760 })
@@ -175,7 +180,6 @@ try {
 
   await page.setViewportSize({ width: 360, height: 760 })
   assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth))
-  await page.context().grantPermissions(['clipboard-read', 'clipboard-write'], { origin: base.origin })
   const pinned = []
   for (const [i, profile] of demo.profiles.entries()) {
     await page.getByRole('link', { name: profile.label }).click()
@@ -208,6 +212,9 @@ try {
   assert.equal(page.url(), fixed)
   assert.equal(await line.textContent(), nested.content)
   console.log('Fictional groups select both siblings, reject a mismatched profile and preserve fixed links')
+  await page.goto(fixed + '?line=1')
+  await page.getByRole('alert').waitFor()
+  assert.equal(await line.count(), 0)
   await page.goto(fixed.replace('blk%3Aline', 'blk%3Amissing'))
   await page.getByRole('alert').waitFor()
   assert.equal(await line.count(), 0)
@@ -247,7 +254,9 @@ try {
     for (const [key, url] of Object.entries(edition)) {
       if (key.endsWith('url')) assert.equal(await page.locator('aside a[href="' + url + '"]').count(), 1)
     }
+    await checkChapter(page, i, text)
     await page.reload()
+    assert.equal(await page.locator('.reading-text [aria-current] .stop-title').textContent(), text.split('\n').at(-1))
     assert.equal(await page.locator('.chapter [data-block]').textContent(), text)
     await page.locator('.verify').click()
     await page.locator('[data-state="passed"]').waitFor()

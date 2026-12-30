@@ -56,6 +56,10 @@ The [R0.8 protocol import](apps/reader/README.md#protocol-import) adds `git_path
 
 Open `/Mycel/reader/#/read/demo/doc%3Aplaces/rev%3Aaa/blk%3Aline`. The four segments after `read` are collection, document, revision and block. Encode each independently as a UTF-8 URI component. Split before decoding once. Reject invalid escapes and empty IDs. The fragment stays in the browser.
 
+A fixed `#/read/` link may append `?line=758` after its block segment, inside the fragment. This example selects section 10.1.2 in the latest R0 specification snapshot. Count source lines from 1, splitting the pinned block on LF. Use positive ASCII decimal digits without leading zeros. Omit the suffix to open the block at the start.
+
+Accept only a line listed in the [chapter or section menu](apps/reader/README.md#chapter-and-section-navigation) for that revision and block. Reject unknown positions, malformed suffixes and locators on other routes. The position changes only the display. It leaves all four IDs and the signed text intact and requires no server query.
+
 `GET v1/sample-01/a.json`
 
 ```json

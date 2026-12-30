@@ -89,3 +89,31 @@ select { color: inherit; font: inherit; width: 100%; padding: 10px; border: 1px 
   margin: 20px 0 34px;
 }
 .references { display: flex; flex-wrap: wrap; gap: 12px; text-underline-offset: 4px; }
+
+.outline { background: #f2f5ef; border: 1px solid var(--rule); border-radius: 6px; padding: 12px; scroll-margin-top: 12px; }
+.outline-bar { display: flex; align-items: center; flex-wrap: wrap; gap: 4px; font-size: 14px; }
+.outline-bar strong { margin-right: auto; }
+.outline-bar button { border: 0; padding: 7px; color: var(--ink); }
+.outline-bar button:disabled { cursor: default; color: #738479; }
+.outline-bar button:enabled:hover { background: #dfe9de; }
+.outline select { margin-top: 6px; font-size: 14px; text-overflow: ellipsis; }
+.protocol .reading-text {
+  position: relative;
+  max-height: 57vh;
+  overflow: auto;
+  margin-bottom: 0;
+  padding: 12px 8px;
+  overscroll-behavior: contain;
+}
+.protocol .stop-title { color: var(--ink); font-weight: bold; }
+.reading-text [aria-current] .stop-title {
+  background: #fce4ad;
+  color: #4d331c;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+@media (max-width: 460px) {
+  .outline-bar strong { width: 100%; }
+  .outline-bar { justify-content: space-between; }
+  .outline { padding: 10px; }
+}

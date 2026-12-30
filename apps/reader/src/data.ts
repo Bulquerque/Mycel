@@ -1,3 +1,4 @@
+import { outline } from './outline'
 import { z } from 'zod'
 
 const id = z.string().min(1)
@@ -158,7 +159,8 @@ export async function readPassage(hash: string, catalog: Manifest) {
     ...item, label: unique(collection.sources, s => s.id === item.source_id).label,
     route: fixedRoute(cid, doc, item.id, bid),
   }))
-  return { cid, transcription, route, pinned, profiles, decision, source, data, selected, revision, versions }
+  const stops = cid === 'demo' ? [] : outline(selected.content, revision.source_id)
+  return { cid, stops, transcription, route, pinned, profiles, decision, source, data, selected, revision, versions }
 }
 
 export type Passage = Awaited<ReturnType<typeof readPassage>>

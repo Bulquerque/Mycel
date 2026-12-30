@@ -1,4 +1,4 @@
-# Mycel Reader · R1.1
+# Mycel Reader · R1.2
 
 Read three transcriptions of chapter 1 of the *Daodejing* or explore 23 revisions of the Mycel specification. Open a fixed passage and verify its imported text and source record in your browser.
 
@@ -37,6 +37,14 @@ The [browser test](smoke.mjs) checks both entries, source details, direct links,
 3. Choose **驗證此版本** to fetch the evidence and WASM module. Rust verifies and replays the history. The client compares the result with the displayed text, IDs, state hash and source metadata.
 
 The **測試文集** tab (`#/demo`) keeps the [synthetic example](../reader-export/fixture) from R0.5. Its nested paragraph 古𠮷野。 exercises a character outside the Basic Multilingual Plane. Change the final block segment of its copied link to `blk%3Amissing` to test recovery.
+
+## Chapter and section navigation
+
+- In **協定歷史**, open the latest revision. Under **規格目錄**, select **10. View and Acceptance**, then **10.1.2 Eligible Heads**. The Reader highlights the heading. Use **上一節** and **下一節** to move through headings in source order, including the appendix. **回到開頭** restores the start of the file.
+- In **道德經**, use **第一章段落** to jump to a passage. The collection currently contains only chapter 1. 王弼本 has five paragraphs, 傅奕校定本 has one, and 馬王堆帛書甲本 shows manuscript lines 93 and 94. These correspond to lines 1 and 2 in the imported excerpt.
+- Choose **複製段落連結** to save the highlighted location. Reopening the [fixed link](../../READER-API.en.md#2-read-a-fixed-passage) restores the revision and location. Choosing another revision starts at the top of its own text.
+
+The Reader builds the menu from each revision's text. It uses Markdown headings at levels 2–6 outside fenced code for the specification and nonblank lines for chapter 1. Moving within a block preserves the verification result. Verification covers the entire signed block, including the text outside the highlight. The [navigation checks](smoke-navigation.mjs) exercise the clipboard, browser history, reloads and the original text.
 
 ## R0 collection checks
 
