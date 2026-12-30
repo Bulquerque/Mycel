@@ -124,7 +124,7 @@ npm run lint:docs
 git config core.hooksPath .githooks
 ```
 
-目前的 pre-commit hook 會在 staged 變更觸及 `pages/` 時，自動執行 `npm run lint:pages`。
+提交 Pages、索引產生器、根目錄 npm 檔案、Node 版本或 lint 設定的變更時，pre-commit hook 會執行 `npm run lint:pages`。要重現部署檢查，請先執行 `python3 scripts/generate_docs_index.py` 更新受追蹤的 `pages/docs.html`，再執行 lint。
 
 ## 2.2 本機設定與 Python 測試
 

@@ -20,14 +20,16 @@ jobs:
     runs-on: ubuntu-latest
     env:
       FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-      GH_TOKEN: ${{ github.token }}
 
     steps:
       - name: Check out repository
-        uses: actions/checkout@v7
+        uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7
         with:
           # Keep enough commit history to compare against the last recorded report head.
+          persist-credentials: false
           fetch-depth: 21
 
       - name: Update hotspot report issue every 20 commits
+        env:
+          GH_TOKEN: ${{ github.token }}
         run: python3 scripts/report_code_quality_hotspots_issue.py --threshold 20 --top 8 --title "Code Quality Hotspots" --label code-quality-hotspot

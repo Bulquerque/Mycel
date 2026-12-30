@@ -2,49 +2,47 @@ name: Pages
 
 on:
   push:
-    branches:
-      - main
+    branches: [main]
     paths:
       - '*.md'
       - 'docs/**/*.md'
-      - 'pages/**'
       - 'scripts/generate_docs_index.py'
       - '.github/workflows/pages.yml'
+      - '.github/workflows/pages-lint.yml'
+      - '.nvmrc'
+      - '.htmlvalidate.json'
+      - '.stylelintrc.json'
+      - 'package.json'
+      - 'package-lock.json'
+      - 'pages/**'
   workflow_dispatch:
 
 permissions:
   contents: read
-  pages: write
-  id-token: write
 
 concurrency:
   group: pages
   cancel-in-progress: true
 
 jobs:
+  build:
+    uses: ./.github/workflows/pages-lint.yml
+    with:
+      upload: true
+
   deploy:
+    needs: build
+    permissions:
+      contents: read
+      pages: write
+      id-token: write
     environment:
       name: github-pages
       url: ${{ steps.deployment.outputs.page_url }}
     runs-on: ubuntu-latest
-    env:
-      FORCE_JAVASCRIPT_ACTIONS_TO_NODE24: "true"
-
     steps:
-      - name: Check out repository
-        uses: actions/checkout@v7
-
       - name: Configure GitHub Pages
-        uses: actions/configure-pages@v6
-
-      - name: Generate docs index
-        run: python3 scripts/generate_docs_index.py
-
-      - name: Upload Pages artifact
-        uses: actions/upload-pages-artifact@v5
-        with:
-          path: pages
-
+        uses: actions/configure-pages@45bfe0192ca1faeb007ade9deae92b16b8254a0d # v6
       - name: Deploy GitHub Pages
         id: deployment
-        uses: actions/deploy-pages@v5
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5

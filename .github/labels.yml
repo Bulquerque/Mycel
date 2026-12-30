@@ -23,3 +23,6 @@ labels:
   - name: periodic-review
     color: "c2e0ff"
     description: Recurring review issue for checkpoint-based process or tooling evaluation.
+  - name: code-quality-hotspot
+    color: "f92f79"
+    description: ""

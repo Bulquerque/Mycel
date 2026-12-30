@@ -14,6 +14,7 @@ body.landing-page.blog-page {
   --line: rgba(29, 42, 38, 0.12);
   --shadow: 0 24px 80px rgba(20, 32, 27, 0.12);
   --blog-copy-inline-gutter: 12px;
+
   background:
     radial-gradient(circle at top left, rgba(13, 107, 87, 0.14), transparent 34%),
     radial-gradient(circle at top right, rgba(175, 126, 53, 0.12), transparent 30%),

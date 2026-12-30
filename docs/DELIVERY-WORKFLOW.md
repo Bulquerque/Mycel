@@ -26,6 +26,13 @@ Use this delivery loop unless the user gives a narrower instruction:
 6. verify the change with the relevant local commands
 7. record a continuation only if work remains, and a planning note if another agent needs to follow up
 
+## Action versions
+
+External Actions use full commit SHAs. The comment beside each SHA records
+the upstream tag or branch. Verify updates against the upstream repository,
+including each action subdirectory. Review the matching Dependabot changes
+together when several workflows use the same action.
+
 ## Default CI Triage Commands
 
 Use the commands below when GitHub CLI is available. A host with GitHub access can supply the equivalent [connector observations](AGENT-ENVIRONMENT.md#connector-workflow). If the CI lookup fails, report the missing evidence and reproduce the relevant checks locally.
@@ -76,7 +83,7 @@ sed -n '1,220p' .github/workflows/ci.yml
 If the failing workflow is `Pages`, read:
 
 ```bash
-sed -n '1,220p' .github/workflows/pages.yml
+sed -n '1,220p' .github/workflows/pages.yml .github/workflows/pages-lint.yml
 ```
 
 This tells `delivery` whether the failure came from:
@@ -96,10 +103,18 @@ cargo test --workspace --doc
 ./sim/negative-validation/smoke.py --summary-only
 ```
 
-For the `Pages` workflow, the default local repro is:
+The Pages pull request check and the deployment build share
+[`pages-lint.yml`](../.github/workflows/pages-lint.yml). Only a successful
+deployment build uploads the validated site. Only the deploy job receives
+Pages write and OIDC permissions.
+
+To reproduce the build locally, run the following commands. The generator
+updates the tracked `pages/docs.html`.
 
 ```bash
-npm run lint:pages
+npm ci --engine-strict --ignore-scripts
+python3 scripts/generate_docs_index.py
+npm run lint:docs
 ```
 
 Then, if the question is deployment visibility rather than static-page content,

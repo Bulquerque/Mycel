@@ -1,18 +1,17 @@
 name: Pages lint
 
 on:
-  push:
-    branches: [main]
-    paths:
-      - '.github/workflows/pages-lint.yml'
-      - '.nvmrc'
-      - '.htmlvalidate.json'
-      - '.stylelintrc.json'
-      - 'package.json'
-      - 'package-lock.json'
-      - 'pages/**'
+  workflow_call:
+    inputs:
+      upload:
+        type: boolean
+        default: false
   pull_request:
     paths:
+      - '*.md'
+      - 'docs/**/*.md'
+      - 'scripts/generate_docs_index.py'
+      - '.github/workflows/pages.yml'
       - '.github/workflows/pages-lint.yml'
       - '.nvmrc'
       - '.htmlvalidate.json'
@@ -36,4 +35,10 @@ jobs:
           node-version-file: .nvmrc
           package-manager-cache: false
       - run: npm ci --engine-strict --ignore-scripts
+      - run: python3 scripts/generate_docs_index.py
       - run: npm run lint:docs
+      - name: Upload the validated Pages site
+        if: inputs.upload && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5
+        with:
+          path: pages

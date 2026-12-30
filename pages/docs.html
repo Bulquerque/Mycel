@@ -6,7 +6,7 @@
     <title>Mycel Docs Index</title>
     <meta
       name="description"
-      content="Generated index of Mycel English project docs, protocol references, profiles, and design notes."
+      content="Generated index of Mycel English project docs, Reader guides, protocol references, profiles, and design notes."
     >
     <meta name="theme-color" content="#0d6b57">
     <link rel="stylesheet" href="/Mycel/assets/landing-common.css">
@@ -31,15 +31,15 @@
       <section class="hero">
         <div class="panel hero-copy">
           <p class="eyebrow">Generated English Docs Index</p>
-          <h1>Read the English Mycel docs by intent, not by directory.</h1>
+          <h1>Find Mycel documentation by topic.</h1>
           <p>
             This page is generated from selected English Markdown sources in the repository. It lists
-            project docs, protocol references, profiles, and design notes with a short opening note
+            project docs, Reader guides, protocol references, profiles, and design notes with a short opening note
             taken from each file's heading section.
           </p>
           <p>
-            The short note prefers a leading <code>Status:</code> line when one exists, otherwise it
-            falls back to the first summary paragraph under the document title.
+            Each entry links to the source on GitHub. A status badge appears when the author has
+            marked the document’s status.
           </p>
           <div class="actions">
             <a class="button primary" href="https://github.com/MycelLayer/Mycel">Open Repository</a>
@@ -52,7 +52,7 @@
           <div class="stats-list">
             <div class="stats-card">
               <strong>Coverage</strong>
-              <p>58 generated English entries across project docs, protocol references, profiles, and design notes.</p>
+              <p>64 generated English entries across project docs, Reader guides, protocol references, profiles, and design notes.</p>
             </div>
             <div class="stats-card">
               <strong>Generation Rule</strong>
@@ -60,7 +60,7 @@
             </div>
             <div class="stats-card">
               <strong>Source of Truth</strong>
-              <p>The Markdown files remain authoritative. This page is a navigation layer, not a second source of content truth.</p>
+              <p>The Markdown files in the repository are the source for this index.</p>
             </div>
           </div>
         </aside>
@@ -70,7 +70,7 @@
       <section class="panel section-panel category-panel" id="project-docs">
         <div class="section-heading">
           <div>
-            <p class="section-kicker">15 documents</p>
+            <p class="section-kicker">16 documents</p>
             <h2>Project Docs</h2>
           </div>
           <p class="section-copy">High-level project overviews, roadmap materials, and public-facing reference notes.</p>
@@ -140,13 +140,10 @@
 <article class="doc-card">
             <div class="doc-card-top">
 
-              <div class="meta-row">
-                <span class="meta-pill status-pill">draft</span>
-              </div>
               <p class="doc-path"><code>docs/PROGRESS.md</code></p>
             </div>
             <h3>Mycel Progress View</h3>
-            <p class="doc-summary">This page turns ROADMAP.md and IMPLEMENTATION-CHECKLIST.en.md into one quick progress view.</p>
+            <p class="doc-summary">Updated 2026-12-29. The roadmap sets the build order. The checklist records the acceptance criteria.</p>
             <div class="doc-actions">
               <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/docs/PROGRESS.md">Open Markdown</a>
             </div>
@@ -154,13 +151,10 @@
 <article class="doc-card">
             <div class="doc-card-top">
 
-              <div class="meta-row">
-                <span class="meta-pill status-pill">major progress</span>
-              </div>
               <p class="doc-path"><code>ROADMAP.md</code></p>
             </div>
             <h3>Mycel Roadmap</h3>
-            <p class="doc-summary">This roadmap turns the current README priorities, implementation checklist, and design-note planning guidance into one repo-level build sequence.</p>
+            <p class="doc-summary">Updated 2026-12-29. The M1 gate and narrow M2 replay, storage and rebuild scope are closed. M3 and M4 remain active. M5 is deferred.</p>
             <div class="doc-actions">
               <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/ROADMAP.md">Open Markdown</a>
             </div>
@@ -182,15 +176,26 @@
 <article class="doc-card">
             <div class="doc-card-top">
 
-              <div class="meta-row">
-                <span class="meta-pill status-pill">M1 minimal-client gate closed and retained below as a...</span>
-              </div>
               <p class="doc-path"><code>IMPLEMENTATION-CHECKLIST.en.md</code></p>
             </div>
             <h3>Mycel v0.1 Implementation Checklist</h3>
-            <p class="doc-summary">This checklist translates the v0.1 spec into an implementation-oriented build plan for a minimal interoperable client.</p>
+            <p class="doc-summary">Updated 2026-12-29. M1 and the narrow scope of M2 are closed. Sections 15 and 16 track the remaining M3 and M4 work.</p>
             <div class="doc-actions">
               <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/IMPLEMENTATION-CHECKLIST.en.md">Open Markdown</a>
+            </div>
+          </article>
+<article class="doc-card">
+            <div class="doc-card-top">
+
+              <div class="meta-row">
+                <span class="meta-pill status-pill">draft discussion document for protocol-state modeling</span>
+              </div>
+              <p class="doc-path"><code>docs/MYCEL-WIRE-SESSION-XSTATE-DRAFT.md</code></p>
+            </div>
+            <h3>Mycel Wire Session XState Draft</h3>
+            <p class="doc-summary">This document sketches how we could model a minimal Mycel wire session as an XState machine. The goal is not to replace the current Rust implementation. The goal is to make session states, message ordering, guards, an...</p>
+            <div class="doc-actions">
+              <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/docs/MYCEL-WIRE-SESSION-XSTATE-DRAFT.md">Open Markdown</a>
             </div>
           </article>
 <article class="doc-card">
@@ -224,7 +229,7 @@
               <p class="doc-path"><code>RUST-WORKSPACE.md</code></p>
             </div>
             <h3>Rust Workspace</h3>
-            <p class="doc-summary">This note describes the first Rust workspace cut for Mycel.</p>
+            <p class="doc-summary">Use this guide to choose a local CLI workflow and interpret simulator reports.</p>
             <div class="doc-actions">
               <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/RUST-WORKSPACE.md">Open Markdown</a>
             </div>
@@ -263,6 +268,74 @@
             <p class="doc-summary">This document rewrites Mycel&#x27;s value proposition in a form that is easier to explain outwardly: instead of starting with protocol mechanics, it starts with the pain points people already feel in today&#x27;s tools.</p>
             <div class="doc-actions">
               <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/docs/MYCEL-VALUE.md">Open Markdown</a>
+            </div>
+          </article>
+        </div>
+      </section>
+
+
+      <section class="panel section-panel category-panel" id="reader">
+        <div class="section-heading">
+          <div>
+            <p class="section-kicker">5 documents</p>
+            <h2>Reader</h2>
+          </div>
+          <p class="section-copy">Plan the Reader MVP, explore its API and compare the source editions.</p>
+        </div>
+        <div class="docs-grid">
+<article class="doc-card">
+            <div class="doc-card-top">
+
+              <p class="doc-path"><code>READER-ARCHITECTURE.en.md</code></p>
+            </div>
+            <h3>ADR 001 · Deliver the Reader as a static site with offline verification</h3>
+            <p class="doc-summary">A reader should be able to open a passage, compare two editions and take a quotation away to verify without a connection. The two demo collections and two fictional profiles are known at publication time. We can compu...</p>
+            <div class="doc-actions">
+              <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/READER-ARCHITECTURE.en.md">Open Markdown</a>
+            </div>
+          </article>
+<article class="doc-card">
+            <div class="doc-card-top">
+
+              <p class="doc-path"><code>READER-ROADMAP.en.md</code></p>
+            </div>
+            <h3>Mycel Reader MVP roadmap</h3>
+            <p class="doc-summary">Draft v0.1 · 2027-01-01 to 2027-02-28 · Target release mycel-reader v0.1.0</p>
+            <div class="doc-actions">
+              <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/READER-ROADMAP.en.md">Open Markdown</a>
+            </div>
+          </article>
+<article class="doc-card">
+            <div class="doc-card-top">
+
+              <p class="doc-path"><code>READER-API.en.md</code></p>
+            </div>
+            <h3>Reader API v1 · Static resources and passage links</h3>
+            <p class="doc-summary">A reader saves a link to 𠮷野. A fictional group later selects 吉野. Reopening the first link must still show the original two characters. This example follows both requests through one published dataset.</p>
+            <div class="doc-actions">
+              <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/READER-API.en.md">Open Markdown</a>
+            </div>
+          </article>
+<article class="doc-card">
+            <div class="doc-card-top">
+
+              <p class="doc-path"><code>READER-CORE-API-AUDIT.en.md</code></p>
+            </div>
+            <h3>Reader MVP · Core API audit</h3>
+            <p class="doc-summary">Start with a link to a fixed revision and block. A reader who saves a quotation must be able to reopen the same text after a group changes its preferred revision. Core already supports replay by ID and selection by pr...</p>
+            <div class="doc-actions">
+              <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/READER-CORE-API-AUDIT.en.md">Open Markdown</a>
+            </div>
+          </article>
+<article class="doc-card">
+            <div class="doc-card-top">
+
+              <p class="doc-path"><code>docs/reader/DAODEJING-01.en.md</code></p>
+            </div>
+            <h3>Which chapter 1 is the reader quoting?</h3>
+            <p class="doc-summary">Use three digital transcriptions of the passage conventionally numbered chapter 1. Each source ID identifies a separate reading. No chronological order, parent edge or group endorsement follows from this selection.</p>
+            <div class="doc-actions">
+              <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/docs/reader/DAODEJING-01.en.md">Open Markdown</a>
             </div>
           </article>
         </div>
@@ -363,7 +436,7 @@
               <p class="doc-path"><code>docs/design-notes/DESIGN-NOTES.auto-signer-consent-model.en.md</code></p>
             </div>
             <h3>Auto-signer Consent Model</h3>
-            <p class="doc-summary">This note describes how a Mycel-based system should model consent for automatic threshold signers.</p>
+            <p class="doc-summary">This note describes how a Mycel-based system should model consent for signers that participate in automated m-of-n signing.</p>
             <div class="doc-actions">
               <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/docs/design-notes/DESIGN-NOTES.auto-signer-consent-model.en.md">Open Markdown</a>
             </div>
@@ -601,7 +674,7 @@
               <p class="doc-path"><code>docs/design-notes/DESIGN-NOTES.app-signing-model.en.md</code></p>
             </div>
             <h3>Mycel App-signing Model</h3>
-            <p class="doc-summary">This note describes how a Mycel-based system should think about application signing as a layered model rather than one single signature decision.</p>
+            <p class="doc-summary">This note describes how a Mycel-based system should treat application signing as a set of separate but explicitly linked trust boundaries, rather than as one signature decision.</p>
             <div class="doc-actions">
               <a class="button secondary" href="https://github.com/MycelLayer/Mycel/blob/main/docs/design-notes/DESIGN-NOTES.app-signing-model.en.md">Open Markdown</a>
             </div>

@@ -104,6 +104,16 @@ Typical signs:
 
 Prefer this over pushing speculative implementation into code.
 
+### `periodic-review`
+
+Use for the recurring [mature tool review](MATURE-TOOL-REVIEW-FLOW.md).
+The issue template and the scheduled workflow both request this label.
+
+### `code-quality-hotspot`
+
+Use for the [hotspot report](../.github/workflows/hotspot-report.yml) that
+tracks large files, long functions and repeated literals.
+
 ## Recommended Combinations
 
 Common issue label combinations:

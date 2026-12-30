@@ -50,6 +50,18 @@ class CheckPagesLintCliTest(unittest.TestCase):
         self.assertEqual(0, proc.returncode)
         self.assertEqual("", proc.stdout)
 
+    def test_checks_generator_and_lint_inputs_in_the_index(self) -> None:
+        log = self.root / "paths"
+        self.write_stub("git", f'#!/bin/sh\nprintf "%s\\n" "$@" > "{log}"\n')
+        proc = self.run_cli(env={"PATH": f"{self.bin_dir}:/usr/bin:/bin"})
+        self.assertEqual(0, proc.returncode)
+        args = log.read_text().splitlines()
+        self.assertEqual(args[:4], ["diff", "--cached", "--quiet", "--"])
+        self.assertEqual(set(args[4:]), {
+            "pages/", "scripts/generate_docs_index.py", ".htmlvalidate.json",
+            ".stylelintrc.json", ".nvmrc", "package.json", "package-lock.json",
+        })
+
     def test_runs_npm_lint_when_pages_changes_are_staged(self) -> None:
         log_path = self.root / "calls.log"
         self.write_stub("git", "#!/usr/bin/env bash\nexit 1\n")
@@ -69,7 +81,7 @@ class CheckPagesLintCliTest(unittest.TestCase):
         proc = self.run_cli(env={"PATH": f"{self.bin_dir}:/usr/bin:/bin"})
 
         self.assertEqual(0, proc.returncode)
-        self.assertIn("pages/ changes detected; running local Pages lint...", proc.stdout)
+        self.assertIn("running local Pages lint...", proc.stdout)
         self.assertEqual("run lint:pages", log_path.read_text(encoding="utf-8"))
 
 

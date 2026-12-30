@@ -124,7 +124,7 @@ Enable the checked-in git hooks for this clone:
 git config core.hooksPath .githooks
 ```
 
-The current pre-commit hook runs `npm run lint:pages` whenever staged changes touch `pages/`.
+The pre-commit hook runs `npm run lint:pages` for changes to Pages, its index generator, root npm files, Node version or lint settings. To reproduce the deployment checks, run `python3 scripts/generate_docs_index.py` before linting. This refreshes the tracked `pages/docs.html`.
 
 ## 2.2 Local settings and Python tests
 

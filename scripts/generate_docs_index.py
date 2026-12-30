@@ -53,6 +53,12 @@ CATEGORIES: tuple[Category, ...] = (
         ),
     ),
     Category(
+        key="reader",
+        title="Reader",
+        description="Plan the Reader MVP, explore its API and compare the source editions.",
+        patterns=("READER-*.md", "docs/reader/*.md"),
+    ),
+    Category(
         key="protocol",
         title="Protocol",
         description="Core protocol and wire-level reference documents.",
@@ -191,6 +197,10 @@ def extract_summary(lines: list[str]) -> str:
         if stripped.startswith("Language:") or stripped.startswith("Status:"):
             continue
 
+        # Reader documents open with a row of related links and milestone metadata.
+        if not paragraph and " · " in stripped and "](" in stripped and stripped.startswith(("[", "**")):
+            continue
+
         if is_paragraph_break(stripped):
             if paragraph:
                 break
@@ -311,7 +321,7 @@ def render_page(entries: list[DocEntry]) -> str:
     <title>Mycel Docs Index</title>
     <meta
       name="description"
-      content="Generated index of Mycel English project docs, protocol references, profiles, and design notes."
+      content="Generated index of Mycel English project docs, Reader guides, protocol references, profiles, and design notes."
     >
     <meta name="theme-color" content="#0d6b57">
     <link rel="stylesheet" href="/Mycel/assets/landing-common.css">
@@ -327,6 +337,7 @@ def render_page(entries: list[DocEntry]) -> str:
           <a href="{GITHUB_REPO_BASE}">GitHub</a>
           <a href="{GITHUB_BLOB_BASE}README.md">README</a>
           <a href="/Mycel/docs.html" aria-current="page">Docs</a>
+          <a href="/Mycel/blog/">Blog</a>
           <a href="/Mycel/progress.html">Progress</a>
           <a href="/Mycel/support.html">Support</a>
         </div>
@@ -335,18 +346,19 @@ def render_page(entries: list[DocEntry]) -> str:
       <section class="hero">
         <div class="panel hero-copy">
           <p class="eyebrow">Generated English Docs Index</p>
-          <h1>Read the English Mycel docs by intent, not by directory.</h1>
+          <h1>Find Mycel documentation by topic.</h1>
           <p>
             This page is generated from selected English Markdown sources in the repository. It lists
-            project docs, protocol references, profiles, and design notes with a short opening note
+            project docs, Reader guides, protocol references, profiles, and design notes with a short opening note
             taken from each file's heading section.
           </p>
           <p>
-            The short note prefers a leading <code>Status:</code> line when one exists, otherwise it
-            falls back to the first summary paragraph under the document title.
+            Each entry links to the source on GitHub. A status badge appears when the author has
+            marked the document’s status.
           </p>
           <div class="actions">
             <a class="button primary" href="{GITHUB_REPO_BASE}">Open Repository</a>
+            <a class="button secondary" href="/Mycel/blog/">Visit Blog</a>
             <a class="button secondary" href="{GITHUB_REPO_BASE}/tree/main/docs/design-notes">Browse Design Notes</a>
           </div>
         </div>
@@ -355,7 +367,7 @@ def render_page(entries: list[DocEntry]) -> str:
           <div class="stats-list">
             <div class="stats-card">
               <strong>Coverage</strong>
-              <p>{total_docs} generated English entries across project docs, protocol references, profiles, and design notes.</p>
+              <p>{total_docs} generated English entries across project docs, Reader guides, protocol references, profiles, and design notes.</p>
             </div>
             <div class="stats-card">
               <strong>Generation Rule</strong>
@@ -363,7 +375,7 @@ def render_page(entries: list[DocEntry]) -> str:
             </div>
             <div class="stats-card">
               <strong>Source of Truth</strong>
-              <p>The Markdown files remain authoritative. This page is a navigation layer, not a second source of content truth.</p>
+              <p>The Markdown files in the repository are the source for this index.</p>
             </div>
           </div>
         </aside>
