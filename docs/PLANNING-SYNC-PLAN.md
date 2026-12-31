@@ -208,7 +208,7 @@ For bot-friendly issues, use:
 
 ### 5.3 Issue lifecycle
 
-During `sync issue`, refresh the [issue selection report](AGENT-ENVIRONMENT.md#issue-selection). Report the open `external-only` count and suggest new tasks if fewer than three remain. If the count is unknown, check GitHub first. Never automatically replenish, release or close a reservation. A maintainer can merge an external PR or explicitly release the issue for internal work.
+During `sync issue`, refresh the [issue selection report](AGENT-ENVIRONMENT.md#issue-selection). Report open and available `external-only` counts. Flag fewer than five available tasks. Verify missing data on GitHub. Only [post-merge maintainer closeout](../AGENTS.md#external-issue-replenishment) replenishes the pool toward ten. Periodic checks never create issues, release reservations or reset the independent backlog clock merely because a merge occurred.
 
 Use this lifecycle:
 

@@ -182,6 +182,24 @@ class ColdStartTest(unittest.TestCase):
         return {"number": number, "created_at": "2020-01-01T00:00:00Z",
                 "labels": list(labels), "assignees": []}
 
+    def test_external_notice_counts_available_tasks_and_requires_complete_data(self):
+        ids = list(range(1, 8))
+        rows = [self.issue(n, "external-only") for n in ids]
+        rows[0]["assignees"] = ["contributor"]
+        draft = {"number": 8, "author": "dev", "title": "docs", "draft": True, "linked_issues": [2]}
+        report = {"issues": ids, "issue_details": rows, "external_only": ids,
+                  "pull_requests": [8], "pr_details": [draft]}
+        self.assertIsNone(environment.issue_selection(report)["issue_notice"])
+        rows[2]["labels"].append("blocked")
+        result = environment.issue_selection(report)
+        self.assertEqual(7, result["external_only_count"])
+        self.assertIn("4 available", result["issue_notice"])
+        self.assertIn("replenish to 10", result["issue_notice"])
+        for partial in ({"pr_details": []}, {"issue_details": rows[:-1]}, {"issue_details": rows + rows}):
+            notice = environment.issue_selection({**report, **partial})["issue_notice"]
+            self.assertIn("unknown", notice)
+            self.assertNotIn("replenish to", notice)
+
     def test_pool_ownership_claims_and_priority_window(self):
         rows = [self.issue(1, "internal-only"), self.issue(2, "open-pool"),
                 self.issue(3, "external-only"), self.issue(4, "open-pool", "blocked-by-spec"),

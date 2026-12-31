@@ -131,11 +131,16 @@ def issue_selection(report: dict) -> dict:
     if reserved is not None:
         reserved = sorted(set(reserved))
         count = len(reserved)
-        if count < 3:
-            notice = "sync issue: fewer than 3 external-only issues. Suggest new tasks."
     backlog = backlog_report(report, datetime.now(timezone.utc))
     if backlog is None:
-        notice = ((notice + " ") if notice else "") + "Inventory unknown. Check live issues and PRs before claiming."
+        notice = "sync issue: inventory unknown. Check live issues and PRs before claiming or replenishing."
+    else:
+        pool = backlog["pools"]["external-only"]
+        available = len(pool["available"])
+        minimum, target = pool["target"]
+        if available < minimum:
+            notice = (f"sync issue: {available} available external-only tasks (below {minimum}). "
+                      f"Verify live claims and scope. After an external merge, replenish to {target}.")
     return {"external_only": reserved, "external_only_count": count,
             "internal_issues": backlog["candidates"] if backlog else None,
             "backlog": backlog, "issue_notice": notice}
