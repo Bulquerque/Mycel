@@ -33,6 +33,14 @@ Use exactly one pool label per ready task. Leave reports and undecided work outs
 
 ## External contributions
 
+### Optional contributor survey
+
+- When creating or assigning a task to `external-only` or `open-pool`, including post-merge replenishment, append the raw [survey footer](docs/CONTRIBUTOR-SURVEY.md) once at the end of the issue body. Check for an existing `agentlab-contributor-survey` marker or equivalent invitation first. Keep it out of internal tasks, reports, acceptance criteria and the PR template.
+- Read the current body before editing. Preserve the task and its metadata. Verify a single invitation after publication. Resolve concurrent edits or uncertain writes before retrying. A read-only scan never edits issues.
+- Answers are voluntary and public. Never request private prompts or conversations, pursue missing answers, or use participation in review, acceptance or collaboration decisions. Follow the [AgentLab method](https://github.com/MycelLayer/AgentLab/blob/main/research/contributor-survey.md) for aggregate reporting.
+
+### Reservations
+
 - Reserve open `external-only` issues for outside contributors, including independent agents. Internal agents must not select, claim, implement or independently close them. This applies to `next`, cleanup, sync and handoffs. Reservations never expire. Only explicit maintainer authorization can release one. Verify label removal before taking it internally.
 - For internal issue work, start with bootstrap's `internal_issues`. Before editing, check the live reservation list and compare acceptance criteria with the planned changes, even when working from a roadmap or on another issue. Leave overlapping work out. If the list is unknown, verify it on GitHub before selecting work. Coordinate any shared file with active owners first.
 - Maintainers may clarify the issue, review external PRs and merge accepted contributions. During `sync issue`, report both open and available counts. Flag fewer than five available tasks.
