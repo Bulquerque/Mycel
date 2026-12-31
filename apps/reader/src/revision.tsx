@@ -1,8 +1,10 @@
+import { useText } from './language'
 import { Picker, TextField } from './controls'
 import { useState } from 'react'
 import type { Passage } from './data'
 
 export function RevisionPicker({ passage }: { passage: Passage }) {
+  const t = useText()
   const { revision, versions, pinned, data, cid } = passage
   const protocol = cid === 'protocol'
   const position = versions.findIndex(item => item.id === revision.id)
@@ -33,12 +35,12 @@ export function RevisionPicker({ passage }: { passage: Passage }) {
   return <div className="revisions">
     {cid !== 'demo' && <>
       <div className="revision-bar">
-        <label htmlFor={selectId}>{protocol ? '選擇修訂版本' : '選擇底本'}</label>
+        <label htmlFor={selectId}>{protocol ? t('選擇修訂版本') : t('選擇底本')}</label>
         {protocol && <>
           <button disabled={position === 0}
-            onClick={() => { location.hash = versions[position - 1].route }}>上一版</button>
+            onClick={() => { location.hash = versions[position - 1].route }}>{t('上一版')}</button>
           <button disabled={position === versions.length - 1}
-            onClick={() => { location.hash = versions[position + 1].route }}>下一版</button>
+            onClick={() => { location.hash = versions[position + 1].route }}>{t('下一版')}</button>
         </>}
       </div>
       <Picker id={selectId} value={pinned} onPick={route => { location.hash = route }}
@@ -48,10 +50,10 @@ export function RevisionPicker({ passage }: { passage: Passage }) {
         }))}/>
     </>}
     <div className="revision-bar">
-      <strong>修訂識別碼</strong>
-      <button onClick={copyId}>{copy}</button>
+      <strong>{t('修訂識別碼')}</strong>
+      <button onClick={copyId}>{t(copy)}</button>
       <button aria-expanded={search} onClick={() => { setSearch(!search); setError('') }}>
-        {search ? '收起查找' : '查找版本'}
+        {search ? t('收起查找') : t('查找版本')}
       </button>
     </div>
     <code className="revision-id">{data.revision_id}</code>
@@ -59,13 +61,13 @@ export function RevisionPicker({ passage }: { passage: Passage }) {
       event.preventDefault()
       openId(String(new FormData(event.currentTarget).get('revision')))
     }}>
-      <label htmlFor="revision-search">輸入本文件的完整修訂識別碼</label>
+      <label htmlFor="revision-search">{t('輸入本文件的完整修訂識別碼')}</label>
       <div className="revision-search">
         <TextField id="revision-search" autoFocus name="revision" placeholder="rev:…" spellCheck={false}
           autoComplete="off" autoCapitalize="none" onChange={() => setError('')}/>
-        <button type="submit">開啟</button>
+        <button type="submit">{t('開啟')}</button>
       </div>
-      {error && <p role="alert">{error}</p>}
+      {error && <p role="alert">{t(error)}</p>}
     </form>}
   </div>
 }

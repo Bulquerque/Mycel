@@ -123,3 +123,17 @@ label { display: block; font-size: 13px; margin-bottom: 6px; }
   .revision-bar { gap: 0; }
   .revision-bar strong { font-size: 13px; }
 }
+
+header { flex-wrap: wrap; row-gap: 10px; }
+.language { font-size: 14px; padding: 8px 10px; }
+html:lang(en) .open-book > a { position: static; }
+html:lang(en) .open-book summary { margin-left: 0; }
+html:lang(en) .folio { letter-spacing: normal; gap: 12px; }
+@media (max-width: 1100px) {
+  header nav { order: 1; width: 100%; justify-content: space-between; }
+  .themes { margin-inline-start: auto; }
+}
+@media (max-width: 480px) {
+  header nav { width: calc(100% - 80px); margin-inline-start: 0; }
+  .language { order: 2; padding: 7px; }
+}

@@ -1,3 +1,4 @@
+import { useText, Language, LanguageSwitch } from './language'
 import { useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import { checkPassage, collectionIndex, readManifest, readPassage, ReaderError, type CollectionIndex, type Passage } from './data'
@@ -11,6 +12,7 @@ import './collections.css'
 import { ThemeSwitch } from './theme'
 
 function Edition({ passage, line }: { passage: Passage, line: number }) {
+  const t = useText()
   const { selected, data, source, pinned, revision, versions, profiles, decision } = passage
   const citation = atLine(pinned, line)
   const commit = revision.git_commit
@@ -34,7 +36,7 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
   const actions = <PassageLink key={citation} citation={citation} block={selected.block_id}/>
   return <main className={commit ? 'protocol' : undefined}>
     {commit ? <section>
-      <div className="folio"><span>協定歷史　/　{revision.git_path}</span>
+      <div className="folio"><span>{t('協定歷史')}　/　{revision.git_path}</span>
         <span>{position + 1} / {versions.length}</span>
       </div>
       <h1>Mycel Protocol</h1>
@@ -42,57 +44,58 @@ function Edition({ passage, line }: { passage: Passage, line: number }) {
       {actions}
       <BlockReader passage={passage} line={line}/>
     </section> : edition ? <section className="chapter">
-      <div className="folio"><span>道德經　/　第一章</span><span>數位轉錄</span></div>
+      <div className="folio"><span>{t('道德經　/　第一章')}</span><span>{t('數位轉錄')}</span></div>
       <RevisionPicker passage={passage}/>
       <h1>{edition.label}</h1>
       <BlockReader passage={passage} line={line}/>
       {actions}
     </section> : <section className="sample">
-      <div className="folio"><span>測試文集　/　虛構地名</span><span>共用修訂史</span></div>
-      <nav className="groups" aria-label="虛構團體">
-        <a href={versions[0].route} aria-current={!decision && position === 0 ? 'page' : undefined}>共同原稿</a>
+      <div className="folio"><span>{t('測試文集　/　虛構地名')}</span><span>{t('共用修訂史')}</span></div>
+      <nav className="groups" aria-label={t('虛構團體')}>
+        <a href={versions[0].route} aria-current={!decision && position === 0 ? 'page' : undefined}>{t('共同原稿')}</a>
         {profiles.map(p => <a key={p.id} href={p.route}
           aria-current={p.id === decision?.profile_id ? 'page' : undefined}>{p.label}</a>)}
       </nav>
       <RevisionPicker passage={passage}/>
       <article>
-        <small>{decision ? decision.label + ' 的選擇' : '固定版本'}</small>
+        <small>{decision ? decision.label + t(' 的選擇') : t('固定版本')}</small>
         <BlockReader passage={passage} line={line}/>
         {decision ? <p>{decision.rules}<br/>{decision.reason}</p> :
-          <p>這是虛構地名範例。選擇校讀社，比較兩組對同一份原稿的修訂。</p>}
+          <p>{t('這是虛構地名範例。選擇校讀社，比較兩組對同一份原稿的修訂。')}</p>}
       </article>
       {actions}
     </section>}
     <aside>
-      <h2>版本資訊</h2>
+      <h2>{t('版本資訊')}</h2>
       <dl>
-        <dt>來源</dt><dd>{source.origin}{!edition && ' · ' + source.rights}</dd>
+        <dt>{t('來源')}</dt><dd>{source.origin}{!edition && ' · ' + source.rights}</dd>
         {edition && <>
-          <dt>轉錄與署名</dt>
+          <dt>{t('轉錄與署名')}</dt>
           <dd>{edition.credit} {edition.transcription}</dd>
           <dd><SourceLinks source={edition}/></dd>
-          <dt>再利用</dt><dd>{edition.rights}</dd>
+          <dt>{t('再利用')}</dt><dd>{edition.rights}</dd>
         </>}
         {commit && <>
-          <dt>Git 提交</dt>
+          <dt>{t('Git 提交')}</dt>
           <dd><a href={'https://github.com/MycelLayer/Mycel/blob/' + commit + '/' + revision.git_path}>
             <code>{commit}</code></a></dd>
           <dd>{revision.git_subject}</dd>
         </>}
-        <dt>狀態雜湊</dt><dd><code>{data.state_hash}</code></dd>
+        <dt>{t('狀態雜湊')}</dt><dd><code>{data.state_hash}</code></dd>
       </dl>
       <button className="verify" disabled={status === 'checking'} onClick={verify}>
-        {status === 'checking' ? '驗證中…' : status === 'idle' ? '驗證此版本' : '重新驗證'}
+        {status === 'checking' ? t('驗證中…') : status === 'idle' ? t('驗證此版本') : t('重新驗證')}
       </button>
-      <p role="status" data-state={status}>{message}</p>
-      {edition && <p>簽章可驗證匯入的轉錄與來源紀錄，無法證明古籍真偽。</p>}
-      {decision && <p>此處驗證修訂與文字。團體選擇由匯出時的 Core 計算。</p>}
-      {commit && <p>簽章來自 Mycel 匯入程序，無法證明原始 Git 作者的身分。</p>}
+      <p role="status" data-state={status}>{t(message)}</p>
+      {edition && <p>{t('簽章可驗證匯入的轉錄與來源紀錄，無法證明古籍真偽。')}</p>}
+      {decision && <p>{t('此處驗證修訂與文字。團體選擇由匯出時的 Core 計算。')}</p>}
+      {commit && <p>{t('簽章來自 Mycel 匯入程序，無法證明原始 Git 作者的身分。')}</p>}
     </aside>
   </main>
 }
 
 function Reader() {
+  const t = useText()
   const [passage, setPassage] = useState<Passage>()
   const [line, setLine] = useState(0)
   const [catalog, setCatalog] = useState<CollectionIndex>()
@@ -118,7 +121,6 @@ function Reader() {
         if (!hash) {
           loaded = undefined
           setCatalog(collectionIndex(data))
-          document.title = 'Mycel Reader · 文集目錄'
           window.scrollTo(0, 0)
           return
         }
@@ -131,7 +133,6 @@ function Reader() {
         if (loaded?.data !== item.data) window.scrollTo(0, 0)
         loaded = item
         setLine(line)
-        document.title = 'Mycel Reader · ' + (item.transcription?.label ?? (item.revision.git_commit ? '協定歷史' : '地名'))
         setPassage(item)
       } catch (cause) {
         if (current !== request) return
@@ -143,6 +144,12 @@ function Reader() {
     window.addEventListener('hashchange', load)
     return () => { current++; window.removeEventListener('hashchange', load) }
   }, [])
+  useEffect(() => {
+    const title = catalog ? t('文集目錄') : passage?.transcription?.label ??
+      (passage?.revision.git_commit ? t('協定歷史') : passage ? t('地名') : '')
+    document.title = title ? 'Mycel Reader · ' + title : 'Mycel Reader'
+  }, [catalog, passage, t])
+
   return <>
     <header>
       <a href={import.meta.env.BASE_URL}>
@@ -151,18 +158,19 @@ function Reader() {
           <circle cx="6" cy="12" r="4"/><circle cx="30" cy="12" r="4"/><circle cx="18" cy="8" r="5"/>
         </svg>Mycel <span>Reader</span>
       </a>
-      <nav aria-label="文集">
-        <a href={import.meta.env.BASE_URL} aria-current={catalog ? 'page' : undefined}>文集目錄</a>
-        <a href="#/daodejing" aria-current={passage?.cid === 'daodejing' ? 'page' : undefined}>道德經</a>
-        <a href="#/protocol" aria-current={passage?.cid === 'protocol' ? 'page' : undefined}>協定歷史</a>
-        <a href="#/demo" aria-current={passage?.cid === 'demo' ? 'page' : undefined}>測試文集</a>
+      <nav aria-label={t('文集')}>
+        <a href={import.meta.env.BASE_URL} aria-current={catalog ? 'page' : undefined}>{t('文集目錄')}</a>
+        <a href="#/daodejing" aria-current={passage?.cid === 'daodejing' ? 'page' : undefined}>{t('道德經')}</a>
+        <a href="#/protocol" aria-current={passage?.cid === 'protocol' ? 'page' : undefined}>{t('協定歷史')}</a>
+        <a href="#/demo" aria-current={passage?.cid === 'demo' ? 'page' : undefined}>{t('測試文集')}</a>
       </nav>
       <ThemeSwitch/>
+      <LanguageSwitch/>
     </header>
     {catalog ? <Collections catalog={catalog}/> : passage ? <Edition key={passage.data.revision_id} passage={passage} line={line}/> :
-      error ? <p role="alert">{error} <a href={import.meta.env.BASE_URL}>返回首頁</a></p> :
-      <p>讀取中…</p>}
+      error ? <p role="alert">{t(error)} <a href={import.meta.env.BASE_URL}>{t('返回首頁')}</a></p> :
+      <p>{t('讀取中…')}</p>}
   </>
 }
 
-createRoot(document.getElementById('root')!).render(<Reader/>)
+createRoot(document.getElementById('root')!).render(<Language><Reader/></Language>)

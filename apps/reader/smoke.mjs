@@ -6,6 +6,7 @@ import { chromium } from 'playwright'
 import { preview } from 'vite'
 import { checkLayout } from './smoke-layout.mjs'
 import { checkThemes } from './smoke-theme.mjs'
+import { checkLanguage } from './smoke-language.mjs'
 import { checkLinks } from './smoke-links.mjs'
 import { checkBlocks } from './smoke-blocks.mjs'
 import { checkId, checkRevisions } from './smoke-revision.mjs'
@@ -301,6 +302,7 @@ try {
   await checkLinks(browser, base, latest, chapter.revisions[2], pinned[0])
   await checkLayout(browser, base, releases)
   await checkThemes(browser, base, latest)
+  await checkLanguage(browser, base, latest, chapter.revisions[2])
 } finally {
   await browser?.close()
   await server.close()

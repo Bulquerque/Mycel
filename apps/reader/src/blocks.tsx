@@ -1,3 +1,4 @@
+import { useText } from './language'
 import { useLayoutEffect, useRef } from 'react'
 import type { Passage } from './data'
 import { ReadingText } from './navigation'
@@ -10,6 +11,7 @@ const labels = new Map([
 ])
 
 export function BlockReader({ passage, line }: { passage: Passage, line: number }) {
+  const t = useText()
   const { blocks, selected, stops, cid } = passage
   const current = useRef<HTMLDivElement>(null)
   useLayoutEffect(() => {
@@ -36,7 +38,7 @@ export function BlockReader({ passage, line }: { passage: Passage, line: number 
       return <div key={id} className="block-row" ref={active ? current : null}
         data-kind={kind} style={{ marginInlineStart: Math.min(depth, 4) * 0.75 + 'rem' }}>
         <a className="block-link" href={route} aria-current={active ? 'location' : undefined}
-          title={id}>{String(index + 1).padStart(2, '0')} · {labels.get(kind) ?? '區塊'}</a>
+          title={id}>{String(index + 1).padStart(2, '0')} · {t(labels.get(kind) ?? '區塊')}</a>
         {body}
       </div>
     })}

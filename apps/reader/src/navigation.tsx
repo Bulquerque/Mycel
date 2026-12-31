@@ -1,9 +1,11 @@
+import { useText, passageTitle } from './language'
 import { Picker } from './controls'
 import { atLine } from './links'
 import { useLayoutEffect, useRef } from 'react'
 import type { Passage } from './data'
 
 export function ReadingText({ passage, line }: { passage: Passage, line: number }) {
+  const t = useText()
   const { stops, selected, pinned, transcription } = passage
   const active = stops.findIndex(stop => stop.line === line)
   const target = useRef<HTMLSpanElement>(null)
@@ -57,26 +59,26 @@ export function ReadingText({ passage, line }: { passage: Passage, line: number 
   function jump(index: number) {
     location.hash = index < 0 ? pinned : atLine(pinned, stops[index].line)
   }
-  const label = protocol ? '規格目錄' : '第一章段落'
+  const label = protocol ? t('規格目錄') : t('第一章段落')
   return <>
     <nav className="outline" aria-label={label} ref={panel}>
       <div className="outline-bar">
         <strong>{label}</strong>
-        <button disabled={active < 0} onClick={() => jump(-1)}>回到開頭</button>
-        <button disabled={active <= 0} onClick={() => jump(active - 1)}>上一{protocol ? '節' : '段'}</button>
-        <button disabled={active + 1 >= stops.length} onClick={() => jump(active + 1)}>下一{protocol ? '節' : '段'}</button>
+        <button disabled={active < 0} onClick={() => jump(-1)}>{t('回到開頭')}</button>
+        <button disabled={active <= 0} onClick={() => jump(active - 1)}>{protocol ? t('上一節') : t('上一段')}</button>
+        <button disabled={active + 1 >= stops.length} onClick={() => jump(active + 1)}>{protocol ? t('下一節') : t('下一段')}</button>
       </div>
-      <Picker label={protocol ? '選擇章節' : '選擇段落'} value={sections[chapter]?.index ?? -1}
+      <Picker label={protocol ? t('選擇章節') : t('選擇段落')} value={sections[chapter]?.index ?? -1}
         onPick={value => jump(Number(value))}
         choices={[
-          { value: -1, label: protocol ? '全文開頭' : '第一章全文' },
-          ...sections.map(s => ({ value: s.index, label: s.title })),
+          { value: -1, label: protocol ? t('全文開頭') : t('第一章全文') },
+          ...sections.map(s => ({ value: s.index, label: protocol ? s.title : passageTitle(s.title, t) })),
         ]}/>
-      {protocol && <Picker label="選擇小節" disabled={chapter < 0 || end === begin + 1}
+      {protocol && <Picker label={t('選擇小節')} disabled={chapter < 0 || end === begin + 1}
         value={active} onPick={value => jump(Number(value))}
         choices={[
           { value: chapter < 0 ? -1 : begin,
-            label: chapter < 0 ? '請先選擇章節' : end === begin + 1 ? '本章沒有小節' : '本章開頭' },
+            label: chapter < 0 ? t('請先選擇章節') : end === begin + 1 ? t('本章沒有小節') : t('本章開頭') },
           ...stops.slice(begin + 1, end).map((s, i) => ({
             value: begin + i + 1, label: '　'.repeat(s.level - 3) + s.title,
           })),

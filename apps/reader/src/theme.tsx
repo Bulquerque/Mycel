@@ -1,3 +1,4 @@
+import { useText } from './language'
 import { useLayoutEffect, useState } from 'react'
 import './theme.css'
 
@@ -21,6 +22,7 @@ function preference(): Theme {
 }
 
 export function ThemeSwitch() {
+  const t = useText()
   const [theme, setTheme] = useState<Theme>(preference)
   useLayoutEffect(() => {
     const system = matchMedia('(prefers-color-scheme: dark)')
@@ -44,14 +46,14 @@ export function ThemeSwitch() {
     }
   }
 
-  return <div className="themes" role="group" aria-label="閱讀主題">
+  return <div className="themes" role="group" aria-label={t('閱讀主題')}>
     {choices.map(({ id, name, path }) =>
-      <button key={id} type="button" aria-pressed={theme === id} title={name}
-        aria-label={name} onClick={() => choose(id)}>
+      <button key={id} type="button" aria-pressed={theme === id} title={t(name)}
+        aria-label={t(name)} onClick={() => choose(id)}>
         <svg aria-hidden="true" viewBox="0 0 24 24" width="17" height="17">
           <path d={path}/>
         </svg>
-        <span>{name}</span>
+        <span>{t(name)}</span>
       </button>)}
   </div>
 }
